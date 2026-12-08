@@ -1,0 +1,4 @@
+# Measurements, fixtures and recordings are data, not source
+bench-results/** linguist-generated
+Tests/Fixtures/** linguist-generated
+demo/** linguist-generated
