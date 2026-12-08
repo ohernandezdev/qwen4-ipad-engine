@@ -1,0 +1,211 @@
+# Build and run on the iPad
+
+Target: iPad Pro 11" M4, model A2836: 256 GB storage, **8 GB RAM**. This is Omar's
+device. The primary strategy is `expert-stream`: routed experts and the Engram table are
+read from flash, and everything else stays in RAM.
+
+Three routes are listed in order of preference. Route A needs no Mac and no taps on the
+iPad. It is the one that has actually been run.
+
+| route | needs | measures | status |
+|---|---|---|---|
+| **A. a-Shell + USB from Linux** | a-Shell (App Store, installed), USB cable, Developer Mode on | flash bandwidth and IOPS, expert-stream replay tok/s, app memory budget, CPU memory bandwidth, **Metal kernels compiled and checked on the M4 GPU** (through ctypes) | **run on 2026-12-08**; results in `bench-results/`, summary in README |
+| B. Swift Playgrounds on iPad | — | — | **ruled out**: the App Store lists Swift Playgrounds as Mac-only for Omar's account (checked 2026-12-08) |
+| C. Xcode on a Mac (fallback) | Mac with Xcode 16+, Apple ID | everything in A plus `qbench selftest` from Swift | documented below, not run |
+
+a-Shell ships **no Swift compiler and no Metal compiler**. Its `clang` targets WebAssembly
+only. We checked on the device: `swift`, `swiftc`, `metal` and `xcrun` are all absent;
+`clang` and `wasm` are present. But it ships CPython 3.13 with numpy 2.3 and **ctypes**.
+Metal compiles MSL source at runtime (`newLibraryWithSource:`), so `ashell/metal_probe.py`
+reaches Metal through the Objective-C runtime and runs the real kernels on the GPU.
+
+## Route A: zero-touch from this Linux PC
+
+### One-time device setup (already done on Omar's iPad)
+
+1. Install a-Shell (full version, bundle `AsheKube.app.a-Shell`).
+2. Pair the iPad over USB and enable Developer Mode: `pymobiledevice3 amfi reveal-developer-mode`,
+   then Settings > Privacy & Security > Developer Mode > On.
+3. Settings > Display & Brightness > Auto-Lock > **Never**. A locked iPad suspends
+   a-Shell and freezes the benchmark. USB and AFC keep working, but the run stops.
+4. Keep the iPad on the charger (USB-C to the PC is enough).
+
+### Commands
+
+Run from the repo root. `P` is pymobiledevice3's own interpreter (installed with pipx):
+
+```sh
+P=~/.local/share/pipx/venvs/pymobiledevice3/bin/python
+M=~/models/qwen4-35b-a3b-gguf/UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf
+E=~/models/qwen4-35b-a3b-gguf/UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00002-of-00002.gguf
+
+# 0. model files (pinned revision; sha256 must equal the HF LFS oids in Tests/Fixtures/manifest.json)
+R=252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c
+for p in 1 2; do f=Qwen4-35B-A3B-UD-IQ1_S-0000$p-of-00002.gguf
+  curl -fL -C - --retry 5 -o ~/models/qwen4-35b-a3b-gguf/UD-IQ1_S/$f \
+    https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/$R/UD-IQ1_S/$f; done
+
+$P tools/ipad_bench.py preflight                 # iPadOS, free space
+$P tools/ipad_bench.py push --main $M --engram $E # ~21.3 GB over AFC (~38 MB/s, ~10 min)
+$P tools/ipad_bench.py run --job-id iq1s-1 --probes env,seq,engram,experts,replay,mem,metal
+$P tools/ipad_bench.py pull --job-id iq1s-1 --out bench-results/iq1s-1
+swift run qbench plan $M $E --measured bench-results/iq1s-1/result.json --residency
+```
+
+What `run` does:
+
+1. Writes `Documents/qbench/job.json` and a marker file `RUN`.
+2. Adds one guarded line to `Documents/.profile`, between
+   `# >>> qwen4-qbench` and `# <<< qwen4-qbench` markers.
+3. Launches a-Shell with `pymobiledevice3 developer dvt launch`. a-Shell runs `.profile`
+   when it opens a window, and `trigger.py` consumes `RUN` and starts the job. Opening
+   a-Shell by hand later does nothing.
+4. Every 10 s, reads `progress.jsonl` over a **new** AFC connection. A dvt launch can kill
+   older usbmux sessions, so it never reuses one.
+5. If `progress.jsonl` stops growing for 90 s, the app was suspended, locked or crashed.
+   `run` relaunches it, up to 3 times. The job resumes and skips the probes it already
+   finished. A probe that was running when the app died is marked `crashed` and is not
+   retried, so a crashing probe cannot loop.
+6. On every exit path it removes the `.profile` block and the `RUN` marker.
+
+How to tell the iPad locked or froze mid-run: `progress.jsonl` stops growing. Every probe
+writes heartbeats at least every few seconds, each with flush + fsync, so at most one batch
+is lost.
+
+Optional keep-alive: a-Shell itself has no background mode. The known trick (an app
+playing silent audio keeps running) needs an audio session that a-Shell does not open
+for Python. We do not rely on it: Auto-Lock = Never is the requirement.
+
+If USB gets stuck (`Mux error -8`, `Connect rejected Number 3`, or commands hanging):
+`sudo systemctl restart usbmuxd`.
+
+### Storage rules (Omar: "don't fill the iPad")
+
+- `push` refuses any upload that would leave less than **30 GB** free.
+- Everything lives in `a-Shell/Documents/qbench/`. Nothing else is touched apart from our
+  marked block in `.profile`, which is removed after each run.
+- `clean` removes the bench files and results and keeps the 21 GB of models.
+  `clean --models` removes the models too. Neither ever deletes a file this tool did not
+  upload.
+- Builds leave nothing behind. The Metal kernels compile in memory at runtime, so there is
+  no build directory on the device.
+
+### Numbers that come back (`bench-results/<job>/result.json`)
+
+| probe | field | meaning | planner input |
+|---|---|---|---|
+| env | `os_proc_available_memory` | bytes a-Shell may still allocate | `appBudgetBytes` |
+| env | `hw.memsize`, `tools` | 8 GB check; Swift/Metal compilers present? | — |
+| seq | `GBps` | sequential flash read, 8 MiB reads, F_NOCACHE | sanity |
+| engram | `reads_per_s`, `token_latency_ms_p50/p99` | 16 concurrent 72 B Engram reads per token, real hash | `flashIOPS` |
+| experts | `GBps`, `tokens_per_s` | expert-stream replay: 40 layers x 8 random experts x 3 matrices per token, per-layer barrier | `flashBandwidth` |
+| replay | `tokens_per_s` | experts + Engram per token = **flash-side decode upper bound** for expert-stream (no math, no cache, uniform routing) | check against the ceiling |
+| mem | `GBps` | single-thread CPU read bandwidth (numpy) | — |
+| metal | `pass.*`, `*.max_abs_err` | each kernel vs numpy on the M4 GPU | kernel status in README |
+| metal | `bandwidth.best_GBps` | GPU read bandwidth | `ramBandwidth` |
+
+Report back to the coordinator, per quant and stream mode:
+
+```
+quant=UD-IQ1_S mode=expert-stream device=A2836-8GB-256GB iPadOS=<ver>
+flash: seq=<seq.GBps> GB/s  experts=<experts.GBps> GB/s  engram=<engram.reads_per_s> reads/s (p99 <ms>)
+replay decode upper bound (flash only): <replay.tokens_per_s> tok/s
+app budget: <os_proc_available_memory> B   GPU bandwidth: <metal.bandwidth.best_GBps> GB/s
+metal kernels: rmsnorm=<pass> gdn=<pass> iq4nl=<pass> engram=<pass> moe=<pass>
+planner ceilings with measured inputs: decode <x> tok/s, prefill <y> tok/s
+```
+
+Real end-to-end **prefill and decode tok/s** need the full forward pass, which comes in
+phase 2. That means IQ1_M / IQ2_XXS mat-vec kernels for the UD-IQ1_* experts, plus
+attention and hyper-connections. Phase 1 reports the storage-side upper bound (`replay`)
+and the planner ceilings, both labelled as such.
+
+To bench another quant, push its two files and use a new `--job-id`. Keep the 30 GB
+margin: UD-IQ2_XS is 12.95 + 11.52 GB, so with UD-IQ1_S still on the iPad run
+`clean --models` first.
+
+## Phase 2: run the real model end to end (route A)
+
+The engine in `engine/` is Python, numpy and ctypes, about 0.3 MB. `push-engine` uploads
+it together with the Metal sources. The kernels compile on the iPad at start-up, in about
+0.2 s.
+
+```sh
+P=~/.local/share/pipx/venvs/pymobiledevice3/bin/python
+$P tools/ipad_bench.py push-engine
+
+# 1. every quantized mat-vec kernel against gguf-py, with real rows of each type
+$P tools/ipad_bench.py run --job-id kchk --script engine/check_kernels.py \
+   --args "main.gguf engram.gguf out/kchk/kernels.json"
+
+# 2. decode: GPU-resident forward, 1.5 GB LRU expert cache, 69-token prompt, 64 new tokens
+IDS=760,21580,1253,369,264,1500,314,20071,17943,5995,539,7905,13,561,220,17,15,17,19,1558,5533,279,380,19,15911,11,864,682,264,220,16,15,22728,21966,321,220,16,17,15,18295,2600,314,41275,4779,32288,13,27119,264,220,18,20,6873,5555,20340,8404,17830,15089,1558,383,424,7225,16350,279,11312,494,7960,5638,11,1521
+$P tools/ipad_bench.py run --job-id long --timeout 2200 --stall 150 --script engine/run.py \
+   --args "--main main.gguf --engram engram.gguf --backend gpu --prompt-ids $IDS --n-predict 64 --ubatch 64 --expert-cache-mb 1536 --out out/long/result.json --progress out/long/run.jsonl"
+$P tools/ipad_bench.py pull --job-id long --out bench-results/long
+```
+
+Prompts are token ids. To get them from text, run
+`llama-tokenize -m <main.gguf> --ids -p "..."` with any llama.cpp build that knows qwen4exp.
+The output is decoded with the GGUF vocabulary.
+
+`result.json` reports these fields:
+
+| field | meaning |
+|---|---|
+| `prefill_tok_s`, `decode_tok_s`, `decode_ms_each` | measured speed |
+| `decode_per_token` | per-token breakdown: `flash_wait_s`, `gpu_s`, `gpu_syncs`, `cpu_s`, `expert_bytes`, `cache_hits` / `cache_misses` |
+| `steps[*].top` | top-5 log-probs for every generated token |
+| `text` | the generated text |
+
+Backends:
+
+| backend | what it is | use |
+|---|---|---|
+| `gpu` | GPU-resident forward, one CPU-GPU sync per layer | **use this one** |
+| `metal` | numpy forward + Metal mat-vecs | reference for the GPU kernels |
+| `cpu` | numpy + gguf-py | the Linux oracle, minutes per token |
+
+Memory: the dense weights (about 1.9 GB) plus the expert cache must fit in what a-Shell may
+allocate (5.28 GB measured). A 1.5 GB cache leaves about 1.5 GB of headroom.
+
+Cleanup after measuring: `$P tools/ipad_bench.py clean` removes the engine, the bench files
+and every `out/` result on the iPad, and keeps the 21 GB of models. `clean --models`
+removes everything this tool uploaded.
+
+### Numbers to report, per quant and stream mode
+
+```
+quant=UD-IQ1_S mode=expert-stream cache=<MB> prompt=<n> device=A2836 iPadOS=<ver>
+prefill=<prefill_tok_s> tok/s  decode=<decode_tok_s> tok/s
+per token: flash_wait=<ms> gpu=<ms> syncs=<n> cpu=<ms> hits=<cache_hits>/<cache_hits+cache_misses>
+text=<first 80 chars>
+```
+
+### What would move to a Swift host
+
+Today, without a cache, about 77 ms per token goes to GPU command buffers, 44 per token.
+Python encodes about 30 dispatches per layer through ctypes. A Swift host, or layers fused
+into fewer kernels, cuts the encode and sync cost; it does not change flash or GPU
+bandwidth. Building it without a Mac means signing an .ipa on Linux: zsign with a free
+Apple ID certificate, installed with pymobiledevice3. That has not been run.
+
+## Route C: Xcode on a Mac (fallback, not run)
+
+1. The package builds as-is: `swift build` for macOS, and Xcode opens `Package.swift`
+   directly. An iOS app wrapper is needed to run on the iPad:
+2. In Xcode: File > New > Project > iOS App "QBench" (SwiftUI). Add the local package
+   (`File > Add Package Dependencies > Add Local…`, this repo) and link `Qwen4Core` and
+   `Qwen4Metal`.
+3. In `ContentView`, call `MetalSelfTest.run()` and `MemoryPlanner` (see
+   `Sources/qbench/main.swift`). Add `UIFileSharingEnabled` and
+   `LSSupportsOpeningDocumentsInPlace` = YES to Info.plist, so the GGUFs can be copied in
+   with Finder.
+4. Signing & Capabilities: Team = your Apple ID (a free account works for 7 days). Add the
+   `com.apple.developer.kernel.increased-memory-limit` entitlement (paid accounts).
+5. Run on the iPad (Developer Mode on). If signing fails, use AltStore or SideStore to
+   sideload the `.ipa` from `Product > Archive > Distribute > Development`.
+6. Build for an iPad target, which runs `DeviceCapability.check`. It throws on anything
+   that is not iPad16,3-6 with an Apple9 GPU. Set `QWEN4_ALLOW_ANY_DEVICE=1` in the scheme
+   to try on a Mac.
+7. Report the same numbers as route A plus the `qbench selftest` output.

@@ -1,0 +1,2 @@
+{"event": "start", "script": "engine/check_kernels.py", "args": ["main-iq1m.gguf", "engram.gguf", "out/kchk-iq1m/kernels.json"], "t": 1796698431.841}
+{"event": "done", "status": "ok", "t": 1796698432.541}

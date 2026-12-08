@@ -1,0 +1,31 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  swift-linux:
+    runs-on: ubuntu-24.04
+    container: swift:6.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift build
+      - run: swift test
+      - name: type-check Qwen4Metal against the Metal API stub (not the SDK)
+        run: ./tools/typecheck_metal.sh
+
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install numpy==2.3.5 gguf==0.19.0
+      - name: oracle and on-device bench tests
+        run: python -m unittest discover -s tests -v
+      - name: planner reference reproduces the committed expectations
+        run: |
+          python tools/plan_ref.py Tests/Fixtures --write
+          git diff --exit-code Tests/Fixtures/plan_expected.json

@@ -1,0 +1,157 @@
+{
+ "device": "Apple M4 GPU",
+ "msl_compile_s": 0.08260329199947591,
+ "kernels": {
+  "mv_f32": {
+   "tensor": "blk.0.ffn_gate_inp.weight",
+   "type": "F32",
+   "rows": 96,
+   "cols": 2048,
+   "T1": {
+    "max_abs_err": 8.664338873032307e-07,
+    "rel_err": 1.4165251114758411e-07
+   },
+   "T11": {
+    "max_abs_err": 1.529662920329855e-06,
+    "rel_err": 2.234231062102564e-07
+   },
+   "pass": true
+  },
+  "mv_q8_0": {
+   "tensor": "blk.0.hc_attn_down_inject.weight",
+   "type": "Q8_0",
+   "rows": 96,
+   "cols": 8192,
+   "T1": {
+    "max_abs_err": 2.3592233286962028e-06,
+    "rel_err": 1.511101475222318e-07
+   },
+   "T11": {
+    "max_abs_err": 2.7902059702711313e-06,
+    "rel_err": 1.2565161456191522e-07
+   },
+   "pass": true
+  },
+  "mv_q4_K": {
+   "tensor": "blk.0.attn_qkv_gate.weight",
+   "type": "Q4_K",
+   "rows": 96,
+   "cols": 2048,
+   "T1": {
+    "max_abs_err": 5.242388301240908e-07,
+    "rel_err": 1.536492871753768e-07
+   },
+   "T11": {
+    "max_abs_err": 6.795762492739499e-07,
+    "rel_err": 1.7430248454375476e-07
+   },
+   "pass": true
+  },
+  "mv_q5_K": {
+   "tensor": "blk.0.ffn_down_shexp.weight",
+   "type": "Q5_K",
+   "rows": 96,
+   "cols": 512,
+   "T1": {
+    "max_abs_err": 1.229737426333699e-07,
+    "rel_err": 1.418176346176555e-07
+   },
+   "T11": {
+    "max_abs_err": 1.546000328866981e-07,
+    "rel_err": 1.1208488546434095e-07
+   },
+   "pass": true
+  },
+  "mv_iq2_xxs": {
+   "tensor": "blk.32.ffn_gate_exps.weight",
+   "type": "IQ2_XXS",
+   "rows": 96,
+   "cols": 2048,
+   "T1": {
+    "max_abs_err": 4.601616052646307e-07,
+    "rel_err": 1.1812799692425855e-07
+   },
+   "T11": {
+    "max_abs_err": 7.811391933287837e-07,
+    "rel_err": 1.6986229717453673e-07
+   },
+   "pass": true
+  },
+  "mv_iq2_xs": {
+   "tensor": "blk.32.ffn_down_exps.weight",
+   "type": "IQ2_XS",
+   "rows": 96,
+   "cols": 512,
+   "T1": {
+    "max_abs_err": 1.866912575643198e-07,
+    "rel_err": 1.213107932617551e-07
+   },
+   "T11": {
+    "max_abs_err": 3.019577099472315e-07,
+    "rel_err": 1.1223424299993944e-07
+   },
+   "pass": true
+  },
+  "mv_iq1_s": {
+   "tensor": "blk.0.ffn_gate_exps.weight",
+   "type": "IQ1_S",
+   "rows": 96,
+   "cols": 2048,
+   "T1": {
+    "max_abs_err": 4.910749238362655e-07,
+    "rel_err": 1.2063090470981558e-07
+   },
+   "T11": {
+    "max_abs_err": 6.128628977641881e-07,
+    "rel_err": 1.1327000139828087e-07
+   },
+   "pass": true
+  },
+  "mv_iq4_nl": {
+   "tensor": "token_embd.weight",
+   "type": "IQ4_NL",
+   "rows": 96,
+   "cols": 2048,
+   "T1": {
+    "max_abs_err": 3.005395825539381e-07,
+    "rel_err": 2.2739822358465446e-07
+   },
+   "T11": {
+    "max_abs_err": 2.9087127073612606e-07,
+    "rel_err": 1.140432156181838e-07
+   },
+   "pass": true
+  },
+  "mv_iq1_m": {
+   "tensor": "blk.24.ffn_gate_exps.weight",
+   "type": "IQ1_M",
+   "rows": 96,
+   "cols": 2048,
+   "T1": {
+    "max_abs_err": 4.1126049765694006e-07,
+    "rel_err": 9.280552333134533e-08
+   },
+   "T11": {
+    "max_abs_err": 6.325821928498954e-07,
+    "rel_err": 1.2514504545469605e-07
+   },
+   "pass": true
+  },
+  "mv_bf16": {
+   "tensor": "blk.1.ple_key.weight",
+   "type": "BF16",
+   "rows": 96,
+   "cols": 2048,
+   "T1": {
+    "max_abs_err": 4.537238815771616e-07,
+    "rel_err": 1.562872901184165e-07
+   },
+   "T11": {
+    "max_abs_err": 7.043405236828448e-07,
+    "rel_err": 1.9942330030349005e-07
+   },
+   "pass": true
+  }
+ },
+ "ok": true
+}

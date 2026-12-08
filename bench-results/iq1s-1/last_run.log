@@ -1,0 +1,82 @@
+{
+ "env": {
+  "python": "3.13.1+",
+  "platform": "iPadOS-27.2.1-iPad16,3-arm64-64bit",
+  "machine": "iPad16,3",
+  "cpu_count": 1,
+  "numpy": "2.3.1",
+  "ctypes": true,
+  "os_proc_available_memory": 5285329864,
+  "hw.memsize": 7817756672,
+  "hw.machine": "iPad16,3",
+  "hw.model": "J717AP",
+  "hw.physicalcpu": 9,
+  "free_disk_bytes": 72908800000
+ }
+}
+{
+ "env": {
+  "python": "3.13.1+",
+  "platform": "iPadOS-27.2.1-iPad16,3-arm64-64bit",
+  "machine": "iPad16,3",
+  "cpu_count": 1,
+  "numpy": "2.3.1",
+  "ctypes": true,
+  "os_proc_available_memory": 5279546288,
+  "hw.memsize": 7817756672,
+  "hw.machine": "iPad16,3",
+  "hw.model": "J717AP",
+  "hw.physicalcpu": 9,
+  "free_disk_bytes": 50380800000
+ },
+ "seq": {
+  "bytes": 34091302912,
+  "seconds": 20.002177749999646,
+  "GBps": 1.704379559970694,
+  "chunk": 8388608
+ },
+ "engram": {
+  "tokens": 256,
+  "reads_per_token": 16,
+  "queue_depth": 16,
+  "bytes": 294912,
+  "seconds": 0.13017108299982283,
+  "tokens_per_s": 1966.6426221586282,
+  "reads_per_s": 31466.28195453805,
+  "token_latency_ms_p50": 0.4527080000116257,
+  "token_latency_ms_p99": 1.2714170002254832
+ },
+ "experts": {
+  "tokens": 32,
+  "queue_depth": 16,
+  "bytes": 7398752256,
+  "seconds": 4.468361582999933,
+  "GBps": 1.6558087608999372,
+  "tokens_per_s": 7.161461624266337,
+  "token_ms_p50": 134.80800000024828,
+  "token_ms_p99": 209.46458299977166,
+  "expert_bytes_per_token": 231211008,
+  "note": "flash-side upper bound for expert-stream decode; no compute, uniform random routing, no expert cache"
+ },
+ "replay": {
+  "tokens": 32,
+  "queue_depth": 16,
+  "bytes": 7398789120,
+  "seconds": 4.303178916999968,
+  "GBps": 1.7193775259426551,
+  "tokens_per_s": 7.43636288827826,
+  "token_ms_p50": 135.15829200014196,
+  "token_ms_p99": 141.77279099976658,
+  "expert_bytes_per_token": 231211008,
+  "note": "flash-side upper bound for expert-stream decode; no compute, uniform random routing, no expert cache"
+ },
+ "mem": {
+  "bytes_per_rep": 268435456,
+  "reps": 1236,
+  "GBps": 66.30472640702938,
+  "note": "single-thread CPU read bandwidth; GPU bandwidth needs the Metal path"
+ },
+ "metal": {
+  "skipped": "Metal needs Apple hardware"
+ }
+}

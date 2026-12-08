@@ -1,0 +1,78 @@
+{
+ "version": 1,
+ "job": "metal-1",
+ "probes": {
+  "metal": {
+   "ok": true,
+   "device": {
+    "name": "Apple M4 GPU",
+    "families": {
+     "apple7": true,
+     "apple8": true,
+     "apple9": true,
+     "apple10": false
+    },
+    "unified_memory": true,
+    "recommended_max_working_set": 5726633984,
+    "max_buffer_length": 4294967296,
+    "msl_compile_seconds": 0.21872458300003927
+   },
+   "compile": {
+    "rms_norm_f32": true,
+    "gated_delta_net_step_f32": true,
+    "mul_mv_iq4_nl_f32": true,
+    "engram_dequant_iq4_nl": true,
+    "moe_combine_f32": true,
+    "swiglu_f32": true,
+    "bandwidth_read": true
+   },
+   "rmsnorm": {
+    "max_abs_err": 5.50899795115356e-07
+   },
+   "gdn": {
+    "steps": [
+     {
+      "out": 1.053125603042715e-08,
+      "state": 5.281319903627235e-08
+     },
+     {
+      "out": 1.1530679203120009e-08,
+      "state": 1.4540095372161943e-07
+     }
+    ],
+    "gpu_seconds_per_step": 0.0002981458333124465
+   },
+   "iq4nl_matvec": {
+    "source": "real Engram rows 12345..16440",
+    "rows": 4096,
+    "max_abs_err": 1.5574238432236598e-06
+   },
+   "engram_dequant": {
+    "max_abs_err": 0.0
+   },
+   "moe": {
+    "swiglu_max_abs_err": 4.5548685712049064e-07,
+    "combine_max_abs_err": 1.229119712675697e-07
+   },
+   "bandwidth": {
+    "bytes": 536870912,
+    "best_GBps": 107.20890200961193,
+    "median_GBps": 106.73996908025579
+   },
+   "pass": {
+    "rmsnorm": true,
+    "gdn": true,
+    "iq4nl_matvec": true,
+    "engram_dequant": true,
+    "moe": true
+   },
+   "tolerances": {
+    "rmsnorm": 0.0001,
+    "gdn": 0.0001,
+    "iq4nl_matvec": 0.01,
+    "engram_dequant": 1e-06,
+    "moe": 0.0001
+   }
+  }
+ }
+}
