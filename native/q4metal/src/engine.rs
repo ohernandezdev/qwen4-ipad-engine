@@ -912,16 +912,38 @@ impl Engine {
         self.stats.cpu_s += tc.elapsed().as_secs_f64();
         let (res, mixed, blk, ffg, ffu, ffh, out) = (self.b.res.clone(), self.b.mixed.clone(), self.b.blk.clone(),
             self.b.ffg.clone(), self.b.ffu.clone(), self.b.ffh.clone(), self.b.out.clone());
-        let (cb, enc) = self.gpu.begin();
+        let dbg = std::env::var_os("Q4_DEBUG_LAYERS").is_some();
+        let (mut cb, mut enc) = self.gpu.begin();
+        // debug: flush the GPU and print the sum of a buffer under llama.cpp's tensor name
+        macro_rules! dump {
+            ($name:expr, $buf:expr, $len:expr) => {
+                if dbg {
+                    self.gpu.end(cb, enc);
+                    let v = $buf.f32(0, $len);
+                    eprintln!("[layers] {} sum {:.6}", $name, v.iter().map(|x| *x as f64).sum::<f64>());
+                    (cb, enc) = self.gpu.begin();
+                }
+            };
+        }
+        dump!("model.input_embed", res, tn * n);
         for l in 0..c.n_layer {
             let p = format!("blk.{l}.");
             self.norm(&enc, &res, 0, &format!("{p}attn_norm.weight"), &mixed, tn);
+            dump!(format!("attn_norm-{l}"), mixed, tn * n);
             if c.recurrent[l] {
                 self.deltanet(&enc, l, tn);
+                if l == 0 {
+                    let (conv, gdn) = (self.b.conv.clone(), self.b.gdn.clone());
+                    dump!("conv_output_silu-0 (after l2 norm of q,k)", conv, tn * self.conv_ch);
+                    dump!("gdn_out-0 (core attn, before gated norm)", gdn, tn * c.ssm_inner);
+                }
+                dump!(format!("linear_attn_out-{l}"), blk, tn * n);
             } else {
                 self.attention(&enc, l, tn);
+                dump!(format!("attn_output-{l}"), blk, tn * n);
             }
             self.add(&enc, &res, &blk, tn * n);
+            dump!(format!("attn_residual-{l}"), res, tn * n);
             self.norm(&enc, &res, 0, &format!("{p}post_attention_norm.weight"), &mixed, tn);
             self.mv(&enc, &format!("{p}ffn_gate.weight"), &mixed, 0, &ffg, 0, tn);
             self.mv(&enc, &format!("{p}ffn_up.weight"), &mixed, 0, &ffu, 0, tn);
@@ -929,7 +951,9 @@ impl Engine {
             self.k(&enc, "swiglu2", &[Some((&ffg, 0)), Some((&ffu, 0)), Some((&ffh, 0))], &[(3, as_bytes(&cnt))],
                    [(tn * c.n_ff).div_ceil(256), 1, 1], [256, 1, 1]);
             self.mv(&enc, &format!("{p}ffn_down.weight"), &ffh, 0, &blk, 0, tn);
+            dump!(format!("ffn_out-{l}"), blk, tn * n);
             self.add(&enc, &res, &blk, tn * n);
+            dump!(format!("post_ffn-{l}"), res, tn * n);
         }
         self.norm(&enc, &res, (tn - 1) * n * 4, "output_norm.weight", &mixed, 1);
         let head = if c.tied_output { "token_embd.weight" } else { "output.weight" };
