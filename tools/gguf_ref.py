@@ -96,8 +96,10 @@ class Reader:
         if t == T_ARR:
             et = self.u("<I")
             n = self.u("<Q")
-            return {"array_type": et, "len": n, "head": [self.value(et) for _ in range(n)][:8]} \
-                if n <= 4096 else self._skip_array(et, n)
+            if n <= 4096:
+                items = [self.value(et) for _ in range(n)]
+                return {"array_type": et, "len": n, "head": items[:8], "items": items}
+            return self._skip_array(et, n)
         raise ValueError(f"unknown GGUF value type {t}")
 
     def _skip_array(self, et, n):
