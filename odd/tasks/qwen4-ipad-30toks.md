@@ -27,7 +27,13 @@ Kernels vs gguf-py on the M4; engine vs Linux f32 reference (same tokens, same t
 speculative output must equal plain greedy output.
 
 ## Evidence
-(filled as steps complete)
+- A: mvg/mvgN kernels, attention over keys, 4 chunks/lane: 113.5 -> 74.4 ms/token (64 tok), identical tokens;
+  all kernels vs gguf-py on the M4 (p3-kchk-mvgn, worst rel err 2.3e-7).
+- B: auto cache 2.9 GB, 88% hits (sim reproduces engine; capacity-limited, policy irrelevant); prefetch and page
+  cache measured as losses.
+- C: MTP speculative decoding exact (64/64, 256/256 identical), 2.78 tokens/step, but 9-10.4 tok/s (verify 2.6x).
+- Best: 13.45 tok/s (64 tok), 12.65 tok/s (256 tok). 30 not reached; ceiling analysis in README.
+- Chat: OpenAI-compatible server on the iPad, tokenizer == llama-tokenize (10/10), template == llama-server.
 
 ## Next step
-A.
+Pi demo recording (needs the one-time "Allow local network" tap on the iPad), then PR #3 ready.

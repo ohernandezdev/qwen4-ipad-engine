@@ -190,6 +190,97 @@ into fewer kernels, cuts the encode and sync cost; it does not change flash or G
 bandwidth. Building it without a Mac means signing an .ipa on Linux: zsign with a free
 Apple ID certificate, installed with pymobiledevice3. That has not been run.
 
+## Phase 3: speed options, chat server and Pi demo (route A)
+
+### Decode bench
+
+`tools/bench_decode.sh` runs the same prompt as phase 2 (69 tokens) and pulls the results to
+`bench-results/<job>/`. It prints prefill and decode tok/s, the per-token split (flash wait,
+GPU wait and execution, CPU, syncs), cache hits and the thermal state.
+
+```sh
+P=~/.local/share/pipx/venvs/pymobiledevice3/bin/python
+$P tools/ipad_bench.py push-engine
+tools/bench_decode.sh p3-best --expert-cache-mb -1                    # best: auto-sized expert cache
+NPRED=256 tools/bench_decode.sh p3-best256 --expert-cache-mb -1       # 256 new tokens
+tools/bench_decode.sh p3-spec --expert-cache-mb -1 --spec 3           # exact MTP speculative decoding
+tools/bench_decode.sh p3-prof --expert-cache-mb -1 --profile-token    # per-kernel GPU time of one token
+```
+
+`engine/run.py --backend gpu` options:
+
+| option | effect | measured on the A2836 |
+|---|---|---|
+| `--expert-cache-mb -1` | sizes the LRU expert cache from `os_proc_available_memory` after the resident weights, minus `--headroom-mb` (700) | ~2.9 GB, 88% hits |
+| `--spec K` | K MTP drafts per step, verify of K+1, exact rollback | output identical to greedy; 2.78 tokens per step at K=3; slower than plain decode today |
+| `--profile-token` | one extra decode step with every kernel timed in its own command buffer | — |
+| `--prefetch` | read guessed next-layer experts early | slower (off) |
+| `--page-cache` | leave expert reads in iPadOS's file cache | no gain (off) |
+| `--kernels mv` | phase-2 kernels | for A/B runs |
+
+Cache policy study: `python3 tools/cache_sim.py bench-results/p3-trace256/result_routes.json`.
+
+### Chat with the model on the iPad (OpenAI-compatible)
+
+`engine/chat_server.py` serves `/v1/models`, `/v1/chat/completions` (SSE streaming), `/stats`
+and `/shutdown` on the iPad's `127.0.0.1:8080`. It uses the Qwen4 tokenizer and chat template
+from the GGUF; both match llama.cpp (`bench-results/oracle-linux/tokenizer-check.json`,
+`template-check.json`). Reasoning is off. The PC reaches the server through a usbmux port
+forward:
+
+```sh
+$P tools/ipad_bench.py push-engine
+$P tools/ipad_bench.py run --job-id chat --script engine/chat_server.py \
+   --args "--main main.gguf --engram engram.gguf --port 8080" --until-log listening
+pymobiledevice3 usbmux forward -d 18080 8080          # PC 127.0.0.1:18080 -> iPad 127.0.0.1:8080
+curl -s http://127.0.0.1:18080/v1/chat/completions -H 'Content-Type: application/json' \
+   -d '{"model":"qwen4-35b-a3b-ipad","messages":[{"role":"user","content":"Hi!"}],"max_tokens":60}'
+curl -s http://127.0.0.1:18080/stats                  # last request: prefill/decode tok/s, ms/token
+curl -s -X POST http://127.0.0.1:18080/shutdown       # stop the server
+```
+
+The first time a-Shell serves HTTP, iPadOS asks **"Allow a-Shell to find devices on local
+networks?"**. a-Shell freezes until someone taps **Allow**, once. The engine's transcript of
+every request (messages, answer, timings) is at `a-Shell/Documents/qbench/out/chat/transcript.jsonl`;
+pull it with `tools/ipad_bench.py pull --job-id chat`.
+
+### Pi as the harness
+
+`demo/pi-agent/models.json` is a separate Pi agent directory, so Omar's own Pi configuration
+is untouched. It defines a custom provider with these values:
+
+```json
+{"providers": {"ipad": {"baseUrl": "http://127.0.0.1:18080/v1", "api": "openai-completions", "apiKey": "local",
+  "models": [{"id": "qwen4-35b-a3b-ipad", "contextWindow": 2048, "maxTokens": 200,
+              "samplingParams": {"temperature": 0}}]}}}
+```
+
+```sh
+pi --agent-dir demo/pi-agent --model ipad/qwen4-35b-a3b-ipad --no-tools --no-context-files \
+   --no-skills --no-extensions --no-session --system-prompt "You are a concise assistant." \
+   -p "Why can a 35B MoE run on an 8 GB tablet?"
+```
+
+Pi's default system prompt is a long coding-agent prompt. On the iPad, prefill runs at about
+14 tok/s, so the demo passes a one-line `--system-prompt` and disables tools and context
+files.
+
+### Record the mini demo
+
+`demo/run_demo.sh` runs three scripted prompts through Pi in JSON mode. `demo/pi_view.py`
+renders the streamed answers plus the iPad's measured speed from `/stats`. To record:
+
+```sh
+asciinema rec --overwrite -c demo/run_demo.sh demo/qwen4-ipad-demo.cast
+agg --font-size 18 demo/qwen4-ipad-demo.cast demo/qwen4-ipad-demo.gif
+ffmpeg -y -i demo/qwen4-ipad-demo.gif -movflags faststart -pix_fmt yuv420p \
+       -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" demo/qwen4-ipad-demo.mp4
+mkdir -p ~/Videos/qwen4-ipad-demo && cp demo/qwen4-ipad-demo.mp4 ~/Videos/qwen4-ipad-demo/
+```
+
+The PC desktop is Wayland, so `ffmpeg x11grab` cannot capture it. The terminal session is
+recorded instead and rendered to video.
+
 ## Route C: Xcode on a Mac (fallback, not run)
 
 1. The package builds as-is: `swift build` for macOS, and Xcode opens `Package.swift`
