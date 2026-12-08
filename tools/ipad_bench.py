@@ -165,10 +165,36 @@ async def guarded(coro, timeout=45):
         return None
 
 
-async def run(dev, job_id, probes, timeout, stall, retries=3):
+ENGINE_FILES = ["engine/__init__.py", "engine/model.py", "engine/forward.py", "engine/backend_cpu.py",
+                "engine/backend_metal.py", "engine/metal_rt.py", "engine/run.py", "engine/check_kernels.py",
+                "engine/check_consistency.py", "engine/forward_gpu.py",
+                "engine/ggufq/__init__.py", "engine/ggufq/constants.py", "engine/ggufq/lazy.py",
+                "engine/ggufq/quants.py", "engine/ggufq/LICENSE"]
+KERNEL_FILES = ["Qwen4QuantTables.metal", "Qwen4MatVec.metal", "Qwen4Kernels.metal", "Qwen4Forward.metal"]
+
+
+async def push_engine(dev):
+    """The phase-2 engine: pure Python + numpy + ctypes, ~0.3 MB."""
+    await push_bench(dev)
+    for d in ("engine", "engine/ggufq", "engine/kernels"):
+        try:
+            await dev.call("makedirs", f"{REMOTE}/{d}")
+        except Exception:
+            pass
+    for rel in ENGINE_FILES:
+        await dev.write(f"{REMOTE}/{rel}", open(os.path.join(ROOT, rel), "rb").read())
+    for k in KERNEL_FILES:
+        await dev.write(f"{REMOTE}/engine/kernels/{k}",
+                        open(os.path.join(ROOT, "Sources/Qwen4Metal/Kernels", k), "rb").read())
+    print("engine pushed")
+
+
+async def run(dev, job_id, probes, timeout, stall, retries=3, script=None, args=()):
     job = {"job_id": job_id, "probes": probes, "seconds": 20, "tokens": 256,
            "replay_tokens": 32, "queue_depth": 16}
-    if probes != ["env"]:
+    if script:
+        job = {"job_id": job_id, "script": script, "args": list(args)}
+    elif probes != ["env"]:
         job.update(main="main.gguf", engram="engram.gguf")
     await dev.write(f"{REMOTE}/job.json", json.dumps(job).encode())
     prog_path = f"{REMOTE}/out/{job_id}/progress.jsonl"
@@ -191,7 +217,7 @@ async def run(dev, job_id, probes, timeout, stall, retries=3):
                     r = recs[-1]
                     print(f"  {r.get('event')} {r.get('probe', '')} {r.get('tokens', '')}", flush=True)
                     if r.get("event") == "done":
-                        return True
+                        return r.get("status", "ok") == "ok"
                 if time.time() - last_change > stall:
                     print(f"  no progress for {stall:.0f} s (suspended app, locked screen or crash); relaunching", flush=True)
                     break
@@ -205,6 +231,16 @@ async def run(dev, job_id, probes, timeout, stall, retries=3):
 
 async def pull(dev, job_id, out):
     os.makedirs(out, exist_ok=True)
+    try:
+        extra = await dev.call("listdir", f"{REMOTE}/out/{job_id}")
+    except Exception:
+        extra = []
+    for name in extra:
+        if name not in ("result.json", "progress.jsonl"):
+            data = await dev.read(f"{REMOTE}/out/{job_id}/{name}")
+            if data is not None:
+                open(os.path.join(out, name), "wb").write(data)
+                print(f"pulled {name} ({len(data)} B)")
     for name, path in (("result.json", f"{REMOTE}/out/{job_id}/result.json"),
                        ("progress.jsonl", f"{REMOTE}/out/{job_id}/progress.jsonl"),
                        ("last_run.log", f"{REMOTE}/last_run.log")):
@@ -218,6 +254,21 @@ async def clean(dev, models):
     await set_trigger(dev, False)
     names = ["qbench.py", "gguf_ref.py", "trigger.py", "metal_probe.py", "Qwen4Kernels.metal",
              "metal_result.json", "job.json", "RUN", "last_run.log"]
+    for rel in ENGINE_FILES:
+        try:
+            await dev.call("rm", f"{REMOTE}/{rel}")
+        except Exception:
+            pass
+    for k in KERNEL_FILES:
+        try:
+            await dev.call("rm", f"{REMOTE}/engine/kernels/{k}")
+        except Exception:
+            pass
+    for d in ("engine/kernels", "engine/ggufq/__pycache__", "engine/__pycache__", "engine/ggufq", "engine", "__pycache__"):
+        try:
+            await dev.call("rm", f"{REMOTE}/{d}", force=True)
+        except Exception:
+            pass
     if models:
         names += ["main.gguf", "engram.gguf"]
     for n in names:
@@ -245,8 +296,11 @@ async def amain(a):
         await push(dev, a.main, a.engram)
     elif a.cmd == "push-bench":
         await push_bench(dev)
+    elif a.cmd == "push-engine":
+        await push_engine(dev)
     elif a.cmd == "run":
-        ok = await run(dev, a.job_id, a.probes.split(","), a.timeout, a.stall)
+        ok = await run(dev, a.job_id, a.probes.split(","), a.timeout, a.stall,
+                       script=a.script, args=a.args.split() if a.args else ())
         print("finished" if ok else "did not finish; see pull + last_run.log")
         sys.exit(0 if ok else 1)
     elif a.cmd == "pull":
@@ -260,10 +314,13 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("preflight")
     sub.add_parser("push-bench")
+    sub.add_parser("push-engine")
     s = sub.add_parser("push"); s.add_argument("--main", required=True); s.add_argument("--engram", required=True)
     s = sub.add_parser("run"); s.add_argument("--job-id", required=True)
     s.add_argument("--probes", default="env,seq,engram,experts,replay,mem")
     s.add_argument("--timeout", type=float, default=1800); s.add_argument("--stall", type=float, default=90)
+    s.add_argument("--script", help="run a script from Documents/qbench instead of the probes")
+    s.add_argument("--args", default="", help="space-separated script arguments")
     s = sub.add_parser("pull"); s.add_argument("--job-id", required=True); s.add_argument("--out", required=True)
     s = sub.add_parser("clean"); s.add_argument("--models", action="store_true")
     asyncio.run(amain(p.parse_args()))
