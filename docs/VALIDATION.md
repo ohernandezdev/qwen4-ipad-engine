@@ -1,0 +1,91 @@
+# How the phase-2 engine is validated
+
+Four independent checks back the decoding numbers in the README. Every check ran on Omar's
+iPad (A2836, iPadOS 27.2.1) unless it says Linux.
+
+## 1. Kernels vs gguf-py, on the M4
+
+`engine/check_kernels.py` takes **real rows of a real tensor** for each weight type in
+UD-IQ1_S. It runs the Metal mat-vec kernel with 1 and 11 token vectors, so it also
+exercises the 8-token tiles, and compares the result with gguf-py's dequantizer times X
+in float64. gguf-py is llama.cpp's own Python package, vendored unmodified in
+`engine/ggufq/`.
+
+| kernel | tensor | relative error (T=1 / T=11) |
+|---|---|---|
+| mv_q4_K | blk.0.attn_qkv_gate | 1.5e-7 / 1.7e-7 |
+| mv_q5_K | blk.0.ffn_down_shexp | 1.4e-7 / 1.1e-7 |
+| mv_q8_0 | blk.0.hc_attn_down_inject | 1.5e-7 / 1.3e-7 |
+| mv_iq1_s | blk.0.ffn_gate_exps | 1.2e-7 / 1.1e-7 |
+| mv_iq1_m | blk.24.ffn_gate_exps | 9.3e-8 / 1.3e-7 |
+| mv_iq2_xxs | blk.32.ffn_gate_exps | 1.2e-7 / 1.7e-7 |
+| mv_iq2_xs | blk.32.ffn_down_exps | 1.2e-7 / 1.1e-7 |
+| mv_iq4_nl | token_embd | 2.3e-7 / 1.1e-7 |
+| mv_bf16 | blk.1.ple_key | 1.6e-7 / 2.0e-7 |
+| mv_f32 | blk.0.ffn_gate_inp | 1.4e-7 / 2.2e-7 |
+
+Raw file: `bench-results/kchk-2/kernels.json`. The IQ grids come from gguf-py through
+`tools/gen_quant_tables.py`, and a Linux test checks that the committed table file is
+current. The phase-1 kernels (RMSNorm, gated delta rule, IQ4_NL, MoE combine) are in
+`bench-results/metal-1`.
+
+## 2. State handling, on the M4
+
+`engine/check_consistency.py` compares two ways of processing the same 10 tokens:
+
+- one prefill of all 10 tokens;
+- a prefill of 5 tokens followed by 5 single-token decode steps.
+
+The two must give the same next-token distribution. Measured maximum |Δ log-prob| per
+position: 5.3e-6 to 7.7e-6, with identical argmax (`bench-results/cons-2`). That covers the
+DeltaNet recurrent and conv states, the KV cache, the PLE conv history and the n-gram
+window.
+
+## 3. GPU-resident path vs numpy path, on the M4
+
+The GPU-resident forward (`engine/forward_gpu.py` + `Qwen4Forward.metal`) re-implements
+every elementwise op of the numpy forward (`engine/forward.py`) as a kernel. On the same
+prompt the two give the same top-5 log-probs to 3 decimals and the same 16 greedy tokens
+(`bench-results/gpu-1` vs `bench-results/e2e-2`).
+
+## 4. Against llama.cpp (Linux)
+
+The oracle is llama.cpp's CPU backend running the same UD-IQ1_S files:
+
+- `llama-server` build b12966 with `n_probs` top-5;
+- `llama-eval-callback`, built from upstream master `aa16847`, for per-layer tensor dumps
+  (`tools/compare_evalcb.py`).
+
+**Greedy tokens.** For "The capital of France is", the engine and llama.cpp produce the same
+first 5 tokens (" Paris. The capital of"). At token 6, "France" and "Germany" are a near-tie:
+the engine gives log-probs −1.955 and −2.002, so a 0.05 margin flips. Both continuations are
+fluent.
+
+**Top-5 log-probs** over the first 5 steps: the same 5 candidates at every step, with
+|Δ log-prob| from 0.13 to 0.49.
+
+**Layer 0, element by element:**
+
+| tensor | operations | agreement with llama.cpp |
+|---|---|---|
+| `hc_norm-0` | no matmul | to every printed digit |
+| `node_13` | one Q8_0 matmul | about 0.1% |
+| `hc_gate-0` | a second matmul, Q4_K | a few hundredths in absolute value |
+
+That growth is what llama.cpp's CPU backend does by design: before every quantized dot
+product it rounds the activations to Q8_K (256-value blocks) or Q8_0 (32), and it stores
+the KV cache in f16. The engine keeps activations in f32. Over 40 layers of a 1-bit model,
+that rounding moves the per-layer sums by 1 to 10% (`/tmp` compare logs; reproduce with
+`tools/compare_evalcb.py`).
+
+**A/B check.** The engine's CPU backend can emulate that rounding (`--emulate-ggml`).
+Results are below.
+
+<!-- AB_RESULTS -->
+
+## What is not validated
+
+- The QSA indexer path for contexts above 2048 tokens. It is not implemented, and the engine
+  raises instead.
+- Long-context decode quality.
+- Perplexity on a dataset. The checks above are distributional, at the logit level.
