@@ -1,13 +1,13 @@
 <div align="center">
 
-# qwen4-ipad-engine
+# Turbina
 
 **A 35-billion-parameter LLM running on an 8 GB iPad. No Mac, no Xcode, no cloud.**
 
 Qwen4-35B-A3B on an iPad Pro M4: Metal kernels compiled on the device, driven from Python
 inside a-Shell, with the model streamed from flash because it does not fit in RAM.
 
-[![CI](https://github.com/ohernandezdev/qwen4-ipad-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/ohernandezdev/qwen4-ipad-engine/actions/workflows/ci.yml)
+[![CI](https://github.com/ohernandezdev/turbina/actions/workflows/ci.yml/badge.svg)](https://github.com/ohernandezdev/turbina/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![decode 12.65 tok/s](https://img.shields.io/badge/decode-12.65%20tok%2Fs%20measured-2ea44f)
 ![iPad Pro M4 8 GB](https://img.shields.io/badge/iPad%20Pro%20M4-8%20GB%20RAM-555)
@@ -190,11 +190,11 @@ personal data with `tools/scrub.py`, and share the result with a short GIF throu
 If this work helps yours, please cite it ([`CITATION.cff`](CITATION.cff)):
 
 ```bibtex
-@software{qwen4_ipad_engine,
+@software{turbina,
   author = {Hernandez, Omar},
-  title  = {qwen4-ipad-engine: Qwen4-35B-A3B on an 8 GB iPad Pro M4},
+  title  = {Turbina: Qwen4-35B-A3B on an 8 GB iPad Pro M4},
   year   = {2026},
-  url    = {https://github.com/ohernandezdev/qwen4-ipad-engine}
+  url    = {https://github.com/ohernandezdev/turbina}
 }
 ```
 

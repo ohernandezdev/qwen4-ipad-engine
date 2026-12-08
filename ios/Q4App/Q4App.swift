@@ -167,7 +167,7 @@ func runDemo(console c: Console, recorder: Recorder?) {
         c.add([Seg(text: "", color: Ink.white)]); c.add([sep])
         c.add([Seg(text: " all of it ran on this iPad: ", color: Ink.green, bold: true),
                Seg(text: String(format: "%d tokens at %.1f tok/s average · native Rust + Metal · no network", totalN, avg), color: Ink.white)])
-        c.add([Seg(text: " github.com/ohernandezdev/qwen4-ipad-engine", color: Ink.gray)])
+        c.add([Seg(text: " github.com/ohernandezdev/turbina", color: Ink.gray)])
     }
     print(String(format: "[demo] done: %d tokens at %.2f tok/s", totalN, avg))
     if let recorder { Thread.sleep(forTimeInterval: 4); onMainSync { recorder.stop() } }

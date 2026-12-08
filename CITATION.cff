@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "qwen4-ipad-engine: Qwen4-35B-A3B on an 8 GB iPad Pro M4"
+title: "Turbina: Qwen4-35B-A3B on an 8 GB iPad Pro M4"
 authors:
   - family-names: Hernandez
     given-names: Omar
-repository-code: "https://github.com/ohernandezdev/qwen4-ipad-engine"
+repository-code: "https://github.com/ohernandezdev/turbina"
 license: MIT
 date-released: 2026-12-08
 keywords:
