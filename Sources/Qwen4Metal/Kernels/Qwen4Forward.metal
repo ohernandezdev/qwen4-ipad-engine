@@ -361,3 +361,11 @@ kernel void copy4(device const float4 *src [[buffer(0)]],
                   uint i [[thread_position_in_grid]]) {
     if (i < n4) dst[i] = src[i];
 }
+
+// res[i] += x[i] (plain residual add, dense models)
+kernel void add_rows(device float *res       [[buffer(0)]],
+                     device const float *x   [[buffer(1)]],
+                     constant uint &n        [[buffer(2)]],
+                     uint i [[thread_position_in_grid]]) {
+    if (i < n) res[i] += x[i];
+}

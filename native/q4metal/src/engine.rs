@@ -1,7 +1,7 @@
 //! GPU-resident Qwen4-35B-A3B forward pass. Line-by-line port of engine/forward_gpu.py
 //! (same kernels, same dispatch order, same LRU expert cache); speculative decoding not ported yet.
 use crate::rt::{as_bytes, Bind, Buffer, Enc, Gpu};
-use q4core::model::{rms_inplace, sigmoid, silu, Model, Split, Tensor};
+use q4core::model::{rms_inplace, sigmoid, silu, Arch, Model, Split, Tensor};
 use rayon::prelude::*;
 use std::collections::{BTreeMap, HashMap};
 use std::time::Instant;
@@ -31,6 +31,7 @@ fn kernel_suffix(type_id: u32) -> &'static str {
         20 => "iq4_nl",
         12 => "q4_K",
         13 => "q5_K",
+        14 => "q6_K",
         16 => "iq2_xxs",
         17 => "iq2_xs",
         22 => "iq2_s",
@@ -41,7 +42,7 @@ fn kernel_suffix(type_id: u32) -> &'static str {
 }
 
 fn has_kernel(type_id: u32) -> bool {
-    matches!(type_id, 0 | 1 | 30 | 8 | 20 | 12 | 13 | 16 | 17 | 22 | 19 | 29)
+    matches!(type_id, 0 | 1 | 30 | 8 | 20 | 12 | 13 | 14 | 16 | 17 | 22 | 19 | 29)
 }
 
 #[repr(C)]
@@ -107,6 +108,8 @@ struct Bufs {
     sg_h: Buffer, sh: Buffer, xg: Buffer, eg: Buffer, eu: Buffer, eh: Buffer, d: Buffer, ffn: Buffer,
     wts: Buffer, ridx: Buffer, out: Buffer, tmpx: Buffer, tmpy: Buffer, dummy: Buffer,
     offs0: Buffer, offs_gu: Buffer, offs_d: Buffer, egu: Buffer, xg2: Buffer,
+    // dense FFN (Qwen3.5)
+    ffg: Buffer, ffu: Buffer, ffh: Buffer,
 }
 
 /// LRU over (layer, expert) -> slot, oldest first.
@@ -197,6 +200,7 @@ impl Engine {
             wts: bf(t * k), ridx: bf(t * k), out: bf(8 * c.vocab), tmpx: bf(t * hc * n), tmpy: bf(t * 12288),
             dummy: gpu.buffer(64), offs0: gpu.buffer(64), offs_gu: gpu.buffer(4 * 2 * pt * k),
             offs_d: gpu.buffer(4 * pt * k), egu: bf(2 * pt * k * f), xg2: bf(2 * pt * k * n),
+            ffg: bf(t * c.n_ff), ffu: bf(t * c.n_ff), ffh: bf(t * c.n_ff),
         };
         b.offs0.zero();
         let mut state = Vec::with_capacity(c.n_layer);
@@ -209,7 +213,7 @@ impl Engine {
             }
         }
         let mut spans = 0u64;
-        for l in 0..c.n_layer {
+        for l in (0..c.n_layer).filter(|_| c.arch == Arch::Qwen4Exp) {
             let s: u64 = ["gate", "up", "down"]
                 .iter()
                 .map(|x| {
@@ -219,8 +223,8 @@ impl Engine {
                 .sum();
             spans = spans.max(s);
         }
-        let slot_bytes = spans.div_ceil(256) * 256;
-        let ple_rows = (c.ple_conv_kernel - 1) * c.ple_ngram;
+        let slot_bytes = (spans.div_ceil(256) * 256).max(256);
+        let ple_rows = c.ple_conv_kernel.saturating_sub(1) * c.ple_ngram;
         let mut e = Engine {
             m, gpu, max_t, max_ctx, b, state, conv_ch, wb: HashMap::new(), small: HashMap::new(),
             np_small: HashMap::new(), stage: None, slot_bytes, cache: None, n_slots: 0, lru: Lru::default(),
@@ -324,6 +328,13 @@ impl Engine {
     #[allow(clippy::too_many_arguments)]
     fn mvg(&self, enc: &Enc, t: &WShape, wbuf: &Buffer, woff: u64, offs: &Buffer, n_mat: usize, x: &Buffer, xoff: usize,
            x_stride: usize, y: &Buffer, yoff: usize, y_stride: usize, tn: usize) {
+        self.mvg_tok(enc, t, wbuf, woff, offs, n_mat, x, xoff, x_stride, y, yoff, y_stride, tn, None)
+    }
+
+    /// mvg with an explicit per-token output stride (floats), e.g. to write into a column block of a wider buffer.
+    #[allow(clippy::too_many_arguments)]
+    fn mvg_tok(&self, enc: &Enc, t: &WShape, wbuf: &Buffer, woff: u64, offs: &Buffer, n_mat: usize, x: &Buffer, xoff: usize,
+               x_stride: usize, y: &Buffer, yoff: usize, y_stride: usize, tn: usize, y_tok: Option<u32>) {
         let rows = if t.dims.len() >= 2 { t.dims[1] } else { 1 };
         let cols = t.dims[0];
         let nrows: u64 = t.dims[1..].iter().product::<u64>().max(1);
@@ -339,7 +350,7 @@ impl Engine {
         let kname = format!("mvg{nt}_{}", kernel_suffix(t.type_id));
         let args = MVGArgs {
             rows: rows as u32, cols: cols as u32, row_bytes: rb as u32, n: tn as u32, x_stride: x_stride as u32,
-            y_stride: y_stride as u32, lanes: lanes as u32, x_tok: cols as u32, y_tok: rows as u32,
+            y_stride: y_stride as u32, lanes: lanes as u32, x_tok: cols as u32, y_tok: y_tok.unwrap_or(rows as u32),
         };
         let binds: [Bind; 5] = [Some((wbuf, woff as usize)), Some((x, xoff)), Some((y, yoff)), None, Some((offs, 0))];
         self.gpu.dispatch(enc, &kname, &binds, &[(3, as_bytes(&args))],
@@ -352,6 +363,14 @@ impl Engine {
         let wb = self.w(name);
         let offs0 = self.b.offs0.clone();
         self.mvg(enc, &shape, &wb, 0, &offs0, 1, x, xoff, 0, y, yoff, 0, tn);
+    }
+
+    /// Mat-vec writing each token's rows at a per-token stride of `y_tok` floats.
+    fn mv_tok(&mut self, enc: &Enc, name: &str, x: &Buffer, y: &Buffer, yoff: usize, y_tok: usize, tn: usize) {
+        let shape = WShape::of(self.m.tensor(name));
+        let wb = self.w(name);
+        let offs0 = self.b.offs0.clone();
+        self.mvg_tok(enc, &shape, &wb, 0, &offs0, 1, x, 0, 0, y, yoff, 0, tn, Some(y_tok as u32));
     }
 
     fn mv_shape(&mut self, enc: &Enc, name: &str, shape: &WShape, x: &Buffer, xoff: usize, y: &Buffer, yoff: usize, tn: usize) {
@@ -401,11 +420,19 @@ impl Engine {
         let dummy = self.b.dummy.clone();
         let (mixed, qkvz, ba, conv, g, beta, gdn, y, blk) = (self.b.mixed.clone(), self.b.qkvz.clone(), self.b.ba.clone(),
             self.b.conv.clone(), self.b.g.clone(), self.b.beta.clone(), self.b.gdn.clone(), self.b.y.clone(), self.b.blk.clone());
-        self.mv(enc, &format!("{p}attn_qkv_gate.weight"), &mixed, 0, &qkvz, 0, tn);
-        self.mv(enc, &format!("{p}ssm_beta_alpha.weight"), &mixed, 0, &ba, 0, tn);
         let ch = self.conv_ch;
+        let zs = ch + c.ssm_inner; // per-token stride of qkvz: [q k v | z]
+        if c.arch == Arch::Qwen35 {
+            self.mv_tok(enc, &format!("{p}attn_qkv.weight"), &mixed, &qkvz, 0, zs, tn);
+            self.mv_tok(enc, &format!("{p}attn_gate.weight"), &mixed, &qkvz, ch * 4, zs, tn);
+            self.mv_tok(enc, &format!("{p}ssm_beta.weight"), &mixed, &ba, 0, 2 * c.ssm_nv, tn);
+            self.mv_tok(enc, &format!("{p}ssm_alpha.weight"), &mixed, &ba, c.ssm_nv * 4, 2 * c.ssm_nv, tn);
+        } else {
+            self.mv(enc, &format!("{p}attn_qkv_gate.weight"), &mixed, 0, &qkvz, 0, tn);
+            self.mv(enc, &format!("{p}ssm_beta_alpha.weight"), &mixed, 0, &ba, 0, tn);
+        }
         let wconv = self.wf(&format!("{p}ssm_conv1d.weight"));
-        let a = ConvArgs { ch: ch as u32, t: tn as u32, in_stride: 12288, k: c.conv_kernel as u32, snap: 0 };
+        let a = ConvArgs { ch: ch as u32, t: tn as u32, in_stride: zs as u32, k: c.conv_kernel as u32, snap: 0 };
         self.k(enc, "ssm_conv_silu", &[Some((&qkvz, 0)), Some((&convst, 0)), Some((&wconv, 0)), Some((&conv, 0)), None, Some((&dummy, 0))],
                &[(4, as_bytes(&a))], [ch.div_ceil(256), 1, 1], [256, 1, 1]);
         let a = NormArgs { n: c.ssm_dk as u32, in_stride: c.ssm_dk as u32, out_stride: c.ssm_dk as u32, w_rows: 1, eps: c.eps, mode: 1,
@@ -422,7 +449,7 @@ impl Engine {
         self.k(enc, "gdn_steps", &[Some((&ssm, 0)), Some((&conv, 0)), Some((&g, 0)), Some((&beta, 0)), Some((&gdn, 0)), None, Some((&dummy, 0))],
                &[(5, as_bytes(&a))], [c.ssm_nv, 1, 1], [c.ssm_dk, 1, 1]);
         let wn = self.wf(&format!("{p}ssm_norm.weight"));
-        let a = NormGatedArgs { s: c.ssm_dv as u32, nv: c.ssm_nv as u32, z_stride: 12288, z_off: ch as u32, eps: c.eps };
+        let a = NormGatedArgs { s: c.ssm_dv as u32, nv: c.ssm_nv as u32, z_stride: zs as u32, z_off: ch as u32, eps: c.eps };
         self.k(enc, "norm_gated", &[Some((&gdn, 0)), Some((&wn, 0)), Some((&qkvz, 0)), Some((&y, 0))], &[(4, as_bytes(&a))],
                [tn * c.ssm_nv, 1, 1], [c.ssm_dv, 1, 1]);
         self.mv(enc, &format!("{p}ssm_out.weight"), &y, 0, &blk, 0, tn);
@@ -768,6 +795,9 @@ impl Engine {
     }
 
     fn forward_inner(&mut self, tokens: &[u32]) -> Vec<f32> {
+        if self.m.cfg.arch == Arch::Qwen35 {
+            return self.forward_dense(tokens);
+        }
         let c = self.m.cfg.clone();
         let tn = tokens.len();
         assert!(tn >= 1 && tn <= self.max_t);
@@ -840,6 +870,61 @@ impl Engine {
         }
         self.hc_mix(&enc, "output_hc_", tn, None, None);
         self.mv(&enc, "output.weight", &mixed, (tn - 1) * n * 4, &out, 0, 1);
+        self.gpu.end(cb, enc);
+        self.pos += tn;
+        out.f32(0, c.vocab).to_vec()
+    }
+
+    fn norm(&mut self, enc: &Enc, x: &Buffer, xoff: usize, wname: &str, y: &Buffer, rows: usize) {
+        let c = self.m.cfg.clone();
+        let w = self.wf(wname);
+        let a = NormArgs { n: c.n_embd as u32, in_stride: c.n_embd as u32, out_stride: c.n_embd as u32, w_rows: 1, eps: c.eps, mode: 0,
+                           rows_per_group: 1, group_stride_in: c.n_embd as u32, group_stride_out: c.n_embd as u32 };
+        self.k(enc, "norm_rows", &[Some((x, xoff)), Some((&w, 0)), Some((y, 0))], &[(3, as_bytes(&a))], [rows, 1, 1], [256, 1, 1]);
+    }
+
+    fn add(&self, enc: &Enc, res: &Buffer, x: &Buffer, n: usize) {
+        let nn = n as u32;
+        self.k(enc, "add_rows", &[Some((res, 0)), Some((x, 0))], &[(2, as_bytes(&nn))], [n.div_ceil(256), 1, 1], [256, 1, 1]);
+    }
+
+    /// Qwen3.5 dense forward: pre-norm residual blocks (DeltaNet or gated attention, then SwiGLU FFN),
+    /// final norm and the tied output head. One command buffer for the whole ubatch.
+    fn forward_dense(&mut self, tokens: &[u32]) -> Vec<f32> {
+        let c = self.m.cfg.clone();
+        let tn = tokens.len();
+        assert!(tn >= 1 && tn <= self.max_t);
+        let n = c.n_embd;
+        let tc = Instant::now();
+        let ids: Vec<u64> = tokens.iter().map(|&t| t as u64).collect();
+        let emb = self.m.rows_f32("token_embd.weight", &ids).expect("token rows");
+        self.b.res.f32(0, tn * n).copy_from_slice(&emb);
+        self.history.extend_from_slice(tokens);
+        self.stats.cpu_s += tc.elapsed().as_secs_f64();
+        let (res, mixed, blk, ffg, ffu, ffh, out) = (self.b.res.clone(), self.b.mixed.clone(), self.b.blk.clone(),
+            self.b.ffg.clone(), self.b.ffu.clone(), self.b.ffh.clone(), self.b.out.clone());
+        let (cb, enc) = self.gpu.begin();
+        for l in 0..c.n_layer {
+            let p = format!("blk.{l}.");
+            self.norm(&enc, &res, 0, &format!("{p}attn_norm.weight"), &mixed, tn);
+            if c.recurrent[l] {
+                self.deltanet(&enc, l, tn);
+            } else {
+                self.attention(&enc, l, tn);
+            }
+            self.add(&enc, &res, &blk, tn * n);
+            self.norm(&enc, &res, 0, &format!("{p}post_attention_norm.weight"), &mixed, tn);
+            self.mv(&enc, &format!("{p}ffn_gate.weight"), &mixed, 0, &ffg, 0, tn);
+            self.mv(&enc, &format!("{p}ffn_up.weight"), &mixed, 0, &ffu, 0, tn);
+            let cnt = (tn * c.n_ff) as u32;
+            self.k(&enc, "swiglu2", &[Some((&ffg, 0)), Some((&ffu, 0)), Some((&ffh, 0))], &[(3, as_bytes(&cnt))],
+                   [(tn * c.n_ff).div_ceil(256), 1, 1], [256, 1, 1]);
+            self.mv(&enc, &format!("{p}ffn_down.weight"), &ffh, 0, &blk, 0, tn);
+            self.add(&enc, &res, &blk, tn * n);
+        }
+        self.norm(&enc, &res, (tn - 1) * n * 4, "output_norm.weight", &mixed, 1);
+        let head = if c.tied_output { "token_embd.weight" } else { "output.weight" };
+        self.mv(&enc, head, &mixed, 0, &out, 0, 1);
         self.gpu.end(cb, enc);
         self.pos += tn;
         out.f32(0, c.vocab).to_vec()

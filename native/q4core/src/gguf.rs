@@ -76,6 +76,7 @@ pub fn type_size(type_id: u32) -> Option<(u64, u64)> {
         8 => (32, 34),    // Q8_0
         12 => (256, 144), // Q4_K
         13 => (256, 176), // Q5_K
+        14 => (256, 210), // Q6_K
         16 => (256, 66),  // IQ2_XXS
         17 => (256, 74),  // IQ2_XS
         19 => (256, 50),  // IQ1_S
@@ -189,6 +190,11 @@ impl Gguf {
             tensors.push(TensorInfo { name, dims, type_id, offset: data_offset + off, nbytes: n / bs * ts });
         }
         Ok(Gguf { file, kv, tensors, data_offset })
+    }
+
+    /// A second handle on the same file with no tensors or metadata (placeholder split).
+    pub fn open_handle_only(other: &Gguf) -> io::Result<Gguf> {
+        Ok(Gguf { file: other.file.try_clone()?, kv: HashMap::new(), tensors: Vec::new(), data_offset: other.data_offset })
     }
 
     /// Positioned read of exactly `buf.len()` bytes.

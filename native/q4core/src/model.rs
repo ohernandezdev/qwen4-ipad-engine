@@ -6,8 +6,22 @@ use std::collections::HashMap;
 use std::io;
 use std::path::Path;
 
+/// Supported model architectures (GGUF general.architecture).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Arch {
+    /// Qwen4-35B-A3B: DeltaNet + gated attention, hyper-connections, MoE, PLE/Engram.
+    Qwen4Exp,
+    /// Qwen3.5 dense (0.8B-9B): DeltaNet + gated attention 3:1, dense SwiGLU FFN, tied output head.
+    Qwen35,
+}
+
 #[derive(Debug, Clone)]
 pub struct Config {
+    pub arch: Arch,
+    /// Dense FFN width (Qwen3.5); 0 for MoE models.
+    pub n_ff: usize,
+    /// Output head shares token_embd (no output.weight tensor).
+    pub tied_output: bool,
     pub n_block: usize,
     pub n_layer: usize,
     pub n_embd: usize,
@@ -71,8 +85,13 @@ impl Model {
         let main = Gguf::open(main_path)?;
         let engram = Gguf::open(engram_path)?;
         let kv = &main.kv;
-        if kv.get("general.architecture").and_then(|v| v.as_str()) != Some("qwen4exp") {
-            return Err(err("not a qwen4exp GGUF".into()));
+        let arch = match kv.get("general.architecture").and_then(|v| v.as_str()) {
+            Some("qwen4exp") => Arch::Qwen4Exp,
+            Some("qwen35") => Arch::Qwen35,
+            other => return Err(err(format!("unsupported architecture {other:?} (qwen4exp or qwen35)"))),
+        };
+        if arch == Arch::Qwen35 {
+            return Self::open_qwen35(main, engram);
         }
         let a = "qwen4exp.";
         let g = |k: &str| -> io::Result<&Value> { kv.get(&format!("{a}{k}")).ok_or_else(|| err(format!("missing {a}{k}"))) };
@@ -106,6 +125,9 @@ impl Model {
         }
         let vocab = t.get("token_embd.weight").ok_or_else(|| err("no token_embd.weight".into()))?.info.dims[1] as usize;
         let cfg = Config {
+            arch,
+            n_ff: 0,
+            tied_output: false,
             n_block,
             n_layer,
             n_embd: u("embedding_length")?,
@@ -139,6 +161,65 @@ impl Model {
             ple_dim: u("embedding_length_per_layer_input")?,
             vocab,
         };
+        Ok(Model { main, engram, cfg, t })
+    }
+
+    /// Qwen3.5 dense checkpoint: a single GGUF (pass the same path twice).
+    fn open_qwen35(main: Gguf, engram: Gguf) -> io::Result<Model> {
+        let kv = &main.kv;
+        let g = |k: &str| -> io::Result<&Value> { kv.get(&format!("qwen35.{k}")).ok_or_else(|| err(format!("missing qwen35.{k}"))) };
+        let u = |k: &str| -> io::Result<usize> { g(k)?.as_u64().map(|v| v as usize).ok_or_else(|| err(format!("{k}: not an int"))) };
+        let f = |k: &str| -> io::Result<f32> { g(k)?.as_f64().map(|v| v as f32).ok_or_else(|| err(format!("{k}: not a float"))) };
+        let n_layer = u("block_count")?;
+        let interval = u("full_attention_interval")?;
+        let ssm_inner = u("ssm.inner_size")?;
+        let ssm_nv = u("ssm.time_step_rank")?;
+        let mut t = HashMap::new();
+        for ti in &main.tensors {
+            t.insert(ti.name.clone(), Tensor { info: ti.clone(), split: Split::Main });
+        }
+        let _ = engram;
+        let vocab = t.get("token_embd.weight").ok_or_else(|| err("no token_embd.weight".into()))?.info.dims[1] as usize;
+        let tied_output = !t.contains_key("output.weight");
+        let cfg = Config {
+            arch: Arch::Qwen35,
+            n_ff: u("feed_forward_length")?,
+            tied_output,
+            n_block: n_layer,
+            n_layer,
+            n_embd: u("embedding_length")?,
+            hc: 1,
+            hc_rank: 0,
+            n_head: u("attention.head_count")?,
+            n_head_kv: u("attention.head_count_kv")?,
+            head_dim: u("attention.key_length")?,
+            n_rot: u("rope.dimension_count")?,
+            rope_base: f("rope.freq_base")?,
+            eps: f("attention.layer_norm_rms_epsilon")?,
+            n_expert: 0,
+            n_expert_used: 0,
+            n_ff_exp: 0,
+            conv_kernel: u("ssm.conv_kernel")?,
+            ssm_dk: u("ssm.state_size")?,
+            ssm_nk: u("ssm.group_count")?,
+            ssm_nv,
+            ssm_inner,
+            ssm_dv: ssm_inner / ssm_nv,
+            recurrent: (0..n_layer).map(|i| (i + 1) % interval != 0).collect(),
+            ple_layer: usize::MAX,
+            ple_ngram: 0,
+            ple_per: 0,
+            ple_heads: 0,
+            ple_eos: -1,
+            ple_mult: vec![],
+            ple_offs: vec![],
+            ple_vocab: vec![],
+            ple_conv_kernel: 0,
+            ple_dim: 0,
+            vocab,
+        };
+        // the "engram" handle is unused for dense models; keep a second open handle of the same file
+        let engram = Gguf::open_handle_only(&main)?;
         Ok(Model { main, engram, cfg, t })
     }
 

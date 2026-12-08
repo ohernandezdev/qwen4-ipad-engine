@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["q4core", "q4metal", "q4ffi"]
+members = ["q4core", "q4metal", "q4ffi", "q4cli"]
 
 [workspace.package]
 edition = "2021"

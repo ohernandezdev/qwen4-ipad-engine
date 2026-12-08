@@ -45,6 +45,31 @@ fn iq4_nl(raw: &[u8], out: &mut Vec<f32>) {
     }
 }
 
+fn q6_k(raw: &[u8], out: &mut Vec<f32>) {
+    // ggml dequantize_row_q6_K: ql[128], qh[64], scales[16] (int8), d (f16)
+    for blk in raw.chunks_exact(210) {
+        let (ql, qh, sc) = (&blk[0..128], &blk[128..192], &blk[192..208]);
+        let d = f16_to_f32(u16::from_le_bytes([blk[208], blk[209]]));
+        let base = out.len();
+        out.resize(base + 256, 0.0);
+        for n in 0..2 {
+            let (ql, qh, sc) = (&ql[64 * n..], &qh[32 * n..], &sc[8 * n..]);
+            let y = &mut out[base + 128 * n..base + 128 * (n + 1)];
+            for l in 0..32 {
+                let is = l / 16;
+                let q1 = ((ql[l] & 0xF) | ((qh[l] & 3) << 4)) as i32 - 32;
+                let q2 = ((ql[l + 32] & 0xF) | (((qh[l] >> 2) & 3) << 4)) as i32 - 32;
+                let q3 = ((ql[l] >> 4) | (((qh[l] >> 4) & 3) << 4)) as i32 - 32;
+                let q4 = ((ql[l + 32] >> 4) | (((qh[l] >> 6) & 3) << 4)) as i32 - 32;
+                y[l] = d * (sc[is] as i8 as f32) * q1 as f32;
+                y[l + 32] = d * (sc[is + 2] as i8 as f32) * q2 as f32;
+                y[l + 64] = d * (sc[is + 4] as i8 as f32) * q3 as f32;
+                y[l + 96] = d * (sc[is + 6] as i8 as f32) * q4 as f32;
+            }
+        }
+    }
+}
+
 /// Dequantize whole rows of a supported CPU-side type into f32.
 pub fn dequant(raw: &[u8], type_id: u32) -> Result<Vec<f32>, String> {
     let mut out = Vec::new();
@@ -53,6 +78,7 @@ pub fn dequant(raw: &[u8], type_id: u32) -> Result<Vec<f32>, String> {
         1 => out.extend(raw.chunks_exact(2).map(|c| f16_to_f32(u16::from_le_bytes([c[0], c[1]])))),
         30 => out.extend(raw.chunks_exact(2).map(|c| bf16_to_f32(u16::from_le_bytes([c[0], c[1]])))),
         20 => iq4_nl(raw, &mut out),
+        14 => q6_k(raw, &mut out),
         t => return Err(format!("CPU dequant of ggml type {t} is not implemented")),
     }
     Ok(out)

@@ -102,3 +102,23 @@ fn tokenizer_matches_python() {
     assert!(r["cases"].as_array().unwrap().iter().any(|c| c["text"].as_str() == Some(chat.as_str())),
             "render_chat differs from engine/tokenizer.py render_chat");
 }
+
+#[test]
+fn qwen35_config_and_q6k_match_python() {
+    let Ok(p) = std::env::var("Q4_QWEN35") else { return };
+    let m = Model::open(&PathBuf::from(&p), &PathBuf::from(&p)).expect("open qwen35");
+    let c = &m.cfg;
+    assert_eq!(c.arch, q4core::model::Arch::Qwen35);
+    assert_eq!((c.n_layer, c.n_embd, c.n_ff, c.n_head, c.n_head_kv, c.head_dim), (32, 2560, 9216, 16, 4, 256));
+    assert_eq!((c.ssm_nk, c.ssm_nv, c.ssm_dk, c.ssm_inner, c.conv_kernel), (16, 32, 128, 4096, 4));
+    assert!(c.tied_output);
+    assert_eq!(c.recurrent.iter().filter(|r| !**r).count(), 8);
+    assert!(!c.recurrent[3] && c.recurrent[0] && !c.recurrent[31]);
+    let r: serde_json::Value = serde_json::from_str(&std::fs::read_to_string("/tmp/claude-1000/q6k_ref.json").unwrap()).unwrap();
+    for (row, want) in r.as_object().unwrap() {
+        let got = m.rows_f32("token_embd.weight", &[row.parse().unwrap()]).unwrap();
+        for (i, w) in want.as_array().unwrap().iter().enumerate() {
+            assert_eq!(got[i], w.as_f64().unwrap() as f32, "row {row} col {i}");
+        }
+    }
+}
