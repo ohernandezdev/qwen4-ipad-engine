@@ -19,7 +19,7 @@ from metal_rt import GPU, MVArgs, kernel_source
 from model import dequant
 
 KERNEL = {0: "mv_f32", 1: "mv_f16", 30: "mv_bf16", 8: "mv_q8_0", 20: "mv_iq4_nl", 12: "mv_q4_K",
-          13: "mv_q5_K", 16: "mv_iq2_xxs", 17: "mv_iq2_xs", 19: "mv_iq1_s", 29: "mv_iq1_m"}
+          13: "mv_q5_K", 16: "mv_iq2_xxs", 17: "mv_iq2_xs", 22: "mv_iq2_s", 19: "mv_iq1_s", 29: "mv_iq1_m"}
 TILE = 8
 
 

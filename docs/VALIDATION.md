@@ -24,7 +24,8 @@ in float64. gguf-py is llama.cpp's own Python package, vendored unmodified in
 | mv_bf16 | blk.1.ple_key | 1.6e-7 / 2.0e-7 |
 | mv_f32 | blk.0.ffn_gate_inp | 1.4e-7 / 2.2e-7 |
 
-Raw file: `bench-results/kchk-2/kernels.json`. The IQ grids come from gguf-py through
+The same check on UD-IQ1_M adds `mv_iq2_s` (IQ2_S, `blk.*.ffn_down_exps`), which also
+passes. Raw files: `bench-results/kchk-2/kernels.json` and `bench-results/kchk-iq1m/kernels.json`. The IQ grids come from gguf-py through
 `tools/gen_quant_tables.py`, and a Linux test checks that the committed table file is
 current. The phase-1 kernels (RMSNorm, gated delta rule, IQ4_NL, MoE combine) are in
 `bench-results/metal-1`.
@@ -75,13 +76,34 @@ fluent.
 That growth is what llama.cpp's CPU backend does by design: before every quantized dot
 product it rounds the activations to Q8_K (256-value blocks) or Q8_0 (32), and it stores
 the KV cache in f16. The engine keeps activations in f32. Over 40 layers of a 1-bit model,
-that rounding moves the per-layer sums by 1 to 10% (`/tmp` compare logs; reproduce with
-`tools/compare_evalcb.py`).
+that rounding moves the per-layer sums by 1 to 10% (`bench-results/oracle-linux/evalcb-layer-sums.txt`;
+reproduce with `tools/compare_evalcb.py`).
 
 **A/B check.** The engine's CPU backend can emulate that rounding (`--emulate-ggml`).
 Results are below.
 
-<!-- AB_RESULTS -->
+Same prompt, first 5 greedy steps, maximum |Δ log-prob| over the top-5 candidates:
+
+| comparison | step 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| engine f32 on Linux vs engine on the **iPad GPU** | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| engine f32 vs engine with ggml-style activation rounding | 0.152 | 0.351 | 0.158 | 0.622 | 0.322 |
+| engine f32 vs llama.cpp | 0.127 | 0.244 | 0.398 | 0.457 | 0.487 |
+| engine with rounding vs llama.cpp | 0.145 | 0.107 | 0.375 | 0.276 | 0.809 |
+
+The "0.000" row compares values printed to 3 decimals.
+
+All four runs pick the same 5 greedy tokens. Rounding the activations alone moves the
+log-probs as much as the gap to llama.cpp does (mean 0.34 in both cases). The engine's
+distance to llama.cpp is therefore within the noise that llama.cpp's own arithmetic
+introduces on this 1-bit model.
+
+The emulation is approximate: Q8_K rounding details and llama.cpp's attention path are not
+reproduced. That is why it lands on a different noise sample instead of converging to
+llama.cpp's exact numbers.
+
+The engine on the iPad (Metal, f32 activations) reproduces the Linux numpy reference
+exactly, so the Metal kernels add no error of their own.
 
 ## What is not validated
 

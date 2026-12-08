@@ -88,6 +88,20 @@ inline void dq_iq2_xs(device const uchar *w, uint s, thread float *v) {
         for (uint k = 0; k < 8; ++k) v[8 * l + k] = db * gu8(g, k) * (((sg >> k) & 1) ? -1.0f : 1.0f);
     }
 }
+inline void dq_iq2_s(device const uchar *w, uint s, thread float *v) {
+    // block: d f16 | qs[32] grid low bits | signs[32] | qh[8] (2 bits per group) | scales[8] (nibble per 16 values)
+    device const uchar *b = w + (s / 8) * 82;
+    const uint ib = s % 8;
+    const float d = h16(b);
+    const uint qh = b[66 + ib], scb = b[74 + ib];
+    for (uint l = 0; l < 4; ++l) {
+        const uint gi = 4 * ib + l;
+        const ulong g = iq2s_grid[uint(b[2 + gi]) | (((qh >> (2 * l)) & 3) << 8)];
+        const uint sg = b[34 + gi];
+        const float db = d * (0.5f + float(l < 2 ? (scb & 15) : (scb >> 4))) * 0.25f;
+        for (uint k = 0; k < 8; ++k) v[8 * l + k] = db * gu8(g, k) * (((sg >> k) & 1) ? -1.0f : 1.0f);
+    }
+}
 inline void dq_iq1_s(device const uchar *w, uint s, thread float *v) {
     device const uchar *b = w + (s / 8) * 50;
     const uint ib = s % 8;
@@ -157,5 +171,6 @@ QWEN4_MV_KERNEL(mv_q4_K, dq_q4_K)
 QWEN4_MV_KERNEL(mv_q5_K, dq_q5_K)
 QWEN4_MV_KERNEL(mv_iq2_xxs, dq_iq2_xxs)
 QWEN4_MV_KERNEL(mv_iq2_xs, dq_iq2_xs)
+QWEN4_MV_KERNEL(mv_iq2_s, dq_iq2_s)
 QWEN4_MV_KERNEL(mv_iq1_s, dq_iq1_s)
 QWEN4_MV_KERNEL(mv_iq1_m, dq_iq1_m)

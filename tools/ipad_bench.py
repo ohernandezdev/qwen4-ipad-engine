@@ -92,9 +92,9 @@ async def push_bench(dev):
     print("bench files pushed")
 
 
-async def push(dev, main, engram):
+async def push(dev, main, engram, main_name="main.gguf"):
     await push_bench(dev)
-    for local, name in ((main, "main.gguf"), (engram, "engram.gguf")):
+    for local, name in ((main, main_name), (engram, "engram.gguf")):
         size = os.path.getsize(local)
         remote = f"{REMOTE}/{name}"
         if await dev.size(remote) == size:
@@ -270,7 +270,7 @@ async def clean(dev, models):
         except Exception:
             pass
     if models:
-        names += ["main.gguf", "engram.gguf"]
+        names += ["main.gguf", "main-iq1m.gguf", "engram.gguf"]
     for n in names:
         try:
             await dev.call("rm", f"{REMOTE}/{n}")
@@ -293,7 +293,7 @@ async def amain(a):
     if a.cmd == "preflight":
         await preflight(dev)
     elif a.cmd == "push":
-        await push(dev, a.main, a.engram)
+        await push(dev, a.main, a.engram, a.main_name)
     elif a.cmd == "push-bench":
         await push_bench(dev)
     elif a.cmd == "push-engine":
@@ -316,6 +316,7 @@ def main():
     sub.add_parser("push-bench")
     sub.add_parser("push-engine")
     s = sub.add_parser("push"); s.add_argument("--main", required=True); s.add_argument("--engram", required=True)
+    s.add_argument("--main-name", default="main.gguf", help="remote name, to keep several quants (they share the Engram split)")
     s = sub.add_parser("run"); s.add_argument("--job-id", required=True)
     s.add_argument("--probes", default="env,seq,engram,experts,replay,mem")
     s.add_argument("--timeout", type=float, default=1800); s.add_argument("--stall", type=float, default=90)

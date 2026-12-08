@@ -18,16 +18,18 @@ Apple hardware actually exposes.
 
 ## Measured end to end on the iPad (phase 2)
 
-Omar's iPad Pro 11" M4 (A2836, 8 GB RAM, 256 GB), iPadOS 27.2.1, UD-IQ1_S with the
-`expert-stream` plan. Routed experts and the Engram table are read from flash; everything
+Omar's iPad Pro 11" M4 (A2836, 8 GB RAM, 256 GB), iPadOS 27.2.1, UD-IQ1_S and UD-IQ1_M with
+the `expert-stream` plan. Routed experts and the Engram table are read from flash; everything
 else is resident. Greedy decoding, real text out. Raw results are in `bench-results/`.
 
 | run | prompt | prefill | decode | flash per token | notes |
 |---|---|---|---|---|---|
-| GPU-resident, no expert cache | 69 tokens | **13.7 tok/s** | **3.86 tok/s** | 231 MB | `long-nocache` |
-| GPU-resident, 1.5 GB LRU expert cache | 69 tokens | 13.5 tok/s | **8.76 tok/s** | 48 MB | **79% expert hits** measured, `long-cache1536` |
-| GPU-resident, 1.5 GB cache, ubatch 256 | 512 tokens | **20.7 tok/s** | 6.59 tok/s | 69 MB | 69% hits; attention over 512+ tokens, `p512-cache` |
-| numpy + Metal mat-vecs (first working version) | 5 tokens | 1.9 tok/s | 2.0 tok/s | 231 MB | 404 CPU-GPU syncs per token, `e2e-2` |
+| UD-IQ1_S, GPU-resident, no expert cache | 69 tokens | **13.7 tok/s** | **3.86 tok/s** | 231 MB | `long-nocache` |
+| UD-IQ1_S, GPU-resident, 1.5 GB LRU expert cache | 69 tokens | 13.5 tok/s | **8.76 tok/s** | 48 MB | **79% expert hits** measured, `long-cache1536` |
+| UD-IQ1_S, GPU-resident, 1.5 GB cache, ubatch 256 | 512 tokens | **20.7 tok/s** | 6.59 tok/s | 69 MB | 69% hits; attention over 512+ tokens, `p512-cache` |
+| **UD-IQ1_M**, GPU-resident, no expert cache | 69 tokens | **12.5 tok/s** | **3.73 tok/s** | 265 MB | `iq1m-nocache` |
+| **UD-IQ1_M**, 1.5 GB LRU expert cache | 69 tokens | 12.8 tok/s | **9.12 tok/s** | 43 MB | **84% expert hits**, `iq1m-cache1536` |
+| UD-IQ1_S, numpy + Metal mat-vecs (first working version) | 5 tokens | 1.9 tok/s | 2.0 tok/s | 231 MB | 404 CPU-GPU syncs per token, `e2e-2` |
 
 Against the planner's ceilings, which are recomputed with the inputs measured on this iPad
 (`qbench plan --measured bench-results/a2836-ud-iq1_s-measured.json --hit h`):
@@ -64,7 +66,8 @@ not the GPU but the flash-to-DRAM transfer rate."*
 | Memory planner (`resident` 16 GB, `expert-stream` 8 GB) | **verified on Linux**, then **validated on the iPad** | Swift = Python reference to the byte. Ceiling with measured inputs: 7.2 tok/s. Measured flash replay: 7.44 tok/s |
 | Metal kernels (`Qwen4Kernels.metal`): RMSNorm, gated delta rule, IQ4_NL mat-vec, Engram dequant, SwiGLU, MoE combine, bandwidth | **verified on the M4 GPU** (Omar's A2836, iPadOS 27.2.1), compiled on the device and matched against numpy | `bench-results/metal-1/result.json` |
 | Swift Metal host code (`Qwen4Metal`: device check, MTLResidencySet controller, streamers, MoE dispatch, `qbench selftest`) | **compile-ready, not compiled with the SDK**: no Mac available, and a-Shell has no Swift compiler | type-checked on Linux against a hand-written Metal API stub (`tools/typecheck_metal.sh`, also in CI) |
-| Mat-vec kernels for every UD-IQ1_S weight type (IQ1_S, IQ1_M, IQ2_XXS, IQ2_XS, Q4_K, Q5_K, Q8_0, IQ4_NL, BF16, F32) | **verified on the M4 GPU** with real rows of each type vs gguf-py, 1 and 11 tokens (relative error ~1e-7) | `bench-results/kchk-2` |
+| Mat-vec kernels for every UD-IQ1_S / UD-IQ1_M weight type (IQ1_S, IQ1_M, IQ2_XXS, IQ2_XS, IQ2_S, Q4_K, Q5_K, Q8_0, IQ4_NL, BF16, F32) | **verified on the M4 GPU** with real rows of each type vs gguf-py, 1 and 11 tokens (relative error ~1e-7) | `bench-results/kchk-2`, `kchk-iq1m` |
+| Larger quants (UD-IQ2_XS and up need IQ3_XXS, Q6_K, IQ3_S, IQ4_XS kernels) | **not yet**: the engine stops with a KeyError naming the missing type | — |
 | Full forward pass (`engine/`): hyper-connections, Gated DeltaNet, gated sparse attention, PLE/Engram, MoE + shared expert | **runs end to end on the iPad**. Same tokens as llama.cpp until a near-tie; differences consistent with llama.cpp's activation quantization (docs/VALIDATION.md) | `bench-results/gpu-1`, `long-*`, `p512-cache` |
 | GPU-resident kernels (`Qwen4Forward.metal`): norms, hc mix/combine, conv, gated delta rule over T tokens, RoPE, causal attention, MoE combine | **verified on the M4 GPU**: same logits to 3 decimals as the numpy+Metal path, same greedy tokens | `bench-results/gpu-1` vs `e2e-2` |
 | State handling (recurrent, KV, PLE conv, n-gram window) | **verified on the M4**: one prefill of 10 tokens = prefill 5 + 5 decode steps to 8e-6 in log-prob | `bench-results/cons-2` |
