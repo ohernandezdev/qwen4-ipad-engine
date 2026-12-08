@@ -445,7 +445,7 @@ impl Engine {
         self.k(enc, "gdn_prep", &[Some((&ba, 0)), Some((&dtb, 0)), Some((&ssma, 0)), Some((&g, 0)), Some((&beta, 0))],
                &[(5, as_bytes(&a))], [1, tn, 1], [c.ssm_nv, 1, 1]);
         let a = GdnArgs { s: c.ssm_dk as u32, nk: c.ssm_nk as u32, nv: c.ssm_nv as u32, t: tn as u32, ch: ch as u32,
-                          scale: 1.0 / (c.ssm_dv as f32).sqrt(), snap: 0 };
+                          scale: 1.0 / (c.ssm_dv as f32).sqrt(), snap: self.gdn_group_bits() };
         self.k(enc, "gdn_steps", &[Some((&ssm, 0)), Some((&conv, 0)), Some((&g, 0)), Some((&beta, 0)), Some((&gdn, 0)), None, Some((&dummy, 0))],
                &[(5, as_bytes(&a))], [c.ssm_nv, 1, 1], [c.ssm_dk, 1, 1]);
         let wn = self.wf(&format!("{p}ssm_norm.weight"));
@@ -481,6 +481,15 @@ impl Engine {
         let a = GateArgs { hd: hd as u32, nh: nh as u32 };
         self.k(enc, "attn_gate", &[Some((&att, 0)), Some((&qf, 0))], &[(2, as_bytes(&a))], [(nh * hd).div_ceil(256), tn, 1], [256, 1, 1]);
         self.mv(enc, &format!("{p}attn_output.weight"), &att, 0, &blk, 0, tn);
+    }
+
+    /// GdnArgs.snap bit 1 selects contiguous q/k head groups for the V heads (see gdn_steps).
+    fn gdn_group_bits(&self) -> u32 {
+        match std::env::var("Q4_GDN_GROUP").as_deref() {
+            Ok("contig") => 2,
+            Ok("tile") => 0,
+            _ => 0,
+        }
     }
 
     // ------------------------------------------------------------------ PLE (CPU)

@@ -148,7 +148,9 @@ kernel void gdn_steps(device float *state      [[buffer(0)]],   // [nv][S(i)][S(
     threadgroup float kq[2 * 256];
     const uint S = a.S;
     device float *Sh = state + size_t(h) * S * S;
-    const uint qh = (h % a.nk) * S;
+    // snap bit 0: write per-token snapshots; bit 1: V head h reads q/k head h / (nv/nk) (contiguous
+    // groups) instead of h % nk (tiled)
+    const uint qh = ((a.snap & 2u) ? h / (a.nv / a.nk) : h % a.nk) * S;
     for (uint t = 0; t < a.T; ++t) {
         device const float *row = conv + size_t(t) * a.ch;
         kq[j] = row[a.nk * S + qh + j];          // k
@@ -164,7 +166,7 @@ kernel void gdn_steps(device float *state      [[buffer(0)]],   // [nv][S(i)][S(
             const float v = Sh[i * S + j] + kq[i] * delta;
             Sh[i * S + j] = v;
             o += v * kq[S + i];
-            if (a.snap) sn[i * S + j] = v;
+            if (a.snap & 1u) sn[i * S + j] = v;
         }
         out[(size_t(t) * a.nv + h) * S + j] = o * a.scale;
         threadgroup_barrier(mem_flags::mem_threadgroup);
