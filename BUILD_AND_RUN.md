@@ -124,6 +124,72 @@ To bench another quant, push its two files and use a new `--job-id`. Keep the 30
 margin: UD-IQ2_XS is 12.95 + 11.52 GB, so with UD-IQ1_S still on the iPad run
 `clean --models` first.
 
+## Phase 2: run the real model end to end (route A)
+
+The engine in `engine/` is Python, numpy and ctypes, about 0.3 MB. `push-engine` uploads
+it together with the Metal sources. The kernels compile on the iPad at start-up, in about
+0.2 s.
+
+```sh
+P=~/.local/share/pipx/venvs/pymobiledevice3/bin/python
+$P tools/ipad_bench.py push-engine
+
+# 1. every quantized mat-vec kernel against gguf-py, with real rows of each type
+$P tools/ipad_bench.py run --job-id kchk --script engine/check_kernels.py \
+   --args "main.gguf engram.gguf out/kchk/kernels.json"
+
+# 2. decode: GPU-resident forward, 1.5 GB LRU expert cache, 69-token prompt, 64 new tokens
+IDS=760,21580,1253,369,264,1500,314,20071,17943,5995,539,7905,13,561,220,17,15,17,19,1558,5533,279,380,19,15911,11,864,682,264,220,16,15,22728,21966,321,220,16,17,15,18295,2600,314,41275,4779,32288,13,27119,264,220,18,20,6873,5555,20340,8404,17830,15089,1558,383,424,7225,16350,279,11312,494,7960,5638,11,1521
+$P tools/ipad_bench.py run --job-id long --timeout 2200 --stall 150 --script engine/run.py \
+   --args "--main main.gguf --engram engram.gguf --backend gpu --prompt-ids $IDS --n-predict 64 --ubatch 64 --expert-cache-mb 1536 --out out/long/result.json --progress out/long/run.jsonl"
+$P tools/ipad_bench.py pull --job-id long --out bench-results/long
+```
+
+Prompts are token ids. To get them from text, run
+`llama-tokenize -m <main.gguf> --ids -p "..."` with any llama.cpp build that knows qwen4exp.
+The output is decoded with the GGUF vocabulary.
+
+`result.json` reports these fields:
+
+| field | meaning |
+|---|---|
+| `prefill_tok_s`, `decode_tok_s`, `decode_ms_each` | measured speed |
+| `decode_per_token` | per-token breakdown: `flash_wait_s`, `gpu_s`, `gpu_syncs`, `cpu_s`, `expert_bytes`, `cache_hits` / `cache_misses` |
+| `steps[*].top` | top-5 log-probs for every generated token |
+| `text` | the generated text |
+
+Backends:
+
+| backend | what it is | use |
+|---|---|---|
+| `gpu` | GPU-resident forward, one CPU-GPU sync per layer | **use this one** |
+| `metal` | numpy forward + Metal mat-vecs | reference for the GPU kernels |
+| `cpu` | numpy + gguf-py | the Linux oracle, minutes per token |
+
+Memory: the dense weights (about 1.9 GB) plus the expert cache must fit in what a-Shell may
+allocate (5.28 GB measured). A 1.5 GB cache leaves about 1.5 GB of headroom.
+
+Cleanup after measuring: `$P tools/ipad_bench.py clean` removes the engine, the bench files
+and every `out/` result on the iPad, and keeps the 21 GB of models. `clean --models`
+removes everything this tool uploaded.
+
+### Numbers to report, per quant and stream mode
+
+```
+quant=UD-IQ1_S mode=expert-stream cache=<MB> prompt=<n> device=A2836 iPadOS=<ver>
+prefill=<prefill_tok_s> tok/s  decode=<decode_tok_s> tok/s
+per token: flash_wait=<ms> gpu=<ms> syncs=<n> cpu=<ms> hits=<cache_hits>/<cache_hits+cache_misses>
+text=<first 80 chars>
+```
+
+### What would move to a Swift host
+
+Today, without a cache, about 77 ms per token goes to GPU command buffers, 44 per token.
+Python encodes about 30 dispatches per layer through ctypes. A Swift host, or layers fused
+into fewer kernels, cuts the encode and sync cost; it does not change flash or GPU
+bandwidth. Building it without a Mac means signing an .ipa on Linux: zsign with a free
+Apple ID certificate, installed with pymobiledevice3. That has not been run.
+
 ## Route C: Xcode on a Mac (fallback, not run)
 
 1. The package builds as-is: `swift build` for macOS, and Xcode opens `Package.swift`

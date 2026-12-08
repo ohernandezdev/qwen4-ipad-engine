@@ -1,0 +1,4 @@
+{"event": "start", "script": "engine/check_consistency.py", "args": ["main.gguf", "engram.gguf", "metal", "760,6511,314,9338,369,11751,13,561,6511,314", "5", "out/cons-2/cons.json"], "t": 1796696011.235}
+{"event": "heartbeat", "t": 1796696016.24}
+{"event": "heartbeat", "t": 1796696021.28}
+{"event": "done", "status": "ok", "t": 1796696025.352}

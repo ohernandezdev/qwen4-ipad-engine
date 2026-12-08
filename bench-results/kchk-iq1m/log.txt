@@ -1,0 +1,11 @@
+mv_f32 F32 blk.0.ffn_gate_inp.weight {'T1': {'max_abs_err': 8.664338873032307e-07, 'rel_err': 1.4165251114758411e-07}, 'T11': {'max_abs_err': 1.529662920329855e-06, 'rel_err': 2.234231062102564e-07}} PASS
+mv_q8_0 Q8_0 blk.0.hc_attn_down_inject.weight {'T1': {'max_abs_err': 3.105371003897517e-06, 'rel_err': 1.9923261920890555e-07}, 'T11': {'max_abs_err': 3.122637096453218e-06, 'rel_err': 1.4090475711537343e-07}} PASS
+mv_q4_K Q4_K blk.0.attn_qkv_gate.weight {'T1': {'max_abs_err': 4.887407207831984e-07, 'rel_err': 1.4272657822869433e-07}, 'T11': {'max_abs_err': 6.936831096204799e-07, 'rel_err': 1.792603381640931e-07}} PASS
+mv_q5_K Q5_K blk.0.ffn_down_shexp.weight {'T1': {'max_abs_err': 1.2945819305443251e-07, 'rel_err': 1.49049777675891e-07}, 'T11': {'max_abs_err': 1.5429813438050388e-07, 'rel_err': 1.1174229875406416e-07}} PASS
+mv_iq2_xxs IQ2_XXS blk.10.ffn_gate_exps.weight {'T1': {'max_abs_err': 4.786181302396386e-07, 'rel_err': 1.911149755336398e-07}, 'T11': {'max_abs_err': 6.583221696665476e-07, 'rel_err': 1.5995313002783956e-07}} PASS
+mv_iq2_xs IQ2_XS blk.16.ffn_down_exps.weight {'T1': {'max_abs_err': 1.808085908772128e-07, 'rel_err': 9.91067729630935e-08}, 'T11': {'max_abs_err': 2.7753996834078976e-07, 'rel_err': 1.267868781260931e-07}} PASS
+mv_iq4_nl IQ4_NL token_embd.weight {'T1': {'max_abs_err': 1.8373837401552962e-07, 'rel_err': 9.693488969776796e-08}, 'T11': {'max_abs_err': 3.145840788976173e-07, 'rel_err': 1.5276990261880535e-07}} PASS
+mv_iq2_s IQ2_S blk.10.ffn_down_exps.weight {'T1': {'max_abs_err': 2.1402651195767675e-07, 'rel_err': 1.1004979820015026e-07}, 'T11': {'max_abs_err': 2.710062558808346e-07, 'rel_err': 9.269275919760529e-08}} PASS
+mv_iq1_m IQ1_M blk.0.ffn_gate_exps.weight {'T1': {'max_abs_err': 3.394499463738043e-07, 'rel_err': 9.885424031786893e-08}, 'T11': {'max_abs_err': 4.681750525037387e-07, 'rel_err': 9.912271309746637e-08}} PASS
+mv_bf16 BF16 blk.1.ple_key.weight {'T1': {'max_abs_err': 6.152057248076659e-07, 'rel_err': 1.9422409759848618e-07}, 'T11': {'max_abs_err': 6.100622487181795e-07, 'rel_err': 1.8102917205577615e-07}} PASS
+ALL PASS

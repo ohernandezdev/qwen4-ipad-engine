@@ -1,0 +1,4 @@
+{"event": "start", "script": "engine/run.py", "args": ["--main", "main.gguf", "--engram", "engram.gguf", "--backend", "metal", "--prompt-ids", "760,6511,314,9338,369", "--n-predict", "16", "--out", "out/e2e-2/result.json", "--progress", "out/e2e-2/run.jsonl"], "t": 1796696305.163}
+{"event": "heartbeat", "t": 1796696310.169}
+{"event": "heartbeat", "t": 1796696315.174}
+{"event": "done", "status": "ok", "t": 1796696316.253}
