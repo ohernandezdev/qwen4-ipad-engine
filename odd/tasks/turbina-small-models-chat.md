@@ -50,6 +50,13 @@
   recorded from the Mac over USB (record after load: recording during the 3 GB preload stopped
   at 22 s). Video: ~/Videos/turbina/turbina-nemotron-ipad.mp4 (1668x1148, 21 s).
 
+- Everyday-tasks demo on the iPad (same 5 prompts, recorded over USB):
+  - Nemotron E4B: 312 tokens at 18.0 tok/s, first prefill 4.7 s; plain-text answers, budget adds to 100 %.
+  - Qwen4-35B: 668 tokens at 15.0 tok/s, first prefill 22.8 s (223 tokens, experts from flash),
+    later turns 2-4 s; richer answers in Markdown (shown raw: the app does not render it); its
+    budget adds to 90 %.
+  - Videos: ~/Videos/turbina/turbina-{nemotron,qwen4}-tasks.mp4 (+ -master.mov).
+
 ## Spec: interactive chat (app)
 - Launch with no arguments = chat. `--demo` = scripted chat, `--bench` = bench; `--model <file>` forces a model.
 - Models found in Documents: `nemotron-e4b.gguf` -> "NVIDIA Nemotron 3.5 Bolt E4B" (label `nemotron`);
