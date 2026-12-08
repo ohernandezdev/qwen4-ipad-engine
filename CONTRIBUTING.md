@@ -47,7 +47,7 @@ exact launch arguments and the bench JSON.
 - Measure on the device. Paste the bench JSON before and after, and interleave A/B runs
   (thermals skew single runs).
 - Tests on Linux: `cargo test` in `native/` (the real-model tests run when their `Q4_*`
-  environment variables point at GGUF files) and `swift test`.
+  environment variables point at GGUF files).
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 
 By contributing you agree that your contribution is licensed under the MIT license of this
