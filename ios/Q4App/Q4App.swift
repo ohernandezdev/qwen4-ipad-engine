@@ -197,13 +197,15 @@ final class Recorder {
 
     func start() {
         guard let win = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else { return }
-        let scale = win.screen.scale
+        // 1x and 15 fps: capturing at 2x/30 fps competed with the engine for the GPU and cut decode
+        // from 13.8 to 1.3 tok/s (measured); the recording must not slow down what it shows
+        let scale = 1.0
         let w = Int(win.bounds.width * scale) & ~1, h = Int(win.bounds.height * scale) & ~1
         try? FileManager.default.removeItem(at: url)
         guard let wr = try? AVAssetWriter(outputURL: url, fileType: .mp4) else { return }
         let inp = AVAssetWriterInput(mediaType: .video, outputSettings: [
             AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: w, AVVideoHeightKey: h,
-            AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: 16_000_000, AVVideoExpectedSourceFrameRateKey: 30]])
+            AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: 6_000_000, AVVideoExpectedSourceFrameRateKey: 15]])
         inp.expectsMediaDataInRealTime = true
         let ad = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: inp, sourcePixelBufferAttributes: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey as String: w,
@@ -211,7 +213,7 @@ final class Recorder {
         wr.add(inp); wr.startWriting(); wr.startSession(atSourceTime: .zero)
         writer = wr; input = inp; adaptor = ad; t0 = CACurrentMediaTime()
         let l = CADisplayLink(target: self, selector: #selector(tick))
-        l.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 30, preferred: 30)
+        l.preferredFrameRateRange = CAFrameRateRange(minimum: 15, maximum: 15, preferred: 15)
         l.add(to: .main, forMode: .common); link = l
         print("[rec] recording \(w)x\(h) to demo.mp4")
     }
