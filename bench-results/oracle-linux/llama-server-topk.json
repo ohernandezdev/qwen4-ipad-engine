@@ -25,7 +25,7 @@
   ],
   "id_slot": 0,
   "stop": true,
-  "model": "~/models/qwen4-35b-a3b-gguf/UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf",
+  "model": "/home/USER/models/qwen4-35b-a3b-gguf/UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf",
   "tokens_predicted": 12,
   "tokens_evaluated": 5,
   "generation_settings": {

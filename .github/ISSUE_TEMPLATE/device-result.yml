@@ -1,0 +1,71 @@
+name: Device result
+description: Share a measured run of the engine on your iPad or Mac.
+title: "[device] <model number>, <RAM> GB, <quant>: <tok/s> tok/s"
+labels: ["device-result"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Before posting, run `python3 tools/scrub.py <your output folder>`. It must report no findings.
+        Never paste UDID, serial number, device name, Apple ID, e-mail, IP addresses or home paths.
+  - type: input
+    id: device
+    attributes:
+      label: Device model number and chip
+      placeholder: "A2836, iPad Pro 11\" M4"
+    validations:
+      required: true
+  - type: input
+    id: ram
+    attributes:
+      label: RAM (GB) and iPadOS / macOS version
+      placeholder: "8 GB, iPadOS 27.2.1"
+    validations:
+      required: true
+  - type: input
+    id: quant
+    attributes:
+      label: Quant and stream mode
+      placeholder: "UD-IQ1_S, expert-stream"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Exact command line
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: speed
+    attributes:
+      label: Decode tok/s, prefill tok/s, number of new tokens
+      placeholder: "12.65 decode, 17.9 prefill, 256 tokens"
+    validations:
+      required: true
+  - type: input
+    id: thermal
+    attributes:
+      label: Thermal state during the run (0 = nominal)
+  - type: textarea
+    id: result
+    attributes:
+      label: result.json (scrubbed)
+      description: Paste it, or attach the scrubbed bench-results folder as a zip.
+      render: json
+  - type: textarea
+    id: media
+    attributes:
+      label: GIF or MP4 of the run (10 to 60 s, tok/s visible)
+      description: Drag the file here. Turn on Do Not Disturb before recording the screen.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I ran tools/scrub.py and it reports no findings
+          required: true
+        - label: The recording shows no notifications, personal data or other apps
+          required: true

@@ -4,6 +4,24 @@ An inference engine for **Qwen4-35B-A3B** on the **iPad Pro 11" M4** (iPadOS 18+
 is a 35B MoE with 3B active parameters, Gated DeltaNet layers and a 20B-value n-gram
 "Engram" table. The engine is built on Metal GPU kernels plus CPU-side streaming.
 
+![Pi on a PC chatting with Qwen4-35B-A3B running on an 8 GB iPad Pro M4](docs/demo.gif)
+
+*Real time. [Pi](https://pi.dev) on a PC sends each question over USB to an OpenAI-compatible
+server inside a-Shell on the iPad, and the iPad's GPU generates the answer. Full video:
+[`demo/qwen4-ipad-demo.mp4`](demo/qwen4-ipad-demo.mp4).*
+
+| | measured on an iPad Pro 11" M4, 8 GB, UD-IQ1_S |
+|---|---|
+| decode | **12.65 tok/s** over 256 tokens (13.45 over 64), from 8.81 at the start of phase 3 |
+| prefill | 14 to 18 tok/s |
+| memory | model streamed from flash; 2.9 GB expert cache, 88% hits |
+| correctness | same tokens as the Linux f32 reference; kernels match gguf-py to ~1e-7 |
+| speculative decoding | exact with the built-in MTP head (2.78 tokens/step), still slower than plain decode |
+| needs | an iPad with a USB cable to a PC, the a-Shell app and [pymobiledevice3](https://github.com/doronz88/pymobiledevice3). No Mac, no Xcode, no cloud |
+
+Reproduce it with [BUILD_AND_RUN.md](BUILD_AND_RUN.md). Results from other devices are very
+welcome, especially 16 GB iPads: see [CONTRIBUTING.md](CONTRIBUTING.md). MIT licensed.
+
 The approach follows [@redp314's engine for the Galaxy Z Fold 8](https://x.com/redp314/status/2130027338125721705).
 That engine fuses MoE layers in the Hexagon NPU, uses custom kernels for the DeltaNet
 layers, and streams the Engram table straight from storage. This repo adapts it to what
@@ -13,7 +31,7 @@ Apple hardware actually exposes.
   benchmark.
 - **Phase 2** is **real end-to-end decoding on the iPad**, measured on device. It is a full
   forward pass in Python + numpy that drives Metal through ctypes inside a-Shell, with no Mac.
-- **Phase 3** (this branch) covers four things:
+- **Phase 3** covers four things:
   - the push towards 30 tok/s;
   - exact MTP speculative decoding;
   - an OpenAI-compatible chat server on the iPad;

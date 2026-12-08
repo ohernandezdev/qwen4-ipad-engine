@@ -104,7 +104,7 @@ If USB gets stuck (`Mux error -8`, `Connect rejected Number 3`, or commands hang
 | metal | `pass.*`, `*.max_abs_err` | each kernel vs numpy on the M4 GPU | kernel status in README |
 | metal | `bandwidth.best_GBps` | GPU read bandwidth | `ramBandwidth` |
 
-Report back to the coordinator, per quant and stream mode:
+Numbers to report, per quant and stream mode (see also CONTRIBUTING.md):
 
 ```
 quant=UD-IQ1_S mode=expert-stream device=A2836-8GB-256GB iPadOS=<ver>
