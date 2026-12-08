@@ -936,6 +936,16 @@ impl Engine {
                     let (conv, gdn) = (self.b.conv.clone(), self.b.gdn.clone());
                     dump!("conv_output_silu-0 (after l2 norm of q,k)", conv, tn * self.conv_ch);
                     dump!("gdn_out-0 (core attn, before gated norm)", gdn, tn * c.ssm_inner);
+                    if dbg {
+                        let zs = self.conv_ch + c.ssm_inner;
+                        let q = self.b.qkvz.f32(0, tn * zs);
+                        let z: f64 = (0..tn).map(|t| q[t * zs + self.conv_ch..t * zs + zs].iter().map(|x| *x as f64).sum::<f64>()).sum();
+                        let qkv: f64 = (0..tn).map(|t| q[t * zs..t * zs + self.conv_ch].iter().map(|x| *x as f64).sum::<f64>()).sum();
+                        eprintln!("[layers] linear_attn_qkv_mixed-0 sum {qkv:.6}");
+                        eprintln!("[layers] z-0 sum {z:.6}");
+                    }
+                    let y = self.b.y.clone();
+                    dump!("final_output-0 (gated norm)", y, tn * c.ssm_inner);
                 }
                 dump!(format!("linear_attn_out-{l}"), blk, tn * n);
             } else {
