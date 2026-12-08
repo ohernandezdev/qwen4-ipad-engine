@@ -1,7 +1,7 @@
 import AVFoundation
 import SwiftUI
 
-/// Fragua: native shell for the Rust engine. The model files live in the app's Documents folder.
+/// Turbina: native shell for the Rust engine. The model files live in the app's Documents folder.
 /// Launch arguments: `--bench` runs the greedy decode bench (JSON to stdout); `--demo` runs the
 /// scripted on-device chat; `--record` also records the screen to Documents/demo.mp4.
 @main
@@ -31,11 +31,11 @@ enum Ink {
 }
 
 let banner = [
-    "  _____ ____      _    ____ _   _    _",
-    " |  ___|  _ \\    / \\  / ___| | | |  / \\",
-    " | |_  | |_) |  / _ \\| |  _| | | | / _ \\",
-    " |  _| |  _ <  / ___ \\ |_| | |_| |/ ___ \\",
-    " |_|   |_| \\_\\/_/   \\_\\____|\\___//_/   \\_\\",
+    "  _____ _   _ ____  ____ ___ _   _    _",
+    " |_   _| | | |  _ \\| __ )_ _| \\ | |  / \\",
+    "   | | | | | | |_) |  _ \\| ||  \\| | / _ \\",
+    "   | | | |_| |  _ <| |_) | || |\\  |/ ___ \\",
+    "   |_|  \\___/|_| \\_\\____/___|_| \\_/_/   \\_\\",
 ]
 let tagline = " Qwen4-35B-A3B (35B MoE) · native Rust engine on the iPad GPU (Metal) · no cloud · no Mac"
 let questions = [
@@ -296,7 +296,7 @@ struct RootView: View {
                 Thread.detachNewThread { runDemo(console: c, recorder: rec) }
             }
         } else {
-            c.add([Seg(text: " Fragua · native Rust engine · launch with --demo or --bench", color: Ink.green)])
+            c.add([Seg(text: " Turbina · native Rust engine · launch with --demo or --bench", color: Ink.green)])
         }
     }
 }
