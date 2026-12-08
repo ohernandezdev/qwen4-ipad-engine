@@ -175,65 +175,6 @@ QWEN4_MV_KERNEL(mv_iq2_s, dq_iq2_s)
 QWEN4_MV_KERNEL(mv_iq1_s, dq_iq1_s)
 QWEN4_MV_KERNEL(mv_iq1_m, dq_iq1_m)
 
-// ---- mv2: 4 simdgroups per threadgroup, 2 rows per simdgroup (8 rows per threadgroup).
-// Each X chunk is read once per lane for both rows; fewer, fuller threadgroups.
-// Grid: (ceil(rows / 8), ceil(n / 8)) threadgroups of 128 threads.
-#define QWEN4_MV2_KERNEL(NAME, DQ)                                                             \
-kernel void NAME(device const uchar *W [[buffer(0)]],                                          \
-                 device const float *X [[buffer(1)]],                                          \
-                 device float       *Y [[buffer(2)]],                                          \
-                 constant MVArgs &a    [[buffer(3)]],                                          \
-                 uint2 tg   [[threadgroup_position_in_grid]],                                  \
-                 uint  sg   [[simdgroup_index_in_threadgroup]],                                \
-                 uint  lane [[thread_index_in_simdgroup]]) {                                   \
-    const uint r0 = (tg.x * 4 + sg) * 2;                                                       \
-    if (r0 >= a.rows) return;                                                                  \
-    const bool two = r0 + 1 < a.rows;                                                          \
-    const uint t0 = tg.y * 8;                                                                  \
-    const uint nt = min(8u, a.n - t0);                                                         \
-    device const uchar *w0 = W + size_t(r0) * a.row_bytes;                                     \
-    device const uchar *w1 = two ? w0 + a.row_bytes : w0;                                      \
-    float acc0[8] = {0, 0, 0, 0, 0, 0, 0, 0};                                                  \
-    float acc1[8] = {0, 0, 0, 0, 0, 0, 0, 0};                                                  \
-    float v0[32], v1[32];                                                                      \
-    const uint nchunk = a.cols / 32;                                                           \
-    for (uint s = lane; s < nchunk; s += 32) {                                                 \
-        DQ(w0, s, v0);                                                                         \
-        DQ(w1, s, v1);                                                                         \
-        for (uint t = 0; t < nt; ++t) {                                                        \
-            device const float4 *x4 = (device const float4 *)(X + size_t(t0 + t) * a.cols + s * 32); \
-            float d0 = 0.0f, d1 = 0.0f;                                                        \
-            for (uint j = 0; j < 8; ++j) {                                                     \
-                const float4 xv = x4[j];                                                       \
-                d0 += v0[4*j] * xv.x + v0[4*j+1] * xv.y + v0[4*j+2] * xv.z + v0[4*j+3] * xv.w; \
-                d1 += v1[4*j] * xv.x + v1[4*j+1] * xv.y + v1[4*j+2] * xv.z + v1[4*j+3] * xv.w; \
-            }                                                                                  \
-            acc0[t] += d0; acc1[t] += d1;                                                      \
-        }                                                                                      \
-    }                                                                                          \
-    for (uint t = 0; t < 8; ++t) {                                                             \
-        const float s0 = simd_sum(acc0[t]);                                                    \
-        const float s1 = simd_sum(acc1[t]);                                                    \
-        if (lane == 0 && t < nt) {                                                             \
-            Y[size_t(t0 + t) * a.rows + r0] = s0;                                              \
-            if (two) Y[size_t(t0 + t) * a.rows + r0 + 1] = s1;                                 \
-        }                                                                                      \
-    }                                                                                          \
-}
-
-QWEN4_MV2_KERNEL(mv2_f32, dq_f32)
-QWEN4_MV2_KERNEL(mv2_f16, dq_f16)
-QWEN4_MV2_KERNEL(mv2_bf16, dq_bf16)
-QWEN4_MV2_KERNEL(mv2_q8_0, dq_q8_0)
-QWEN4_MV2_KERNEL(mv2_iq4_nl, dq_iq4_nl)
-QWEN4_MV2_KERNEL(mv2_q4_K, dq_q4_K)
-QWEN4_MV2_KERNEL(mv2_q5_K, dq_q5_K)
-QWEN4_MV2_KERNEL(mv2_iq2_xxs, dq_iq2_xxs)
-QWEN4_MV2_KERNEL(mv2_iq2_xs, dq_iq2_xs)
-QWEN4_MV2_KERNEL(mv2_iq2_s, dq_iq2_s)
-QWEN4_MV2_KERNEL(mv2_iq1_s, dq_iq1_s)
-QWEN4_MV2_KERNEL(mv2_iq1_m, dq_iq1_m)
-
 // ---- mvg: general mat-vec. Handles
 //   * several matrices in one dispatch (grid y): matrix e lives at W + offs[e]
 //     (routed experts: gate+up of 8 experts = 16 matrices, or 8 downs),
@@ -298,3 +239,99 @@ QWEN4_MVG_KERNEL(mvg_iq2_xs, dq_iq2_xs)
 QWEN4_MVG_KERNEL(mvg_iq2_s, dq_iq2_s)
 QWEN4_MVG_KERNEL(mvg_iq1_s, dq_iq1_s)
 QWEN4_MVG_KERNEL(mvg_iq1_m, dq_iq1_m)
+
+// ---- mvgN: mvg with the token tile NT fixed at compile time (1, 2, 4, 8). The accumulators stay in
+// registers and the token loop unrolls; a runtime-indexed acc[8] spilled and made T>1 compute-bound.
+#define QWEN4_MVGN_KERNEL(NAME, DQ, NT)                                                        \
+kernel void NAME(device const uchar *W   [[buffer(0)]],                                        \
+                 device const float *X   [[buffer(1)]],                                        \
+                 device float       *Y   [[buffer(2)]],                                        \
+                 constant MVGArgs &a     [[buffer(3)]],                                        \
+                 device const uint *offs [[buffer(4)]],                                        \
+                 uint3 tg   [[threadgroup_position_in_grid]],                                  \
+                 uint  sg   [[simdgroup_index_in_threadgroup]],                                \
+                 uint  lane [[thread_index_in_simdgroup]]) {                                   \
+    const uint L = a.lanes, R = 32 / L;                                                        \
+    const uint row = (tg.x * 4 + sg) * R + lane / L;                                           \
+    const uint c0 = lane % L;                                                                  \
+    const uint e = tg.y;                                                                       \
+    const uint t0 = tg.z * NT;                                                                 \
+    const uint nt = min(uint(NT), a.n - t0);                                                   \
+    const bool live = row < a.rows;                                                            \
+    device const uchar *wr = W + offs[e] + size_t(live ? row : 0) * a.row_bytes;              \
+    device const float *xe = X + size_t(e) * a.x_stride + size_t(t0) * a.x_tok;                \
+    float acc[NT];                                                                             \
+    for (uint t = 0; t < NT; ++t) acc[t] = 0.0f;                                               \
+    float v[32];                                                                               \
+    const uint nchunk = a.cols / 32;                                                           \
+    if (live) {                                                                                \
+        for (uint s = c0; s < nchunk; s += L) {                                                \
+            DQ(wr, s, v);                                                                      \
+            for (uint t = 0; t < NT; ++t) {                                                    \
+                if (t < nt) {                                                                  \
+                    device const float4 *x4 = (device const float4 *)(xe + size_t(t) * a.x_tok + s * 32); \
+                    float d = 0.0f;                                                            \
+                    for (uint j = 0; j < 8; ++j) {                                             \
+                        const float4 xv = x4[j];                                               \
+                        d += v[4*j] * xv.x + v[4*j+1] * xv.y + v[4*j+2] * xv.z + v[4*j+3] * xv.w; \
+                    }                                                                          \
+                    acc[t] += d;                                                               \
+                }                                                                              \
+            }                                                                                  \
+        }                                                                                      \
+    }                                                                                          \
+    for (uint t = 0; t < NT; ++t) {                                                            \
+        float r = acc[t];                                                                      \
+        for (uint off = L / 2; off > 0; off >>= 1) r += simd_shuffle_xor(r, off);              \
+        if (live && c0 == 0 && t < nt) Y[size_t(e) * a.y_stride + size_t(t0 + t) * a.y_tok + row] = r; \
+    }                                                                                          \
+}
+
+QWEN4_MVGN_KERNEL(mvg1_f32, dq_f32, 1)
+QWEN4_MVGN_KERNEL(mvg1_f16, dq_f16, 1)
+QWEN4_MVGN_KERNEL(mvg1_bf16, dq_bf16, 1)
+QWEN4_MVGN_KERNEL(mvg1_q8_0, dq_q8_0, 1)
+QWEN4_MVGN_KERNEL(mvg1_iq4_nl, dq_iq4_nl, 1)
+QWEN4_MVGN_KERNEL(mvg1_q4_K, dq_q4_K, 1)
+QWEN4_MVGN_KERNEL(mvg1_q5_K, dq_q5_K, 1)
+QWEN4_MVGN_KERNEL(mvg1_iq2_xxs, dq_iq2_xxs, 1)
+QWEN4_MVGN_KERNEL(mvg1_iq2_xs, dq_iq2_xs, 1)
+QWEN4_MVGN_KERNEL(mvg1_iq2_s, dq_iq2_s, 1)
+QWEN4_MVGN_KERNEL(mvg1_iq1_s, dq_iq1_s, 1)
+QWEN4_MVGN_KERNEL(mvg1_iq1_m, dq_iq1_m, 1)
+QWEN4_MVGN_KERNEL(mvg2_f32, dq_f32, 2)
+QWEN4_MVGN_KERNEL(mvg2_f16, dq_f16, 2)
+QWEN4_MVGN_KERNEL(mvg2_bf16, dq_bf16, 2)
+QWEN4_MVGN_KERNEL(mvg2_q8_0, dq_q8_0, 2)
+QWEN4_MVGN_KERNEL(mvg2_iq4_nl, dq_iq4_nl, 2)
+QWEN4_MVGN_KERNEL(mvg2_q4_K, dq_q4_K, 2)
+QWEN4_MVGN_KERNEL(mvg2_q5_K, dq_q5_K, 2)
+QWEN4_MVGN_KERNEL(mvg2_iq2_xxs, dq_iq2_xxs, 2)
+QWEN4_MVGN_KERNEL(mvg2_iq2_xs, dq_iq2_xs, 2)
+QWEN4_MVGN_KERNEL(mvg2_iq2_s, dq_iq2_s, 2)
+QWEN4_MVGN_KERNEL(mvg2_iq1_s, dq_iq1_s, 2)
+QWEN4_MVGN_KERNEL(mvg2_iq1_m, dq_iq1_m, 2)
+QWEN4_MVGN_KERNEL(mvg4_f32, dq_f32, 4)
+QWEN4_MVGN_KERNEL(mvg4_f16, dq_f16, 4)
+QWEN4_MVGN_KERNEL(mvg4_bf16, dq_bf16, 4)
+QWEN4_MVGN_KERNEL(mvg4_q8_0, dq_q8_0, 4)
+QWEN4_MVGN_KERNEL(mvg4_iq4_nl, dq_iq4_nl, 4)
+QWEN4_MVGN_KERNEL(mvg4_q4_K, dq_q4_K, 4)
+QWEN4_MVGN_KERNEL(mvg4_q5_K, dq_q5_K, 4)
+QWEN4_MVGN_KERNEL(mvg4_iq2_xxs, dq_iq2_xxs, 4)
+QWEN4_MVGN_KERNEL(mvg4_iq2_xs, dq_iq2_xs, 4)
+QWEN4_MVGN_KERNEL(mvg4_iq2_s, dq_iq2_s, 4)
+QWEN4_MVGN_KERNEL(mvg4_iq1_s, dq_iq1_s, 4)
+QWEN4_MVGN_KERNEL(mvg4_iq1_m, dq_iq1_m, 4)
+QWEN4_MVGN_KERNEL(mvg8_f32, dq_f32, 8)
+QWEN4_MVGN_KERNEL(mvg8_f16, dq_f16, 8)
+QWEN4_MVGN_KERNEL(mvg8_bf16, dq_bf16, 8)
+QWEN4_MVGN_KERNEL(mvg8_q8_0, dq_q8_0, 8)
+QWEN4_MVGN_KERNEL(mvg8_iq4_nl, dq_iq4_nl, 8)
+QWEN4_MVGN_KERNEL(mvg8_q4_K, dq_q4_K, 8)
+QWEN4_MVGN_KERNEL(mvg8_q5_K, dq_q5_K, 8)
+QWEN4_MVGN_KERNEL(mvg8_iq2_xxs, dq_iq2_xxs, 8)
+QWEN4_MVGN_KERNEL(mvg8_iq2_xs, dq_iq2_xs, 8)
+QWEN4_MVGN_KERNEL(mvg8_iq2_s, dq_iq2_s, 8)
+QWEN4_MVGN_KERNEL(mvg8_iq1_s, dq_iq1_s, 8)
+QWEN4_MVGN_KERNEL(mvg8_iq1_m, dq_iq1_m, 8)

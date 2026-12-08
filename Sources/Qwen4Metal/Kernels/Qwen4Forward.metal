@@ -92,12 +92,13 @@ kernel void hc_combine(device float *res       [[buffer(0)]],
 // Causal depthwise conv over time for the DeltaNet qkv channels, with the
 // (kernel-1) previous inputs kept in `state`; output silu(conv). One thread
 // per channel, sequential over the T tokens of the ubatch.
-struct ConvArgs { uint ch; uint T; uint in_stride; uint K; };
+struct ConvArgs { uint ch; uint T; uint in_stride; uint K; uint snap; };
 kernel void ssm_conv_silu(device const float *x  [[buffer(0)]],
                           device float *state    [[buffer(1)]],   // [K-1][ch]
                           device const float *w  [[buffer(2)]],   // [ch][K]
                           device float *y        [[buffer(3)]],   // [T][ch]
                           constant ConvArgs &a   [[buffer(4)]],
+                          device float *snaps    [[buffer(5)]],   // [T][K-1][ch] when a.snap
                           uint c [[thread_position_in_grid]]) {
     if (c >= a.ch) return;
     float win[8];
@@ -108,6 +109,7 @@ kernel void ssm_conv_silu(device const float *x  [[buffer(0)]],
         for (uint k = 0; k < a.K; ++k) acc += w[c * a.K + k] * win[k];
         y[size_t(t) * a.ch + c] = acc / (1.0f + exp(-acc));
         for (uint k = 0; k + 1 < a.K; ++k) win[k] = win[k + 1];
+        if (a.snap) for (uint k = 0; k + 1 < a.K; ++k) snaps[(size_t(t) * (a.K - 1) + k) * a.ch + c] = win[k];
     }
     for (uint k = 0; k + 1 < a.K; ++k) state[k * a.ch + c] = win[k];
 }
@@ -133,13 +135,14 @@ kernel void gdn_prep(device const float *ba  [[buffer(0)]],
 // Gated delta rule over T tokens (sequential), state in place.
 // conv: [T][ch] with q at 0, k at nk*S, v at 2*nk*S. V head h reads q/k head h % nk.
 // Threadgroup per V head, S threads (thread j owns column j of the state).
-struct GdnArgs { uint S; uint nk; uint nv; uint T; uint ch; float scale; };
+struct GdnArgs { uint S; uint nk; uint nv; uint T; uint ch; float scale; uint snap; };
 kernel void gdn_steps(device float *state      [[buffer(0)]],   // [nv][S(i)][S(j)], S_h[i][j]
                       device const float *conv [[buffer(1)]],
                       device const float *g    [[buffer(2)]],
                       device const float *beta [[buffer(3)]],
                       device float *out        [[buffer(4)]],   // [T][nv][S]
                       constant GdnArgs &a      [[buffer(5)]],
+                      device float *snaps      [[buffer(6)]],   // [T][nv][S][S] when a.snap (speculative verify)
                       uint h [[threadgroup_position_in_grid]],
                       uint j [[thread_position_in_threadgroup]]) {
     threadgroup float kq[2 * 256];
@@ -156,7 +159,13 @@ kernel void gdn_steps(device float *state      [[buffer(0)]],   // [nv][S(i)][S(
         for (uint i = 0; i < S; ++i) { const float v = Sh[i * S + j] * decay; Sh[i * S + j] = v; sum += v * kq[i]; }
         const float delta = (row[2 * a.nk * S + h * S + j] - sum) * beta[t * a.nv + h];
         float o = 0.0f;
-        for (uint i = 0; i < S; ++i) { const float v = Sh[i * S + j] + kq[i] * delta; Sh[i * S + j] = v; o += v * kq[S + i]; }
+        device float *sn = snaps + (size_t(t) * a.nv + h) * S * S;
+        for (uint i = 0; i < S; ++i) {
+            const float v = Sh[i * S + j] + kq[i] * delta;
+            Sh[i * S + j] = v;
+            o += v * kq[S + i];
+            if (a.snap) sn[i * S + j] = v;
+        }
         out[(size_t(t) * a.nv + h) * S + j] = o * a.scale;
         threadgroup_barrier(mem_flags::mem_threadgroup);
     }
@@ -295,4 +304,60 @@ kernel void moe_combine_idx(device const float *D    [[buffer(0)]],
     float acc = 0.0f;
     for (uint kk = 0; kk < a.k; ++kk) acc += w[t * a.k + kk] * D[size_t(ridx[t * a.k + kk]) * a.n + i];
     y[size_t(t) * a.n + i] = acc + sh[size_t(t) * a.n + i] / (1.0f + exp(-sg[t]));
+}
+
+// Causal GQA attention, parallel over keys: one threadgroup of `hd` threads per
+// (query head, token). Phase 1: thread j scores keys j, j+hd, ...; phase 2:
+// softmax with threadgroup reductions; phase 3: thread d accumulates value dim d.
+kernel void attn_causal2(device const float *q  [[buffer(0)]],
+                         device const float *kc [[buffer(1)]],
+                         device const float *vc [[buffer(2)]],
+                         device float *out      [[buffer(3)]],
+                         constant AttnArgs &a   [[buffer(4)]],
+                         uint2 tg   [[threadgroup_position_in_grid]],
+                         uint  tid  [[thread_index_in_threadgroup]],
+                         uint  lane [[thread_index_in_simdgroup]],
+                         uint  sg   [[simdgroup_index_in_threadgroup]]) {
+    threadgroup float sc[2048];
+    threadgroup float qs[256];
+    threadgroup float red[8];
+    const uint h = tg.x, t = tg.y, hd = a.hd;
+    const uint kvh = h / (a.nh / a.nkv);
+    const uint n = a.pos0 + t + 1;
+    qs[tid] = q[(size_t(t) * a.nh + h) * hd + tid];
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    float mx = -INFINITY;
+    for (uint j = tid; j < n; j += hd) {
+        device const float4 *k4 = (device const float4 *)(kc + (size_t(j) * a.nkv + kvh) * hd);
+        threadgroup const float4 *q4 = (threadgroup const float4 *)qs;
+        float d = 0.0f;
+        for (uint e = 0; e < hd / 4; ++e) d += dot(q4[e], k4[e]);
+        d *= a.scale;
+        sc[j] = d;
+        mx = max(mx, d);
+    }
+    mx = simd_max(mx);
+    if (lane == 0) red[sg] = mx;
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    mx = red[0];
+    for (uint k = 1; k < hd / 32; ++k) mx = max(mx, red[k]);
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    float den = 0.0f;
+    for (uint j = tid; j < n; j += hd) { const float p = exp(sc[j] - mx); sc[j] = p; den += p; }
+    den = simd_sum(den);
+    if (lane == 0) red[sg] = den;
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    den = 0.0f;
+    for (uint k = 0; k < hd / 32; ++k) den += red[k];
+    float acc = 0.0f;
+    for (uint j = 0; j < n; ++j) acc += sc[j] * vc[(size_t(j) * a.nkv + kvh) * hd + tid];
+    out[(size_t(t) * a.nh + h) * hd + tid] = acc / den;
+}
+
+// dst[i] = src[i] (float4), used to roll recurrent states back to a snapshot
+kernel void copy4(device const float4 *src [[buffer(0)]],
+                  device float4 *dst       [[buffer(1)]],
+                  constant uint &n4        [[buffer(2)]],
+                  uint i [[thread_position_in_grid]]) {
+    if (i < n4) dst[i] = src[i];
 }

@@ -1,0 +1,2 @@
+{"event": "start", "script": "engine/check_kernels.py", "args": ["main.gguf", "engram.gguf", "out/kchk-mvgn/kernels.json"], "t": 1796724340.803}
+{"event": "done", "status": "ok", "t": 1796724342.44}

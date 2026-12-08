@@ -1,0 +1,282 @@
+{
+ "decode_per_token": {
+  "expert_bytes": 66214843.733333334,
+  "flash_s": 0.04946555347123649,
+  "flash_wait_s": 0.04470201680524042,
+  "load_s": 0.0,
+  "cpu_s": 0.007271985526313074,
+  "experts_unique": 428.1333333333333,
+  "msl_compile_s": 0.0,
+  "cache_slots": 0.0,
+  "cache_bytes": 0.0,
+  "cache_hits": 333.8,
+  "cache_misses": 94.33333333333333,
+  "prefetch_issued": 0.0,
+  "prefetch_used": 0.0,
+  "thermal_start": 0.0,
+  "avail_after_preload": 0.0,
+  "avail_after_cache": 0.0,
+  "gpu_s": 0.0833100082076271,
+  "gpu_syncs": 27.133333333333333,
+  "gpu_exec_s": 0.07226954166544601
+ },
+ "spec": {
+  "drafts_per_step": 3,
+  "steps": 8,
+  "accepted_hist": [
+   0,
+   2,
+   0,
+   1,
+   3,
+   1,
+   0,
+   1
+  ],
+  "mean_accepted": 1.0,
+  "tokens_per_step": 2.0,
+  "draft_s": 0.14771137200295925,
+  "verify_s": 2.0658186249929713
+ },
+ "gpu_profile": {
+  "mvx_q4_K": {
+   "count": 111,
+   "us": 54850.3
+  },
+  "mvx_q5_K": {
+   "count": 150,
+   "us": 32616.5
+  },
+  "mvg1_iq2_xxs": {
+   "count": 40,
+   "us": 10281.4
+  },
+  "mvg1_iq1_s": {
+   "count": 24,
+   "us": 8302.0
+  },
+  "mvx_f32": {
+   "count": 80,
+   "us": 7052.9
+  },
+  "mvg4_q4_K": {
+   "count": 30,
+   "us": 5538.3
+  },
+  "gdn_steps": {
+   "count": 30,
+   "us": 5227.3
+  },
+  "mvg4_q8_0": {
+   "count": 81,
+   "us": 4602.5
+  },
+  "mvg1_iq1_m": {
+   "count": 8,
+   "us": 3035.0
+  },
+  "mvx_q8_0": {
+   "count": 31,
+   "us": 2825.9
+  },
+  "mvg1_iq2_xs": {
+   "count": 8,
+   "us": 1809.5
+  },
+  "mvg4_q5_K": {
+   "count": 10,
+   "us": 1800.1
+  },
+  "mvx_bf16": {
+   "count": 2,
+   "us": 906.0
+  },
+  "norm_rows": {
+   "count": 111,
+   "us": 669.6
+  },
+  "attn_causal2": {
+   "count": 10,
+   "us": 450.7
+  },
+  "ssm_conv_silu": {
+   "count": 30,
+   "us": 426.8
+  },
+  "hc_finish": {
+   "count": 81,
+   "us": 322.3
+  },
+  "hc_combine": {
+   "count": 80,
+   "us": 315.9
+  },
+  "swiglu2": {
+   "count": 80,
+   "us": 193.4
+  },
+  "moe_combine_idx": {
+   "count": 40,
+   "us": 182.9
+  },
+  "hc_lo": {
+   "count": 81,
+   "us": 158.4
+  },
+  "norm_gated": {
+   "count": 30,
+   "us": 123.0
+  },
+  "norm_rope": {
+   "count": 20,
+   "us": 80.5
+  },
+  "gdn_prep": {
+   "count": 30,
+   "us": 64.6
+  },
+  "attn_gate": {
+   "count": 10,
+   "us": 35.1
+  }
+ },
+ "backend": "gpu",
+ "prompt_ids": [
+  760,
+  21580,
+  1253,
+  369,
+  264,
+  1500,
+  314,
+  20071,
+  17943,
+  5995,
+  539,
+  7905,
+  13,
+  561,
+  220,
+  17,
+  15,
+  17,
+  19,
+  1558,
+  5533,
+  279,
+  380,
+  19,
+  15911,
+  11,
+  864,
+  682,
+  264,
+  220,
+  16,
+  15,
+  22728,
+  21966,
+  321,
+  220,
+  16,
+  17,
+  15,
+  18295,
+  2600,
+  314,
+  41275,
+  4779,
+  32288,
+  13,
+  27119,
+  264,
+  220,
+  18,
+  20,
+  6873,
+  5555,
+  20340,
+  8404,
+  17830,
+  15089,
+  1558,
+  383,
+  424,
+  7225,
+  16350,
+  279,
+  11312,
+  494,
+  7960,
+  5638,
+  11,
+  1521
+ ],
+ "generated_ids": [
+  279,
+  41275,
+  4779,
+  369,
+  2944,
+  2166,
+  2526,
+  310,
+  3222,
+  279,
+  2400,
+  1558,
+  13,
+  561,
+  84810,
+  369
+ ],
+ "text": " the unified memory is far too small to hold the full model. The bottleneck is",
+ "load_s": 1.7069484170060605,
+ "prefill_tokens": 69,
+ "prefill_s": 5.1993003340030555,
+ "prefill_tok_s": 13.271016399792275,
+ "decode_tokens": 15,
+ "decode_s": 2.4437891250054236,
+ "decode_tok_s": 6.1380091459269055,
+ "decode_ms_each": [
+  162.9,
+  162.9,
+  162.9,
+  162.9,
+  162.9,
+  162.9,
+  162.9,
+  162.9,
+  162.9,
+  162.9,
+  162.9,
+  162.9,
+  162.9,
+  162.9,
+  162.9
+ ],
+ "backend_stats": {
+  "expert_bytes": 4193034240,
+  "flash_s": 2.850857089062629,
+  "flash_wait_s": 2.6323059550559265,
+  "load_s": 1.134186302035232,
+  "cpu_s": 0.45674366289313184,
+  "experts_unique": 11978,
+  "gpu_name": "Apple M4 GPU",
+  "msl_compile_s": 0.0011006659988197498,
+  "cache_slots": 2562,
+  "cache_bytes": 2161754112,
+  "cache_hits": 6111,
+  "cache_misses": 5867,
+  "prefetch_issued": 0,
+  "prefetch_used": 0,
+  "thermal_start": 0,
+  "avail_after_preload": 2895770672,
+  "avail_after_cache": 2895770672,
+  "thermal_end": 0
+ }
+}
+279 'Ġthe' []
+41275 'Ġunified' [(41275, -1.746), (220, -1.856), (1558, -1.916), (380, -2.415), (3545, -2.775)]
+4779 'Ġmemory' [(4779, -0.018), (21360, -5.449), (7087, -6.617), (17120, -6.878), (220, -6.92)]
+369 'Ġis' [(369, -0.883), (383, -1.791), (31352, -2.802), (318, -3.096), (32288, -3.121)]

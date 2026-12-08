@@ -105,6 +105,7 @@ class GPU:
         self.gpu_s = 0.0        # wall time spent waiting in end()
         self.gpu_exec_s = 0.0   # GPU execution time (GPUEndTime - GPUStartTime) of every command buffer
         self.syncs = 0
+        self.profile = None     # dict kernel -> [count, gpu seconds] when profiling (one cb per dispatch)
 
     def pipe(self, name):
         p = self.pipes.get(name)
@@ -134,6 +135,22 @@ class GPU:
 
     def dispatch(self, enc, kernel, buffers, params, groups, tg):
         """buffers: list of (Buffer, offset); params: list of (index, ctypes obj)."""
+        if self.profile is not None:
+            # profiling: run this dispatch alone in its own command buffer and time it. The caller's
+            # encoder stays empty, so program order is preserved.
+            cb2 = send(self.queue, "commandBuffer")
+            enc2 = send(cb2, "computeCommandEncoder")
+            prof, self.profile = self.profile, None
+            self.dispatch(enc2, kernel, buffers, params, groups, tg)
+            self.profile = prof
+            send(enc2, "endEncoding", None)
+            send(cb2, "commit", None)
+            send(cb2, "waitUntilCompleted", None)
+            dt = send(cb2, "GPUEndTime", c_double) - send(cb2, "GPUStartTime", c_double)
+            e = prof.setdefault(kernel, [0, 0.0])
+            e[0] += 1
+            e[1] += dt
+            return
         send(enc, "setComputePipelineState:", None, [c_void_p], self.pipe(kernel))
         for i, bo in enumerate(buffers):
             if bo is None:                       # slot taken by setBytes

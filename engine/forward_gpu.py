@@ -24,6 +24,29 @@ from model import dequant
 from backend_metal import KERNEL, find_kernels_dir
 from forward import rms, silu, sigmoid
 
+
+def thermal_state():
+    """NSProcessInfo.thermalState: 0 nominal, 1 fair, 2 serious, 3 critical (None off-device)."""
+    try:
+        from metal_rt import _load, send
+        import metal_rt
+        _load()
+        pi = send(metal_rt._objc.objc_getClass(b"NSProcessInfo"), "processInfo")
+        return int(send(pi, "thermalState", ctypes.c_long))
+    except Exception:
+        return None
+
+
+def available_memory():
+    """Bytes the app may still allocate before jetsam (iOS os_proc_available_memory), or None."""
+    try:
+        lib = ctypes.CDLL(None)
+        f = lib.os_proc_available_memory
+        f.restype = ctypes.c_size_t
+        return int(f())
+    except (AttributeError, OSError):
+        return None
+
 u32, f32 = ctypes.c_uint32, ctypes.c_float
 
 
@@ -35,9 +58,9 @@ NormArgs = S("NormArgs", [("n", u32), ("in_stride", u32), ("out_stride", u32), (
                           ("mode", u32), ("rows_per_group", u32), ("group_stride_in", u32), ("group_stride_out", u32)])
 HCLoArgs = S("HCLoArgs", [("rank", u32), ("hc", u32), ("li_stride", u32), ("s", f32)])
 HCMixArgs = S("HCMixArgs", [("n", u32), ("hc", u32)])
-ConvArgs = S("ConvArgs", [("ch", u32), ("T", u32), ("in_stride", u32), ("K", u32)])
+ConvArgs = S("ConvArgs", [("ch", u32), ("T", u32), ("in_stride", u32), ("K", u32), ("snap", u32)])
 GdnPrepArgs = S("GdnPrepArgs", [("nv", u32)])
-GdnArgs = S("GdnArgs", [("S", u32), ("nk", u32), ("nv", u32), ("T", u32), ("ch", u32), ("scale", f32)])
+GdnArgs = S("GdnArgs", [("S", u32), ("nk", u32), ("nv", u32), ("T", u32), ("ch", u32), ("scale", f32), ("snap", u32)])
 NormGatedArgs = S("NormGatedArgs", [("S", u32), ("nv", u32), ("z_stride", u32), ("z_off", u32), ("eps", f32)])
 RopeArgs = S("RopeArgs", [("hd", u32), ("heads", u32), ("in_stride", u32), ("tok_in", u32), ("tok_out", u32),
                           ("n_rot", u32), ("pos0", u32), ("base", f32), ("eps", f32)])
@@ -49,9 +72,7 @@ MVGArgs = S("MVGArgs", [("rows", u32), ("cols", u32), ("row_bytes", u32), ("n", 
 
 
 def mv_dispatch_shape(prefix, rows, T):
-    """Threadgroup grid for a mat-vec kernel family."""
-    if prefix == "mv2_":
-        return ((rows + 7) // 8, (T + 7) // 8, 1), (128, 1, 1)
+    """Threadgroup grid for the phase-2 mat-vec kernels (bench_kernels.py)."""
     return (rows, (T + 7) // 8, 1), (32, 1, 1)
 
 
@@ -92,9 +113,13 @@ class Qwen4GPUEngine:
             "logits": B(T * m.n_expert * 4), "sgv": B(T * 4), "sg_g": B(T * F * 4), "sg_u": B(T * F * 4),
             "sg_h": B(T * F * 4), "sh": B(T * n * 4), "xg": B(T * k * n * 4), "eg": B(T * k * F * 4),
             "eu": B(T * k * F * 4), "eh": B(T * k * F * 4), "D": B(T * k * n * 4), "ffn": B(T * n * 4),
-            "wts": B(T * k * 4), "ridx": B(T * k * 4), "out": B(m.vocab * 4), "tmpx": B(T * hc * n * 4),
-            "tmpy": B(T * 12288 * 4),
+            "wts": B(T * k * 4), "ridx": B(T * k * 4), "out": B(8 * m.vocab * 4), "tmpx": B(T * hc * n * 4),
+            "tmpy": B(T * 12288 * 4), "dummy": B(64),
+            # MTP head (blk.<n_layer>): 4-stream residual and the [e_norm | h_norm] eh_proj input
+            "res_mtp": B(T * hc * n * 4), "eh_in": B(T * hc * 2 * n * 4),
         }
+        self.snaps = None            # per recurrent layer (ssm snapshots, conv snapshots) for speculative verify
+        self.mtp = None              # loaded MTP head (experts resident) when speculative decoding is on
         self.state = {}
         for L in range(m.n_layer):
             if m.recurrent[L]:
@@ -105,22 +130,42 @@ class Qwen4GPUEngine:
         self.stage = None
         self.stage_bytes = 0
         self.kernels = kernels                     # "mvg" (batched experts, narrow-row layout) or "mv" (phase 2)
+        self.mvg_fixed_tile = True                 # mvgN kernels (token tile fixed at compile time)
+        self.chunks_per_lane = 4                   # mvg: 32-value chunks each lane decodes per row (sets lanes/row)
         self.b["offs0"] = B(64)                    # offsets buffer for single-matrix dispatches (all zero)
-        self.b["offs_gu"] = B(4 * 2 * k)            # gate + up of the routed experts
-        self.b["offs_d"] = B(4 * k)                 # downs
-        self.b["egu"] = B(2 * k * F * 4)
+        PT = 8                                      # max tokens on the batched (token, expert)-pair path
+        self.b["offs_gu"] = B(4 * 2 * PT * k)       # gate + up offsets, one matrix per (token, expert) pair
+        self.b["offs_d"] = B(4 * PT * k)            # down offsets
+        self.b["egu"] = B(2 * PT * k * F * 4)
+        self.b["xg2"] = B(2 * PT * k * n * 4)       # pair inputs, duplicated for the gate and the up halves
         # LRU expert cache: one big buffer of fixed-size slots keyed by (layer, expert).
         spans = []
         for L in range(m.n_layer):
             ts = [m.tensor(f"blk.{L}.ffn_{x}_exps.weight") for x in ("gate", "up", "down")]
             spans.append(sum(t.nbytes // t.dims[2] for t in ts))
         self.slot_bytes = (max(spans) + 255) // 256 * 256
-        self.n_slots = cache_bytes // self.slot_bytes if cache_bytes else 0
+        self.cache = None
+        self.n_slots = 0
+        self.lru = collections.OrderedDict()
+        self.route_log = []          # (pos, layer, top experts per token) for offline cache studies
+        self.stats.update(cache_slots=0, cache_bytes=0, cache_hits=0, cache_misses=0,
+                          prefetch_issued=0, prefetch_used=0)
+        self.prefetch = False        # predict layer L+1 experts from layer L's FFN input and read them early
+        self.pending = {}            # key -> pread futures of a prefetched expert still in flight
+        if cache_bytes:
+            self.set_cache(cache_bytes)
+        self.reset()
+
+    def set_cache(self, cache_bytes):
+        """(Re)allocate the LRU expert cache. Call after preload() so the size can be
+        derived from what the OS still lets the app allocate (see available_memory)."""
+        if self.cache is not None:
+            self.cache.release()
+        self.n_slots = max(0, cache_bytes // self.slot_bytes)
         self.cache = self.gpu.buffer(self.n_slots * self.slot_bytes) if self.n_slots else None
         self.lru = collections.OrderedDict()
-        self.stats.update(cache_slots=self.n_slots, cache_bytes=self.n_slots * self.slot_bytes,
-                          cache_hits=0, cache_misses=0)
-        self.reset()
+        self.pending = {}
+        self.stats.update(cache_slots=self.n_slots, cache_bytes=self.n_slots * self.slot_bytes)
 
     # ---------------------------------------------------------------- state
     def reset(self):
@@ -186,12 +231,18 @@ class Qwen4GPUEngine:
         rows = t.dims[1] if len(t.dims) >= 2 else 1
         cols = t.dims[0]
         rb = t.row_bytes if len(t.dims) == 3 else t.nbytes // max(1, getattr(t, "rows", rows))
-        lanes = min(32, cols // 32)
-        assert lanes & (lanes - 1) == 0, cols
+        nchunk = cols // 32
+        lanes = 32
+        while lanes > 1 and nchunk // lanes < self.chunks_per_lane:
+            lanes //= 2
+        assert nchunk % lanes == 0 or lanes == 1, cols
         per_tg = 4 * (32 // lanes)
-        self.gpu.dispatch(enc, "mvg_" + KERNEL[t.type_id][3:], [(wbuf, woff), (x, xoff), (y, yoff), None, (offs, 0)],
+        nt = 1 if T == 1 else 2 if T == 2 else 4 if T <= 4 else 8
+        name = f"mvg{nt}_" if self.mvg_fixed_tile else "mvg_"
+        tile = nt if self.mvg_fixed_tile else 8
+        self.gpu.dispatch(enc, name + KERNEL[t.type_id][3:], [(wbuf, woff), (x, xoff), (y, yoff), None, (offs, 0)],
                           [(3, MVGArgs(rows, cols, rb, T, x_stride, y_stride, lanes, cols, rows))],
-                          ((rows + per_tg - 1) // per_tg, n_mat, (T + 7) // 8), (128, 1, 1))
+                          ((rows + per_tg - 1) // per_tg, n_mat, (T + tile - 1) // tile), (128, 1, 1))
 
     def mv(self, enc, name, x, xoff, y, yoff, T, wbuf=None, woff=0, tensor=None):
         t = tensor or self.m.tensor(name)
@@ -207,12 +258,13 @@ class Qwen4GPUEngine:
                           [(3, MVArgs(rows, cols, rb, T))], (rows, (T + 7) // 8, 1), (32, 1, 1))
 
     def k(self, enc, kernel, bufs, params, groups, tg):
-        self.gpu.dispatch(enc, kernel, [(b, 0) if not isinstance(b, tuple) else b for b in bufs], params, groups, tg)
+        self.gpu.dispatch(enc, kernel, [None if b is None else (b, 0) if not isinstance(b, tuple) else b for b in bufs],
+                          params, groups, tg)
 
-    def hc_mix(self, enc, prefix, T, inj_name):
+    def hc_mix(self, enc, prefix, T, inj_name, res=None):
         m, b = self.m, self.b
         n, hc = m.n_embd, m.hc
-        self.k(enc, "norm_rows", [b["res"], self.Wf(prefix + "norm.weight"), b["xn"]],
+        self.k(enc, "norm_rows", [res or b["res"], self.Wf(prefix + "norm.weight"), b["xn"]],
                [(3, NormArgs(n, n, n, hc, m.eps, 0, 1, n, n))], (T * hc, 1, 1), (256, 1, 1))
         if inj_name:
             t = m.tensor(prefix + "down_inject.weight")
@@ -228,20 +280,21 @@ class Qwen4GPUEngine:
         self.mv(enc, prefix + "up.weight", b["lo"], 0, b["gate"], 0, T)
         self.k(enc, "hc_finish", [b["xn"], b["gate"], b["mixed"]], [(3, HCMixArgs(n, hc))], ((n + 255) // 256, T, 1), (256, 1, 1))
 
-    def hc_combine(self, enc, out, inj, T):
+    def hc_combine(self, enc, out, inj, T, res=None):
         m = self.m
-        self.k(enc, "hc_combine", [self.b["res"], out, inj], [(3, HCMixArgs(m.n_embd, m.hc))],
+        self.k(enc, "hc_combine", [res or self.b["res"], out, inj], [(3, HCMixArgs(m.n_embd, m.hc))],
                ((m.n_embd + 255) // 256, m.hc, T), (256, 1, 1))
 
-    def deltanet(self, enc, L, T):
+    def deltanet(self, enc, L, T, snap=False):
         m, b = self.m, self.b
         p = f"blk.{L}."
         convst, ssm = self.state[L]
+        ssm_snap, conv_snap = self.snaps[L] if snap else (b["dummy"], b["dummy"])
         self.mv(enc, p + "attn_qkv_gate.weight", b["mixed"], 0, b["qkvz"], 0, T)
         self.mv(enc, p + "ssm_beta_alpha.weight", b["mixed"], 0, b["ba"], 0, T)
         ch = self.conv_ch
-        self.k(enc, "ssm_conv_silu", [b["qkvz"], convst, self.Wf(p + "ssm_conv1d.weight"), b["conv"]],
-               [(4, ConvArgs(ch, T, 12288, m.conv_kernel))], ((ch + 255) // 256, 1, 1), (256, 1, 1))
+        self.k(enc, "ssm_conv_silu", [b["qkvz"], convst, self.Wf(p + "ssm_conv1d.weight"), b["conv"], None, conv_snap],
+               [(4, ConvArgs(ch, T, 12288, m.conv_kernel, int(snap)))], ((ch + 255) // 256, 1, 1), (256, 1, 1))
         nq = m.ssm_nk * m.ssm_dk
         # L2 norm of q and k heads in place: rows = T * (2 * nk), stride dk within a token of ch floats
         self.k(enc, "norm_rows", [b["conv"], b["conv"], b["conv"]],
@@ -249,33 +302,34 @@ class Qwen4GPUEngine:
                (T * 2 * m.ssm_nk, 1, 1), (128, 1, 1))
         self.k(enc, "gdn_prep", [b["ba"], self.Wf(p + "ssm_dt.bias"), self.Wf(p + "ssm_a"), b["g"], b["beta"]],
                [(5, GdnPrepArgs(m.ssm_nv))], (1, T, 1), (m.ssm_nv, 1, 1))
-        self.k(enc, "gdn_steps", [ssm, b["conv"], b["g"], b["beta"], b["gdn"]],
-               [(5, GdnArgs(m.ssm_dk, m.ssm_nk, m.ssm_nv, T, ch, 1.0 / math.sqrt(m.ssm_dv)))],
+        self.k(enc, "gdn_steps", [ssm, b["conv"], b["g"], b["beta"], b["gdn"], None, ssm_snap],
+               [(5, GdnArgs(m.ssm_dk, m.ssm_nk, m.ssm_nv, T, ch, 1.0 / math.sqrt(m.ssm_dv), int(snap)))],
                (m.ssm_nv, 1, 1), (m.ssm_dk, 1, 1))
         self.k(enc, "norm_gated", [b["gdn"], self.Wf(p + "ssm_norm.weight"), b["qkvz"], b["y"]],
                [(4, NormGatedArgs(m.ssm_dv, m.ssm_nv, 12288, ch, m.eps))], (T * m.ssm_nv, 1, 1), (m.ssm_dv, 1, 1))
         self.mv(enc, p + "ssm_out.weight", b["y"], 0, b["blk"], 0, T)
         _ = nq
 
-    def attention(self, enc, L, T):
+    def attention(self, enc, L, T, pos0=None, kv=None):
         m, b = self.m, self.b
         p = f"blk.{L}."
-        kc, vc = self.state[L]
+        kc, vc = kv or self.state[L]
         hd, nh, nkv = m.head_dim, m.n_head, m.n_head_kv
-        if self.pos + T > self.max_ctx:
+        pos = self.pos if pos0 is None else pos0
+        if pos + T > self.max_ctx:
             raise NotImplementedError("context beyond 2048 tokens needs the QSA indexer")
         self.mv(enc, p + "attn_q.weight", b["mixed"], 0, b["qf"], 0, T)
         self.mv(enc, p + "attn_k.weight", b["mixed"], 0, b["kx"], 0, T)
         row = nkv * hd * 4
-        self.mv(enc, p + "attn_v.weight", b["mixed"], 0, vc, self.pos * row, T)      # V straight into the cache
+        self.mv(enc, p + "attn_v.weight", b["mixed"], 0, vc, pos * row, T)      # V straight into the cache
         self.k(enc, "norm_rope", [b["qf"], self.Wf(p + "attn_q_norm.weight"), b["qr"]],
-               [(3, RopeArgs(hd, nh, 2 * hd, nh * 2 * hd, nh * hd, m.n_rot, self.pos, m.rope_base, m.eps))],
+               [(3, RopeArgs(hd, nh, 2 * hd, nh * 2 * hd, nh * hd, m.n_rot, pos, m.rope_base, m.eps))],
                (T * nh, 1, 1), (hd, 1, 1))
-        self.k(enc, "norm_rope", [b["kx"], self.Wf(p + "attn_k_norm.weight"), (kc, self.pos * row)],
-               [(3, RopeArgs(hd, nkv, hd, nkv * hd, nkv * hd, m.n_rot, self.pos, m.rope_base, m.eps))],
+        self.k(enc, "norm_rope", [b["kx"], self.Wf(p + "attn_k_norm.weight"), (kc, pos * row)],
+               [(3, RopeArgs(hd, nkv, hd, nkv * hd, nkv * hd, m.n_rot, pos, m.rope_base, m.eps))],
                (T * nkv, 1, 1), (hd, 1, 1))
-        self.k(enc, "attn_causal", [b["qr"], kc, vc, b["att"]],
-               [(4, AttnArgs(hd, nh, nkv, self.pos, 1.0 / math.sqrt(hd)))], (nh, T, 1), (32, 1, 1))
+        self.k(enc, "attn_causal2", [b["qr"], kc, vc, b["att"]],
+               [(4, AttnArgs(hd, nh, nkv, pos, 1.0 / math.sqrt(hd)))], (nh, T, 1), (hd, 1, 1))
         self.k(enc, "attn_gate", [b["att"], b["qf"]], [(2, GateArgs(hd, nh))], ((nh * hd + 255) // 256, T, 1), (256, 1, 1))
         self.mv(enc, p + "attn_output.weight", b["att"], 0, b["blk"], 0, T)
 
@@ -310,6 +364,7 @@ class Qwen4GPUEngine:
         out = np.zeros_like(normed)
         for kk in range(m.ple_conv_kernel):
             out += wconv[:, kk] * padded[kk * m.ple_ngram: kk * m.ple_ngram + T]
+        self._ple_padded = padded
         self.ple_hist = padded[-self.ple_hist.shape[0]:].copy()
         res[:] = res + gated + silu(out).reshape(T, hc, n)
 
@@ -338,6 +393,10 @@ class Qwen4GPUEngine:
         t0 = time.perf_counter()
         jobs = []
         offs = []
+        if L >= m.n_layer:                       # MTP head: all its experts are resident (slot layout)
+            return {"top": top, "wts": wts, "uniq": uniq, "per": per, "span": span, "ts": ts, "jobs": [], "t0": t0,
+                    "buf": self.mtp["experts"], "offs": [e * self.mtp["span"] for e in uniq], "read_bytes": 0}
+        self.route_log.append((self.pos, L, top.tolist()))
         if self.cache is not None and len(uniq) <= self.n_slots:
             buf = self.cache
             missing = []
@@ -347,6 +406,10 @@ class Qwen4GPUEngine:
                 if slot is not None:
                     self.lru.move_to_end(key)
                     self.stats["cache_hits"] += 1
+                    fut = self.pending.pop(key, None)
+                    if fut is not None:          # a prefetch brought it: make the GPU wait for those bytes
+                        jobs.extend(fut)
+                        self.stats["prefetch_used"] += 1
                 else:
                     self.stats["cache_misses"] += 1
                     missing.append(key)
@@ -359,13 +422,15 @@ class Qwen4GPUEngine:
                 if len(self.lru) < self.n_slots:
                     slot = len(self.lru)
                 else:
-                    victim = next(k for k in self.lru if k not in in_use)
+                    victim = next(k for k in self.lru if k not in in_use and self._evictable(k))
                     slot = self.lru.pop(victim)
                 self.lru[(L, e)] = slot
                 offs[i] = slot * self.slot_bytes
                 for kk, t in enumerate(ts):
                     jobs.append(self.pool.submit(self._pread_into, t.file.fd, buf, offs[i] + sum(per[:kk]), t.offset + e * per[kk], per[kk]))
             read_bytes = span * len(missing)
+            if self.prefetch and T == 1 and L + 1 < m.n_layer:
+                read_bytes += self._prefetch_next(L + 1, in_use)
         else:
             self._ensure_stage(span * len(uniq))
             buf = self.stage
@@ -375,6 +440,72 @@ class Qwen4GPUEngine:
             read_bytes = span * len(uniq)
         return {"top": top, "wts": wts, "uniq": uniq, "per": per, "span": span, "ts": ts, "jobs": jobs, "t0": t0,
                 "buf": buf, "offs": offs, "read_bytes": read_bytes}
+
+    def _evictable(self, key):
+        """A prefetched slot can be reused only once its reads have landed."""
+        fut = self.pending.get(key)
+        if fut is None:
+            return True
+        if all(f.done() for f in fut):
+            del self.pending[key]
+            return True
+        return False
+
+    def _prefetch_next(self, L, protect):
+        """Guess layer L's experts by applying its router to the current FFN input (the residual stream
+        changes little between adjacent layers) and start reading the ones not cached. Runs after the
+        current layer's own reads were queued, so it only uses idle flash time."""
+        m = self.m
+        x = self.b["mixed"].view(np.float32, m.n_embd)
+        logits = self.npw(f"blk.{L}.ffn_gate_inp.weight") @ x
+        guess = np.argpartition(-logits, m.n_expert_used)[: m.n_expert_used]
+        ts = [m.tensor(f"blk.{L}.ffn_{x_}_exps.weight") for x_ in ("gate", "up", "down")]
+        per = [t.nbytes // t.dims[2] for t in ts]
+        issued = 0
+        for e in (int(v) for v in guess):
+            key = (L, e)
+            if key in self.lru:
+                continue
+            if len(self.lru) < self.n_slots:
+                slot = len(self.lru)
+            else:
+                victim = next((k for k in self.lru if k not in protect and self._evictable(k)), None)
+                if victim is None:
+                    break
+                slot = self.lru.pop(victim)
+            self.lru[key] = slot
+            off = slot * self.slot_bytes
+            self.pending[key] = [self.pool.submit(self._pread_into, t.file.fd, self.cache, off + sum(per[:k]),
+                                                  t.offset + e * per[k], per[k]) for k, t in enumerate(ts)]
+            issued += 1
+        self.stats["prefetch_issued"] += issued
+        return issued * sum(per)
+
+    def encode_experts_pairs(self, enc, L, T, h):
+        """T <= 8 (speculative verify): every (token, expert) pair is one matrix of a batched dispatch:
+        gate+up of all pairs in one dispatch, all downs in one more."""
+        m, b = self.m, self.b
+        n, F, k = m.n_embd, m.n_ff_exp, m.n_expert_used
+        top, wts, uniq, per, ts = h["top"], h["wts"], h["uniq"], h["per"], h["ts"]
+        buf, offs = h["buf"], h["offs"]
+        np_ = T * k
+        pos = {e: i for i, e in enumerate(uniq)}
+        base = [offs[pos[int(e)]] for e in top.reshape(-1)]           # pair pi = t * k + slot
+        gu = b["offs_gu"].view(np.uint32, 2 * np_)
+        gu[:np_] = base
+        gu[np_:] = [o + per[0] for o in base]
+        b["offs_d"].view(np.uint32, np_)[:] = [o + per[0] + per[1] for o in base]
+        mixed = b["mixed"].view(np.float32, T * n).reshape(T, n)
+        rows = np.repeat(mixed, k, axis=0)                              # [np_, n]
+        b["xg2"].view(np.float32, 2 * np_ * n)[:] = np.concatenate([rows, rows]).reshape(-1)
+        b["ridx"].view(np.uint32, np_)[:] = np.arange(np_, dtype=np.uint32)
+        b["wts"].view(np.float32, np_)[:] = wts.reshape(-1)
+        self.mvg(enc, ts[0], buf, 0, b["offs_gu"], 2 * np_, b["xg2"], 0, n, b["egu"], 0, F, 1)
+        self.k(enc, "swiglu2", [b["egu"], (b["egu"], np_ * F * 4), b["eh"]], [(3, u32(np_ * F))],
+               ((np_ * F + 255) // 256, 1, 1), (256, 1, 1))
+        self.mvg(enc, ts[2], buf, 0, b["offs_d"], np_, b["eh"], 0, F, b["D"], 0, n, 1)
+        self.k(enc, "moe_combine_idx", [b["D"], b["wts"], b["ridx"], b["sh"], b["sgv"], b["ffn"]],
+               [(6, CombineArgs(n, k))], ((n + 255) // 256, T, 1), (256, 1, 1))
 
     def encode_experts_batched(self, enc, L, h):
         """Decode: gate+up of all routed experts in ONE dispatch, all downs in one more."""
@@ -411,6 +542,8 @@ class Qwen4GPUEngine:
     def encode_experts(self, enc, L, T, h):
         if T == 1 and self.kernels == "mvg":
             return self.encode_experts_batched(enc, L, h)
+        if T <= 8 and self.kernels == "mvg":
+            return self.encode_experts_pairs(enc, L, T, h)
         m, b = self.m, self.b
         n, F, k = m.n_embd, m.n_ff_exp, m.n_expert_used
         top, wts, uniq, per, span, ts = h["top"], h["wts"], h["uniq"], h["per"], h["span"], h["ts"]
@@ -441,11 +574,12 @@ class Qwen4GPUEngine:
                [(6, CombineArgs(n, k))], ((n + 255) // 256, T, 1), (256, 1, 1))
 
     # ---------------------------------------------------------------- forward
-    def forward(self, tokens):
+    def forward(self, tokens, all_logits=False, snap=False):
         m, b = self.m, self.b
         T = len(tokens)
-        assert T <= self.max_t
+        assert T <= self.max_t and (not all_logits or T <= 8)
         n, hc = m.n_embd, m.hc
+        self._spec_pos0, self._spec_hist0, self._spec_T = self.pos, len(self.history), T
         tc = time.perf_counter()
         rows = []
         for tok in tokens:
@@ -473,7 +607,7 @@ class Qwen4GPUEngine:
                 cb, enc = self.gpu.begin()
             self.hc_mix(enc, p + "hc_attn_", T, "inj_a")
             if m.recurrent[L]:
-                self.deltanet(enc, L, T)
+                self.deltanet(enc, L, T, snap=snap)
             else:
                 self.attention(enc, L, T)
             self.hc_combine(enc, b["blk"], b["inj_a"], T)
@@ -501,12 +635,120 @@ class Qwen4GPUEngine:
             self.hc_combine(enc, b["ffn"], b["inj_f"], T)
             self.stats["cpu_s"] += time.perf_counter() - tc
             self.progress(event="layer", layer=L)
-        # head: mix the last token's streams, then the output projection
+        # head: mix the streams, then the output projection (last token, or all for speculative verify)
         self.hc_mix(enc, "output_hc_", T, None)
-        self.mv(enc, "output.weight", b["mixed"], (T - 1) * n * 4, b["out"], 0, 1)
+        if all_logits:
+            self.mv(enc, "output.weight", b["mixed"], 0, b["out"], 0, T)
+        else:
+            self.mv(enc, "output.weight", b["mixed"], (T - 1) * n * 4, b["out"], 0, 1)
         self.gpu.end(cb, enc)
         self.pos += T
-        return b["out"].view(np.float32, m.vocab).reshape(1, -1).copy()
+        nr = T if all_logits else 1
+        return b["out"].view(np.float32, nr * m.vocab).reshape(nr, -1).copy()
+
+    def res_rows(self, T, buf="res"):
+        """The 4-stream residual after the last layer, [T, hc * n] (MTP input h)."""
+        m = self.m
+        return self.b[buf].view(np.float32, T * m.hc * m.n_embd).reshape(T, -1).copy()
+
+    # ---------------------------------------------------------------- speculative decoding (MTP)
+    def alloc_snapshots(self, T):
+        """Per-token recurrent-state snapshots for a verify pass of up to T tokens."""
+        m = self.m
+        conv_ch = self.conv_ch
+        # token T-1's state is the live state, so only T-1 snapshots are ever restored; keep T for simplicity
+        # of the kernel indexing but T is the verify width.
+        self.snaps = {L: (self.gpu.buffer(T * m.ssm_nv * m.ssm_dk * m.ssm_dv * 4),
+                          self.gpu.buffer(T * (m.conv_kernel - 1) * conv_ch * 4))
+                      for L in range(m.n_layer) if m.recurrent[L]}
+        for a_, c_ in self.snaps.values():          # touch the pages so the OS counts them before the cache is sized
+            a_.view(np.uint8)[:] = 0
+            c_.view(np.uint8)[:] = 0
+        return sum(a.length + c.length for a, c in self.snaps.values())
+
+    def rollback(self, j):
+        """Keep the first j+1 tokens of the last verify pass: restore states to after token j."""
+        m = self.m
+        T = self._spec_T
+        if j < T - 1:
+            cb, enc = self.gpu.begin()
+            for L, (ssm_snap, conv_snap) in self.snaps.items():
+                convst, ssm = self.state[L]
+                n4 = ssm.length // 16
+                self.k(enc, "copy4", [(ssm_snap, j * ssm.length), ssm], [(2, u32(n4))], ((n4 + 255) // 256, 1, 1), (256, 1, 1))
+                c4 = convst.length // 16
+                self.k(enc, "copy4", [(conv_snap, j * convst.length), convst], [(2, u32(c4))], ((c4 + 255) // 256, 1, 1), (256, 1, 1))
+            self.gpu.end(cb, enc)
+            H = self.ple_hist.shape[0]
+            self.ple_hist = self._ple_padded[j + 1: j + 1 + H].copy()
+        self.pos = self._spec_pos0 + j + 1
+        del self.history[self._spec_hist0 + j + 1:]
+
+    def load_mtp(self):
+        """Load the built-in MTP head (blk.<n_layer>): dense weights + all 256 experts resident."""
+        m = self.m
+        L = m.n_layer
+        p = f"blk.{L}."
+        for name, t in m.main.tensors.items():
+            if name.startswith(p) and not name.endswith("_exps.weight") and t.type_id in KERNEL \
+                    and len(t.dims) >= 2 and t.dims[0] % 32 == 0:
+                self.W(name)
+        ts = [m.tensor(p + f"ffn_{x}_exps.weight") for x in ("gate", "up", "down")]
+        E = ts[0].dims[2]
+        per = [t.nbytes // E for t in ts]
+        span = sum(per)
+        buf = self.gpu.buffer(span * E)
+        jobs = [self.pool.submit(self._pread_into, t.file.fd, buf, e * span + sum(per[:k]), t.offset + e * per[k], per[k])
+                for e in range(E) for k, t in enumerate(ts)]
+        for j in jobs:
+            j.result()
+        kv = self.max_ctx * m.n_head_kv * m.head_dim * 4
+        self.mtp = {"experts": buf, "span": span, "kv": (self.gpu.buffer(kv), self.gpu.buffer(kv))}
+        for kb in self.mtp["kv"]:
+            kb.view(np.uint8)[:] = 0
+        return buf.length + 2 * kv
+
+    def mtp_forward(self, h_rows, tokens, pos0, want_logits=True):
+        """One MTP pass over T (h, token) pairs at positions pos0..pos0+T-1.
+        Returns (logits [T, vocab] or None, new h rows [T, hc*n])."""
+        m, b = self.m, self.b
+        L = m.n_layer
+        p = f"blk.{L}."
+        T = len(tokens)
+        n, hc = m.n_embd, m.hc
+        tc = time.perf_counter()
+        tt = m.tensor("token_embd.weight")
+        emb = dequant(np.frombuffer(b"".join(tt.file.pread(tt.offset + t * tt.row_bytes, tt.row_bytes) for t in tokens),
+                                    np.uint8), tt.type_id, tt.dims[0])
+        e_norm = rms(emb, m.eps) * self.npw(p + "nextn.enorm.weight")                    # [T, n]
+        h_norm = rms(np.asarray(h_rows, np.float32), m.eps) * self.npw(p + "nextn.hnorm.weight")   # norm over hc*n
+        eh = np.concatenate([np.repeat(e_norm[:, None, :], hc, axis=1), h_norm.reshape(T, hc, n)], axis=2)  # [T, hc, 2n]
+        b["eh_in"].view(np.float32, eh.size)[:] = eh.reshape(-1)
+        self.stats["cpu_s"] += time.perf_counter() - tc
+        cb, enc = self.gpu.begin()
+        self.mv(enc, p + "nextn.eh_proj.weight", b["eh_in"], 0, b["res_mtp"], 0, T * hc)
+        res = b["res_mtp"]
+        self.hc_mix(enc, p + "hc_attn_", T, "inj_a", res=res)
+        self.attention(enc, L, T, pos0=pos0, kv=self.mtp["kv"])
+        self.hc_combine(enc, b["blk"], b["inj_a"], T, res=res)
+        self.hc_mix(enc, p + "hc_ffn_", T, "inj_f", res=res)
+        self.mv(enc, p + "ffn_gate_inp.weight", b["mixed"], 0, b["logits"], 0, T)
+        self.mv(enc, p + "ffn_gate_inp_shexp.weight", b["mixed"], 0, b["sgv"], 0, T,
+                tensor=_Vec(m.tensor(p + "ffn_gate_inp_shexp.weight")))
+        self.gpu.end(cb, enc)
+        h = self.route_and_read(L, T)
+        cb, enc = self.gpu.begin()
+        self.encode_shared(enc, L, T)
+        self.encode_experts(enc, L, T, h)
+        self.hc_combine(enc, b["ffn"], b["inj_f"], T, res=res)
+        logits = None
+        if want_logits:
+            self.hc_mix(enc, p + "nextn.hc_head_", T, None, res=res)
+            self.mv(enc, "output.weight", b["mixed"], 0, b["out"], 0, T)
+        self.gpu.end(cb, enc)
+        if want_logits:
+            logits = b["out"].view(np.float32, T * m.vocab).reshape(T, -1).copy()
+        return logits, self.res_rows(T, "res_mtp")
 
 
 class _Vec:

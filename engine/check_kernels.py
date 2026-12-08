@@ -48,18 +48,24 @@ def main():
         lanes = min(32, cols // 32)
         per_tg = 4 * (32 // lanes)
         half = (rows // 2) * rb
-        for T in (1, 11):
+        for T in (1, 3, 11):
             X = rng.normal(size=(T, cols)).astype(np.float32)
             xb = gpu.buffer(X.nbytes)
             xb.view(np.float32)[:] = X.reshape(-1)
             ref = X.astype(np.float64) @ W.T
             scale = float(np.max(np.abs(ref))) or 1.0
-            for fam in ("mv", "mvg", "mvg2"):
+            for fam in ("mv", "mvg", "mvg2", "mvgN"):
                 yb = gpu.buffer(T * rows * 4)
                 cb, enc = gpu.begin()
                 if fam == "mv":
                     gpu.dispatch(enc, KERNEL[tid], [(wbuf, 0), (xb, 0), (yb, 0)], [(3, MVArgs(rows, cols, rb, T))],
                                  (rows, (T + 7) // 8, 1), (32, 1, 1))
+                elif fam == "mvgN":
+                    nt = 1 if T == 1 else 4 if T <= 4 else 8
+                    offs.view(np.uint32, 4)[:] = 0
+                    gpu.dispatch(enc, f"mvg{nt}_" + KERNEL[tid][3:], [(wbuf, 0), (xb, 0), (yb, 0), None, (offs, 0)],
+                                 [(3, MVGArgs(rows, cols, rb, T, 0, 0, lanes, cols, rows))],
+                                 ((rows + per_tg - 1) // per_tg, 1, (T + nt - 1) // nt), (128, 1, 1))
                 elif fam == "mvg":
                     offs.view(np.uint32, 4)[:] = 0
                     gpu.dispatch(enc, "mvg_" + KERNEL[tid][3:], [(wbuf, 0), (xb, 0), (yb, 0), None, (offs, 0)],

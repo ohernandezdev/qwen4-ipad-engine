@@ -157,11 +157,20 @@ async def fresh(timeout=45):
     return await asyncio.wait_for(Device().open(), timeout)
 
 
+def restart_usbmuxd():
+    """usbmuxd on this Linux host wedges after some dvt tunnels; restart it if sudo allows it non-interactively."""
+    r = subprocess.run(["sudo", "-n", "systemctl", "restart", "usbmuxd"], capture_output=True, text=True)
+    time.sleep(5)
+    return r.returncode == 0
+
+
 async def guarded(coro, timeout=45):
     try:
         return await asyncio.wait_for(coro, timeout)
     except (asyncio.TimeoutError, OSError, ConnectionError) as e:
-        print(f"  usb: {type(e).__name__} (if this repeats: sudo systemctl restart usbmuxd)", flush=True)
+        ok = restart_usbmuxd()
+        print(f"  usb: {type(e).__name__}; usbmuxd restart {'done' if ok else 'not permitted (run: sudo systemctl restart usbmuxd)'}",
+              flush=True)
         return None
 
 
@@ -201,7 +210,7 @@ async def run(dev, job_id, probes, timeout, stall, retries=3, script=None, args=
     await set_trigger(dev, True)
     try:
         for attempt in range(retries + 1):
-            d = await fresh()
+            d = await guarded(fresh(), 60) or await fresh()
             await d.write(f"{REMOTE}/RUN", b"1")
             await asyncio.to_thread(dvt_launch)
             print(f"attempt {attempt}: a-Shell launched", flush=True)
@@ -289,7 +298,11 @@ async def clean(dev, models):
 
 
 async def amain(a):
-    dev = await fresh()
+    try:
+        dev = await fresh()
+    except asyncio.TimeoutError:
+        restart_usbmuxd()
+        dev = await fresh()
     if a.cmd == "preflight":
         await preflight(dev)
     elif a.cmd == "push":
