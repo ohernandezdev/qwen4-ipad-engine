@@ -50,8 +50,7 @@ iOS requires a thin Swift app shell for the UI. The engine is all Rust, the kern
    video with the native one.
 
 ## Blockers
-- SSH (or an Orca pairing) to the owner's Mac with Xcode, his Apple ID signed in, and the
-  iPad connected to the Mac.
+- None. Resolved on 2026-12-08: Orca pairing to the Mac, team signing working, iPad on the Mac's USB.
 
 ## Evidence
 - Phase 0 (2026-12-08), signed with team C34D3V8484, both memory entitlements:
