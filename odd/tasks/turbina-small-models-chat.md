@@ -43,6 +43,13 @@
 - **iPad Pro M4 (8 GB), same prompt: 32/32 identical to llama.cpp, decode 18.5 tok/s, prefill
   13.7 tok/s, load 2.3 s, 3.00 GB resident (the 1.6 GB PLE table stays mmapped, read by rows).**
 
+- Gemma 4 tokenizer == llama.cpp /tokenize + /detokenize on 8 cases (tests/gemma4_tokenize.json).
+- Chat on the Mac (q4cli chat): coherent answers in English and Spanish, 22.5 tok/s, prefix reuse
+  (turn 2 prefilled 35 of 101 tokens).
+- iPad demo (`--demo`, Nemotron): 4 questions, 83 tokens at 18.6 tok/s average, thermal nominal;
+  recorded from the Mac over USB (record after load: recording during the 3 GB preload stopped
+  at 22 s). Video: ~/Videos/turbina/turbina-nemotron-ipad.mp4 (1668x1148, 21 s).
+
 ## Spec: interactive chat (app)
 - Launch with no arguments = chat. `--demo` = scripted chat, `--bench` = bench; `--model <file>` forces a model.
 - Models found in Documents: `nemotron-e4b.gguf` -> "NVIDIA Nemotron 3.5 Bolt E4B" (label `nemotron`);
