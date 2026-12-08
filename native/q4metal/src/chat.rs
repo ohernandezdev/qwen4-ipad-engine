@@ -53,8 +53,9 @@ impl Session {
         let tok = Tokenizer::from_gguf(&m.main)?;
         log("tokenizer", t.elapsed().as_secs_f64(), &format!("{} tokens (Rust BPE)", tok.tokens.len()));
         let t = Instant::now();
-        // dense models have GBs of headroom: 4096 tokens of context; the MoE keeps RAM for experts
-        let mut eng = Engine::new(m, 64, if dense { 4096 } else { 2048 })?;
+        // 2048 tokens: the attention kernels keep one score per position in threadgroup memory
+        // (sc[2048] in Qwen4Forward.metal and Gemma4.metal)
+        let mut eng = Engine::new(m, 64, 2048)?;
         let lines = crate::engine::gpu_source().lines().count();
         log("metal", t.elapsed().as_secs_f64(), &format!("{} · {} lines of Metal compiled on the device in {:.2} s", eng.gpu.name, lines, eng.gpu.compile_s));
         let t = Instant::now();
