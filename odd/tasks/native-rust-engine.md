@@ -54,8 +54,17 @@ iOS requires a thin Swift app shell for the UI. The engine is all Rust, the kern
   iPad connected to the Mac.
 
 ## Evidence
-(empty)
+- Phase 0 (2026-12-08), signed with team C34D3V8484, both memory entitlements:
+  - on the iPad: `os_proc_available_memory` = 8.58 GB, against 5.28 GB in a-Shell. Physical RAM is 7.82 GB.
+  - GO. The limit is above physical RAM: iPadOS counts compressed/swapped memory towards it. The usable
+    resident size for the expert cache still has to be measured in phase 1, by allocating and touching
+    buffers in steps while watching for jetsam and swap.
+  - The install first failed with 0xe8008012: the iPad was not in the profile. Fixed by building with
+    `-destination id=<udid> -allowProvisioningDeviceRegistration`.
 
 ## Next step
-Phase 1 groundwork on Linux: workspace, GGUF mmap and tokenizer with tests against the Python
-engine, and the Metal host type-checked for aarch64-apple-ios.
+Phase 1:
+- GGUF mmap + model config in q4core (tests against engine/model.py);
+- the Metal host in q4metal, a port of forward_gpu.py: same kernels, same dispatch order;
+- reading the model in place from a-Shell's folder through a security-scoped bookmark;
+- then the 64-token check on the iPad.
