@@ -50,10 +50,10 @@ iOS requires a thin Swift app shell for the UI. The engine is all Rust, the kern
    video with the native one.
 
 ## Blockers
-- None. Resolved on 2026-12-08: Orca pairing to the Mac, team signing working, iPad on the Mac's USB.
+- None. Resolved on 2026-12-08: Mac access, signing and the iPad on the Mac's USB.
 
 ## Evidence
-- Phase 0 (2026-12-08), signed with team C34D3V8484, both memory entitlements:
+- Phase 0 (2026-12-08), signed with a personal team, both memory entitlements:
   - on the iPad: `os_proc_available_memory` = 8.58 GB, against 5.28 GB in a-Shell. Physical RAM is 7.82 GB.
   - GO. The limit is above physical RAM: iPadOS counts compressed/swapped memory towards it. The usable
     resident size for the expert cache still has to be measured in phase 1, by allocating and touching
