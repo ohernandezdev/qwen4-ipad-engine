@@ -106,8 +106,7 @@ recorder time to start before the first question.
   the engram file instead of `-` and an expert-cache size in MB as the last bench argument.
 - On Linux: `cd native && cargo test -p q4core` (GGUF parsing, configs, tokenizers, CPU
   dequant). The real-model tests run when these point at GGUF files: `Q4_GEMMA4`,
-  `Q4_QWEN35`, `Q4_MAIN` + `Q4_ENGRAM`. `swift test` covers the Swift GGUF parser and memory
-  planner.
+  `Q4_QWEN35`, `Q4_MAIN` + `Q4_ENGRAM`.
 
 ## History
 

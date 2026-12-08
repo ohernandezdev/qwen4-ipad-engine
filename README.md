@@ -85,14 +85,13 @@ flowchart TB
 The Rust workspace in [`native/`](native) has four crates. `q4core` parses GGUF, reads each
 architecture's config, tokenizes and dequantizes on the CPU; it builds and is tested on Linux.
 `q4metal` drives Metal through `objc2-metal`: it compiles the kernels in
-[`Sources/Qwen4Metal/Kernels/`](Sources/Qwen4Metal/Kernels) at startup and runs one forward
+[`native/q4metal/kernels/`](native/q4metal/kernels) at startup and runs one forward
 pass per architecture (`qwen4exp`, `qwen35`, `gemma4`), plus the chat session with prefix
 reuse across turns. `q4ffi` exposes it to Swift as a C ABI, and `q4cli` runs the same bench
 and chat on a Mac.
 
 Dense models keep every weight resident on the GPU. Qwen4-35B keeps its dense weights and the
-most used experts in RAM and reads the rest from flash for every token. Details:
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+most used experts in RAM and reads the rest from flash for every token.
 
 ### Before the native engine
 
@@ -146,12 +145,11 @@ runs the same chat on the Mac's GPU. The Nemotron SHA-256 is
 |---|---|
 | [`native/`](native) | the Rust engine: `q4core` (GGUF, configs, tokenizers), `q4metal` (Metal forward passes, chat), `q4ffi` (C ABI), `q4cli` (Mac bench and chat) |
 | [`ios/`](ios) | the Turbina app: SwiftUI console, model picker, demo and bench modes, XcodeGen project |
-| [`Sources/Qwen4Metal/Kernels/`](Sources/Qwen4Metal/Kernels) | Metal kernels: quantized mat-vecs, Gated DeltaNet, attention (full and sliding window), MoE, Gemma 4 ops |
-| [`Sources/Qwen4Core/`](Sources/Qwen4Core) | Swift: GGUF parser, architecture detection, memory planner (tested on Linux) |
-| [`tools/`](tools) | Mac screen recorder, Metal quant-table generator, Python oracles for the Swift tests |
+| [`native/q4metal/kernels/`](native/q4metal/kernels) | Metal kernels: quantized mat-vecs, Gated DeltaNet, attention (full and sliding window), MoE, Gemma 4 ops |
+| [`tools/`](tools) | Mac screen recorder, Metal quant-table generator |
 | [`bench-results/`](bench-results) | every measurement behind the numbers in this README |
 | [`demo/`](demo) | the demo videos |
-| [`docs/`](docs) | [results](docs/RESULTS.md), [architecture](docs/ARCHITECTURE.md), [validation](docs/VALIDATION.md), [planner](docs/PLANNER.md) |
+| [`docs/`](docs) | [validation](docs/VALIDATION.md), [results of the first engine](docs/RESULTS.md), demo GIFs |
 
 ## Roadmap
 
@@ -206,3 +204,4 @@ If this work helps yours, please cite it ([`CITATION.cff`](CITATION.cff)):
 
 [MIT](LICENSE). The model weights are not part of this repository: Qwen4-35B-A3B and Qwen3.5
 are released by the Qwen team under Apache-2.0, Nemotron 3.5 Bolt by NVIDIA under OpenMDW 1.1.
+Code ported from llama.cpp (MIT) is credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

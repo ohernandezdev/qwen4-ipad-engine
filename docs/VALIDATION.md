@@ -7,7 +7,8 @@ iPad (A2836, iPadOS 27.2.1) unless it says Linux.
 > **History.** Sections that mention `engine/`, `ashell/`, `tools/ipad_bench.py`,
 > `tools/cache_sim.py` or `tools/compare_evalcb.py` describe the first Python engine for
 > a-Shell (phases 1 to 3). It was replaced by the Rust engine in `native/` and removed from the
-> tree; those files are in the git history up to commit `b80f6c1`.
+> tree; those files are in the git history up to commit `b80f6c1`. The Swift package
+> (`Sources/`, `qbench`, the memory planner) followed; it is in the history up to `4723b70`.
 
 ## 1. Kernels vs gguf-py, on the M4
 

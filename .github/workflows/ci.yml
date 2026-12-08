@@ -5,23 +5,14 @@ on:
   pull_request:
 
 jobs:
-  swift-linux:
-    runs-on: ubuntu-24.04
-    container: swift:6.1-noble
-    steps:
-      - uses: actions/checkout@v4
-      - run: swift build
-      - run: swift test
-      - name: type-check Qwen4Metal against the Metal API stub (not the SDK)
-        run: ./tools/typecheck_metal.sh
-
   rust:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: cd native && cargo test -p q4core
+      - name: GGUF, configs, tokenizers, CPU dequant
+        run: cd native && cargo test -p q4core
 
-  python:
+  metal-tables:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -32,8 +23,4 @@ jobs:
       - name: Metal quant tables match gguf-py
         run: |
           python tools/gen_quant_tables.py /tmp/qt.metal
-          cmp /tmp/qt.metal Sources/Qwen4Metal/Kernels/Qwen4QuantTables.metal
-      - name: planner reference reproduces the committed expectations
-        run: |
-          python tools/plan_ref.py Tests/Fixtures --write
-          git diff --exit-code Tests/Fixtures/plan_expected.json
+          cmp /tmp/qt.metal native/q4metal/kernels/Qwen4QuantTables.metal

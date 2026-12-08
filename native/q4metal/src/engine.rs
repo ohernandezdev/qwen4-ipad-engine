@@ -13,13 +13,13 @@ fn read_into(m: &Model, buf: &Buffer, boff: u64, split: Split, foff: u64, n: usi
 
 pub fn gpu_source() -> String {
     let mut s = String::from("#include <metal_stdlib>\nusing namespace metal;\n");
-    s.push_str(include_str!("../../../Sources/Qwen4Metal/Kernels/Qwen4QuantTables.metal"));
+    s.push_str(include_str!("../kernels/Qwen4QuantTables.metal"));
     s.push('\n');
-    s.push_str(include_str!("../../../Sources/Qwen4Metal/Kernels/Qwen4MatVec.metal"));
+    s.push_str(include_str!("../kernels/Qwen4MatVec.metal"));
     s.push('\n');
-    s.push_str(include_str!("../../../Sources/Qwen4Metal/Kernels/Qwen4Forward.metal"));
+    s.push_str(include_str!("../kernels/Qwen4Forward.metal"));
     s.push('\n');
-    s.push_str(include_str!("../../../Sources/Qwen4Metal/Kernels/Gemma4.metal"));
+    s.push_str(include_str!("../kernels/Gemma4.metal"));
     s
 }
 
