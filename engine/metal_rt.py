@@ -102,7 +102,8 @@ class GPU:
             raise RuntimeError("MSL compile failed: " + str(pystr(send(err.value, "localizedDescription"))))
         self.pipes = {}
         self.name = pystr(send(self.dev, "name"))
-        self.gpu_s = 0.0
+        self.gpu_s = 0.0        # wall time spent waiting in end()
+        self.gpu_exec_s = 0.0   # GPU execution time (GPUEndTime - GPUStartTime) of every command buffer
         self.syncs = 0
 
     def pipe(self, name):
@@ -134,7 +135,10 @@ class GPU:
     def dispatch(self, enc, kernel, buffers, params, groups, tg):
         """buffers: list of (Buffer, offset); params: list of (index, ctypes obj)."""
         send(enc, "setComputePipelineState:", None, [c_void_p], self.pipe(kernel))
-        for i, (b, off) in enumerate(buffers):
+        for i, bo in enumerate(buffers):
+            if bo is None:                       # slot taken by setBytes
+                continue
+            b, off = bo
             send(enc, "setBuffer:offset:atIndex:", None, [c_void_p, c_ulong, c_ulong], b.id, off, i)
         for idx, obj in params:
             send(enc, "setBytes:length:atIndex:", None, [c_void_p, c_ulong, c_ulong],
@@ -151,6 +155,7 @@ class GPU:
         err = send(cb, "error")
         if err:
             raise RuntimeError(pystr(send(err, "localizedDescription")))
+        self.gpu_exec_s += send(cb, "GPUEndTime", c_double) - send(cb, "GPUStartTime", c_double)
 
 
 def kernel_source(kernels_dir):

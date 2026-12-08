@@ -1,0 +1,116 @@
+{
+ "device": "Apple M4 GPU",
+ "prefix": "mv2_",
+ "kernels": [
+  {
+   "tensor": "output.weight",
+   "type": "Q4_K",
+   "rows": 248320,
+   "cols": 2048,
+   "bytes": 286064640,
+   "reps": 6,
+   "us_per_call": 4360.347222245764,
+   "GBps": 65.6059312296383
+  },
+  {
+   "tensor": "blk.0.attn_qkv_gate.weight",
+   "type": "Q4_K",
+   "rows": 12288,
+   "cols": 2048,
+   "bytes": 14155776,
+   "reps": 141,
+   "us_per_call": 204.32446809594538,
+   "GBps": 69.28086553663665
+  },
+  {
+   "tensor": "blk.0.ssm_out.weight",
+   "type": "Q4_K",
+   "rows": 2048,
+   "cols": 4096,
+   "bytes": 4718592,
+   "reps": 200,
+   "us_per_call": 78.6193749991071,
+   "GBps": 60.01818254156294
+  },
+  {
+   "tensor": "blk.0.hc_attn_down_inject.weight",
+   "type": "Q8_0",
+   "rows": 260,
+   "cols": 8192,
+   "bytes": 2263040,
+   "reps": 200,
+   "us_per_call": 20.851874996878905,
+   "GBps": 108.52932891352602
+  },
+  {
+   "tensor": "blk.0.hc_attn_up.weight",
+   "type": "Q4_K",
+   "rows": 8192,
+   "cols": 256,
+   "bytes": 1179648,
+   "reps": 200,
+   "us_per_call": 51.75041666007019,
+   "GBps": 22.79494690349417
+  },
+  {
+   "tensor": "blk.0.ffn_gate_inp.weight",
+   "type": "F32",
+   "rows": 256,
+   "cols": 2048,
+   "bytes": 2097152,
+   "reps": 200,
+   "us_per_call": 7.118749999790452,
+   "GBps": 294.5955399559939
+  },
+  {
+   "tensor": "blk.3.attn_q.weight",
+   "type": "Q5_K",
+   "rows": 8192,
+   "cols": 2048,
+   "bytes": 11534336,
+   "reps": 173,
+   "us_per_call": 189.73843930719818,
+   "GBps": 60.790718223022814
+  },
+  {
+   "tensor": "blk.0.ffn_down_shexp.weight",
+   "type": "Q5_K",
+   "rows": 2048,
+   "cols": 512,
+   "bytes": 720896,
+   "reps": 200,
+   "us_per_call": 22.236458335100906,
+   "GBps": 32.41955122241946
+  },
+  {
+   "tensor": "blk.0.ffn_gate_exps.weight",
+   "type": "IQ1_S",
+   "rows": 512,
+   "cols": 2048,
+   "bytes": 204800,
+   "reps": 200,
+   "us_per_call": 15.60645832796581,
+   "GBps": 13.122772361043058
+  },
+  {
+   "tensor": "blk.0.ffn_down_exps.weight",
+   "type": "IQ2_XXS",
+   "rows": 2048,
+   "cols": 512,
+   "bytes": 270336,
+   "reps": 200,
+   "us_per_call": 17.31791666315985,
+   "GBps": 15.610191760252656
+  },
+  {
+   "tensor": "blk.32.ffn_down_exps.weight",
+   "type": "IQ2_XS",
+   "rows": 2048,
+   "cols": 512,
+   "bytes": 303104,
+   "reps": 200,
+   "us_per_call": 15.584374996251427,
+   "GBps": 19.449223987032322
+  }
+ ]
+}

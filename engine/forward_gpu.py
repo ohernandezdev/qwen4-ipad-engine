@@ -44,6 +44,15 @@ RopeArgs = S("RopeArgs", [("hd", u32), ("heads", u32), ("in_stride", u32), ("tok
 AttnArgs = S("AttnArgs", [("hd", u32), ("nh", u32), ("nkv", u32), ("pos0", u32), ("scale", f32)])
 GateArgs = S("GateArgs", [("hd", u32), ("nh", u32)])
 CombineArgs = S("CombineArgs", [("n", u32), ("k", u32)])
+MVGArgs = S("MVGArgs", [("rows", u32), ("cols", u32), ("row_bytes", u32), ("n", u32), ("x_stride", u32),
+                        ("y_stride", u32), ("lanes", u32), ("x_tok", u32), ("y_tok", u32)])
+
+
+def mv_dispatch_shape(prefix, rows, T):
+    """Threadgroup grid for a mat-vec kernel family."""
+    if prefix == "mv2_":
+        return ((rows + 7) // 8, (T + 7) // 8, 1), (128, 1, 1)
+    return (rows, (T + 7) // 8, 1), (32, 1, 1)
 
 
 def gpu_source():
@@ -55,7 +64,7 @@ def gpu_source():
 
 
 class Qwen4GPUEngine:
-    def __init__(self, model, max_t=64, max_ctx=2048, queue_depth=16, progress=None, cache_bytes=0):
+    def __init__(self, model, max_t=64, max_ctx=2048, queue_depth=16, progress=None, cache_bytes=0, kernels="mvg"):
         m = self.m = model
         self.gpu = GPU(gpu_source())
         self.max_t, self.max_ctx = max_t, max_ctx
@@ -95,6 +104,11 @@ class Qwen4GPUEngine:
                 self.state[L] = (B(kv), B(kv))
         self.stage = None
         self.stage_bytes = 0
+        self.kernels = kernels                     # "mvg" (batched experts, narrow-row layout) or "mv" (phase 2)
+        self.b["offs0"] = B(64)                    # offsets buffer for single-matrix dispatches (all zero)
+        self.b["offs_gu"] = B(4 * 2 * k)            # gate + up of the routed experts
+        self.b["offs_d"] = B(4 * k)                 # downs
+        self.b["egu"] = B(2 * k * F * 4)
         # LRU expert cache: one big buffer of fixed-size slots keyed by (layer, expert).
         spans = []
         for L in range(m.n_layer):
@@ -168,8 +182,21 @@ class Qwen4GPUEngine:
         return sum(b.length for b in self.wb.values())
 
     # ---------------------------------------------------------------- encoding helpers
+    def mvg(self, enc, t, wbuf, woff, offs, n_mat, x, xoff, x_stride, y, yoff, y_stride, T):
+        rows = t.dims[1] if len(t.dims) >= 2 else 1
+        cols = t.dims[0]
+        rb = t.row_bytes if len(t.dims) == 3 else t.nbytes // max(1, getattr(t, "rows", rows))
+        lanes = min(32, cols // 32)
+        assert lanes & (lanes - 1) == 0, cols
+        per_tg = 4 * (32 // lanes)
+        self.gpu.dispatch(enc, "mvg_" + KERNEL[t.type_id][3:], [(wbuf, woff), (x, xoff), (y, yoff), None, (offs, 0)],
+                          [(3, MVGArgs(rows, cols, rb, T, x_stride, y_stride, lanes, cols, rows))],
+                          ((rows + per_tg - 1) // per_tg, n_mat, (T + 7) // 8), (128, 1, 1))
+
     def mv(self, enc, name, x, xoff, y, yoff, T, wbuf=None, woff=0, tensor=None):
         t = tensor or self.m.tensor(name)
+        if self.kernels == "mvg":
+            return self.mvg(enc, t, wbuf or self.W(name), woff, self.b["offs0"], 1, x, xoff, 0, y, yoff, 0, T)
         rows = t.dims[1] if len(t.dims) >= 2 else 1
         cols = t.dims[0]
         rb = t.nbytes // (t.rows if len(t.dims) >= 2 else 1)
@@ -349,6 +376,29 @@ class Qwen4GPUEngine:
         return {"top": top, "wts": wts, "uniq": uniq, "per": per, "span": span, "ts": ts, "jobs": jobs, "t0": t0,
                 "buf": buf, "offs": offs, "read_bytes": read_bytes}
 
+    def encode_experts_batched(self, enc, L, h):
+        """Decode: gate+up of all routed experts in ONE dispatch, all downs in one more."""
+        m, b = self.m, self.b
+        n, F, k = m.n_embd, m.n_ff_exp, m.n_expert_used
+        top, wts, uniq, per, ts = h["top"], h["wts"], h["uniq"], h["per"], h["ts"]
+        buf, offs = h["buf"], h["offs"]
+        assert ts[0].type_id == ts[1].type_id, "gate/up types differ"
+        ne = len(uniq)
+        gu = b["offs_gu"].view(np.uint32, 2 * k)
+        gu[:ne] = offs
+        gu[ne:2 * ne] = [o + per[0] for o in offs]
+        b["offs_d"].view(np.uint32, k)[:ne] = [o + per[0] + per[1] for o in offs]
+        pos = {e: i for i, e in enumerate(uniq)}
+        b["ridx"].view(np.uint32, k)[:] = [pos[int(e)] for e in top[0]]
+        b["wts"].view(np.float32, k)[:] = wts[0]
+        # gate rows [0, ne), up rows [ne, 2ne), each F long, all reading the same mixed vector
+        self.mvg(enc, ts[0], buf, 0, b["offs_gu"], 2 * ne, b["mixed"], 0, 0, b["egu"], 0, F, 1)
+        self.k(enc, "swiglu2", [b["egu"], (b["egu"], ne * F * 4), b["eh"]], [(3, u32(ne * F))],
+               ((ne * F + 255) // 256, 1, 1), (256, 1, 1))
+        self.mvg(enc, ts[2], buf, 0, b["offs_d"], ne, b["eh"], 0, F, b["D"], 0, n, 1)
+        self.k(enc, "moe_combine_idx", [b["D"], b["wts"], b["ridx"], b["sh"], b["sgv"], b["ffn"]],
+               [(6, CombineArgs(n, k))], ((n + 255) // 256, 1, 1), (256, 1, 1))
+
     def encode_shared(self, enc, L, T):
         m, b = self.m, self.b
         p = f"blk.{L}."
@@ -359,6 +409,8 @@ class Qwen4GPUEngine:
         self.mv(enc, p + "ffn_down_shexp.weight", b["sg_h"], 0, b["sh"], 0, T)
 
     def encode_experts(self, enc, L, T, h):
+        if T == 1 and self.kernels == "mvg":
+            return self.encode_experts_batched(enc, L, h)
         m, b = self.m, self.b
         n, F, k = m.n_embd, m.n_ff_exp, m.n_expert_used
         top, wts, uniq, per, span, ts = h["top"], h["wts"], h["uniq"], h["per"], h["span"], h["ts"]

@@ -167,7 +167,7 @@ async def guarded(coro, timeout=45):
 
 ENGINE_FILES = ["engine/__init__.py", "engine/model.py", "engine/forward.py", "engine/backend_cpu.py",
                 "engine/backend_metal.py", "engine/metal_rt.py", "engine/run.py", "engine/check_kernels.py",
-                "engine/check_consistency.py", "engine/forward_gpu.py",
+                "engine/check_consistency.py", "engine/forward_gpu.py", "engine/bench_kernels.py",
                 "engine/ggufq/__init__.py", "engine/ggufq/constants.py", "engine/ggufq/lazy.py",
                 "engine/ggufq/quants.py", "engine/ggufq/LICENSE"]
 KERNEL_FILES = ["Qwen4QuantTables.metal", "Qwen4MatVec.metal", "Qwen4Kernels.metal", "Qwen4Forward.metal"]

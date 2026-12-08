@@ -1,0 +1,2 @@
+{"event": "start", "script": "engine/bench_kernels.py", "args": ["main.gguf", "engram.gguf", "out/kb-mv2_/kb.json", "mv2_"], "t": 1796722495.475}
+{"event": "done", "status": "ok", "t": 1796722496.365}

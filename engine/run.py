@@ -54,6 +54,10 @@ def main():
     ap.add_argument("--progress")
     ap.add_argument("--top", type=int, default=5)
     ap.add_argument("--expert-cache-mb", type=int, default=0, help="gpu backend: LRU expert cache size")
+    ap.add_argument("--kernels", default="mvg", choices=["mvg", "mv"], help="gpu backend: mat-vec kernel family")
+    ap.add_argument("--page-cache", action="store_true",
+                    help="let iPadOS cache expert reads in its unified buffer cache (no F_NOCACHE): a second, "
+                         "OS-managed RAM tier outside the app's memory limit")
     ap.add_argument("--emulate-ggml", action="store_true", help="CPU only: llama.cpp-style activation rounding")
     ap.add_argument("--f32-weights", action="store_true", help="CPU only: keep dequantized weights in f32")
     ap.add_argument("--cpu-cache-mb", type=int, default=6144, help="CPU only: dequantized-weight cache")
@@ -61,7 +65,7 @@ def main():
 
     prog = progress_writer(a.progress)
     t0 = time.perf_counter()
-    m = Qwen4Model(a.main, a.engram, nocache=(a.backend != "cpu"))
+    m = Qwen4Model(a.main, a.engram, nocache=(a.backend != "cpu" and not a.page_cache))
     if a.backend == "cpu":
         from backend_cpu import CPUBackend
         be = CPUBackend(m, cache_bytes=a.cpu_cache_mb << 20, f32=a.f32_weights, emulate_ggml=a.emulate_ggml)
@@ -72,7 +76,7 @@ def main():
         eng = Qwen4Engine(m, be)
     else:
         from forward_gpu import Qwen4GPUEngine
-        eng = be = Qwen4GPUEngine(m, max_t=a.ubatch, progress=prog, cache_bytes=a.expert_cache_mb << 20)
+        eng = be = Qwen4GPUEngine(m, max_t=a.ubatch, progress=prog, cache_bytes=a.expert_cache_mb << 20, kernels=a.kernels)
         resident = eng.preload()
         prog(event="preloaded", resident_bytes=resident)
     load_s = time.perf_counter() - t0
@@ -92,7 +96,7 @@ def main():
         st = dict(getattr(be, "stats", {}))
         g = getattr(be, "gpu", None)
         if g is not None:
-            st["gpu_s"], st["gpu_syncs"] = g.gpu_s, g.syncs
+            st["gpu_s"], st["gpu_syncs"], st["gpu_exec_s"] = g.gpu_s, g.syncs, g.gpu_exec_s
         return st
 
     out_ids = []

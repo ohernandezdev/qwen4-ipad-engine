@@ -1,0 +1,11 @@
+mv_q4_K        Q4_K     output.weight                       248320x 2048   286.06 MB    3938.5 us    72.6 GB/s
+mv_q4_K        Q4_K     blk.0.attn_qkv_gate.weight           12288x 2048    14.16 MB     223.8 us    63.3 GB/s
+mv_q4_K        Q4_K     blk.0.ssm_out.weight                  2048x 4096     4.72 MB      62.7 us    75.2 GB/s
+mv_q8_0        Q8_0     blk.0.hc_attn_down_inject.weight       260x 8192     2.26 MB      17.7 us   127.8 GB/s
+mv_q4_K        Q4_K     blk.0.hc_attn_up.weight               8192x  256     1.18 MB      49.3 us    23.9 GB/s
+mv_f32         F32      blk.0.ffn_gate_inp.weight              256x 2048     2.10 MB       8.8 us   238.4 GB/s
+mv_q5_K        Q5_K     blk.3.attn_q.weight                   8192x 2048    11.53 MB     176.1 us    65.5 GB/s
+mv_q5_K        Q5_K     blk.0.ffn_down_shexp.weight           2048x  512     0.72 MB      17.3 us    41.6 GB/s
+mv_iq1_s       IQ1_S    blk.0.ffn_gate_exps.weight             512x 2048     0.20 MB       8.6 us    23.7 GB/s
+mv_iq2_xxs     IQ2_XXS  blk.0.ffn_down_exps.weight            2048x  512     0.27 MB      13.3 us    20.3 GB/s
+mv_iq2_xs      IQ2_XS   blk.32.ffn_down_exps.weight           2048x  512     0.30 MB      13.4 us    22.6 GB/s
