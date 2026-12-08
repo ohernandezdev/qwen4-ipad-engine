@@ -38,15 +38,28 @@ MODEL_ID = "qwen4-35b-a3b-ipad"
 
 
 class Engine:
-    def __init__(self, a):
-        t0 = time.perf_counter()
+    def __init__(self, a, log=None):
+        """log(step, seconds, **info), if given, is called after each loading step (used by demo_tui)."""
+        log = log or (lambda *_, **__: None)
+        t0 = t = time.perf_counter()
+
+        def step(name, **info):
+            nonlocal t
+            now = time.perf_counter()
+            log(name, now - t, **info)
+            t = now
         self.m = Qwen4Model(a.main, a.engram, nocache=True)
+        step("model")
         self.tok = Tokenizer(a.main)
+        step("tokenizer", vocab=len(self.tok.vocab))
         self.eng = Qwen4GPUEngine(self.m, max_t=a.ubatch)
+        step("metal", gpu=self.eng.gpu.name, compile_s=self.eng.gpu.compile_s)
         self.eng.preload()
+        step("preload")
         avail = available_memory()
         cache = max(0, avail - (a.headroom_mb << 20)) if (a.cache_mb < 0 and avail) else max(0, a.cache_mb) << 20
         self.eng.set_cache(cache)
+        step("cache", avail=avail or 0, cache=self.eng.stats.get("cache_bytes", cache))
         v = self.tok.vocab
         self.stop = {i for i in (v.get("<|im_end|>"), v.get("<|endoftext|>"), self.tok.eos) if i is not None}
         self.ubatch = a.ubatch
