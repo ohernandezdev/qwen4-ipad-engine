@@ -76,6 +76,19 @@ final class Console: ObservableObject {
         guard let i = lines.lastIndex(where: { $0.id == id }) else { return }
         lines[i].segs[lines[i].segs.count - 1] = seg
     }
+
+    // the line being written (question being typed, answer being streamed), kept on the main actor
+    private var current = 0
+    private var fresh = false
+    func begin(_ segs: [Seg], placeholder: Bool = false) { current = add(segs); fresh = placeholder }
+    func type(_ s: String) { append(Seg(text: s, color: Ink.white), to: current) }
+    func stream(_ piece: String) {
+        if fresh { replaceLast(of: current, with: Seg(text: "", color: Ink.white)); fresh = false }
+        for (i, part) in piece.components(separatedBy: "\n").enumerated() {
+            if i > 0 { current = add([Seg(text: "         ", color: Ink.white)]) }
+            if !part.isEmpty { type(part) }
+        }
+    }
 }
 
 // MARK: - C callbacks into the console
@@ -134,24 +147,11 @@ func runDemo(console c: Console, recorder: Recorder?) {
     q4_chat_add(chat, "system", systemPrompt(cacheGB: cacheGB))
     var totalN = 0, totalS = 0.0
     for q in questions {
-        var lineId = 0
-        onMainSync { c.add([Seg(text: "", color: Ink.white)]); lineId = c.add([Seg(text: " you ▸ ", color: Ink.cyan, bold: true)]) }
-        for ch in q { onMain { c.append(Seg(text: String(ch), color: Ink.white), to: lineId) }; Thread.sleep(forTimeInterval: 0.03) }
+        onMainSync { c.add([Seg(text: "", color: Ink.white)]); c.begin([Seg(text: " you ▸ ", color: Ink.cyan, bold: true)]) }
+        for ch in q { let s = String(ch); onMain { c.type(s) }; Thread.sleep(forTimeInterval: 0.03) }
         q4_chat_add(chat, "user", q)
-        var ansId = 0
-        onMainSync { ansId = c.add([Seg(text: " qwen4 ▸ ", color: Ink.green, bold: true), Seg(text: "thinking on the GPU…", color: Ink.gray)]) }
-        var first = true
-        textSink = { piece in
-            let isFirst = first; first = false
-            onMain {
-                if isFirst { c.replaceLast(of: ansId, with: Seg(text: "", color: Ink.white)) }
-                let parts = piece.components(separatedBy: "\n")
-                for (i, part) in parts.enumerated() {
-                    if i > 0 { ansId = c.add([Seg(text: "         ", color: Ink.white)]) }
-                    if !part.isEmpty { c.append(Seg(text: part, color: Ink.white), to: ansId) }
-                }
-            }
-        }
+        onMainSync { c.begin([Seg(text: " qwen4 ▸ ", color: Ink.green, bold: true), Seg(text: "thinking on the GPU…", color: Ink.gray)], placeholder: true) }
+        textSink = { piece in onMain { c.stream(piece) } }
         let js = rustString(q4_chat_generate(chat, 80, textCB))
         print("[turn] \(q) -> \(js)")
         let st = (try? JSONSerialization.jsonObject(with: Data(js.utf8))) as? [String: Any] ?? [:]
