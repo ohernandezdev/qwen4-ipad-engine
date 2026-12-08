@@ -927,6 +927,19 @@ impl Engine {
         self.mv(&enc, head, &mixed, 0, &out, 0, 1);
         self.gpu.end(cb, enc);
         self.pos += tn;
+        if std::env::var_os("Q4_DEBUG_HEAD").is_some() {
+            // cross-check the GPU head against a CPU dot product with the validated CPU dequant
+            let h = mixed.f32(0, n).to_vec();
+            let hn: f32 = h.iter().map(|v| v * v).sum::<f32>().sqrt();
+            for id in [11u32, 279, 0, 100000, 248000] {
+                let row = self.m.rows_f32(head, &[id as u64]).unwrap();
+                let cpu: f32 = row.iter().zip(&h).map(|(a, b)| a * b).sum();
+                eprintln!("[debug] |h|={hn:.3} token {id}: gpu {:.5} cpu {:.5}", out.f32(0, c.vocab)[id as usize], cpu);
+            }
+            let r = self.b.res.f32((tn - 1) * n, n);
+            eprintln!("[debug] residual last token: max |x| {:.3}, mean |x| {:.4}",
+                      r.iter().fold(0f32, |m, v| m.max(v.abs())), r.iter().map(|v| v.abs()).sum::<f32>() / n as f32);
+        }
         out.f32(0, c.vocab).to_vec()
     }
 }
