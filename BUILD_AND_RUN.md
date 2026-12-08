@@ -1,7 +1,7 @@
 # Build and run on the iPad
 
-Target: iPad Pro 11" M4, model A2836: 256 GB storage, **8 GB RAM**. This is Omar's
-device. The primary strategy is `expert-stream`: routed experts and the Engram table are
+Reference device: iPad Pro 11" M4, model A2836: 256 GB storage, **8 GB RAM**, iPadOS 27.2.1
+(the only iPadOS version tested so far). The primary strategy is `expert-stream`: routed experts and the Engram table are
 read from flash, and everything else stays in RAM.
 
 Three routes are listed in order of preference. Route A needs no Mac and no taps on the
@@ -10,7 +10,7 @@ iPad. It is the one that has actually been run.
 | route | needs | measures | status |
 |---|---|---|---|
 | **A. a-Shell + USB from Linux** | a-Shell (App Store, installed), USB cable, Developer Mode on | flash bandwidth and IOPS, expert-stream replay tok/s, app memory budget, CPU memory bandwidth, **Metal kernels compiled and checked on the M4 GPU** (through ctypes) | **run on 2026-12-08**; results in `bench-results/`, summary in README |
-| B. Swift Playgrounds on iPad | — | — | **ruled out**: the App Store lists Swift Playgrounds as Mac-only for Omar's account (checked 2026-12-08) |
+| B. Swift Playgrounds on iPad | — | — | **ruled out**: the App Store lists Swift Playgrounds as Mac-only for the test account (checked 2026-12-08) |
 | C. Xcode on a Mac (fallback) | Mac with Xcode 16+, Apple ID | everything in A plus `qbench selftest` from Swift | documented below, not run |
 
 a-Shell ships **no Swift compiler and no Metal compiler**. Its `clang` targets WebAssembly
@@ -21,7 +21,24 @@ reaches Metal through the Objective-C runtime and runs the real kernels on the G
 
 ## Route A: zero-touch from this Linux PC
 
-### One-time device setup (already done on Omar's iPad)
+### What you need on the PC
+
+Tested on Ubuntu with these versions:
+
+- **pymobiledevice3 11.71.0**: `pipx install pymobiledevice3==11.71.0`. On iOS 17+, its
+  developer commands open a userspace tunnel by themselves. They need Developer Mode (step 2
+  below) and the developer disk image, which `pymobiledevice3 mounter auto-mount` mounts.
+- **usbmuxd**, from the distribution packages (`apt install usbmuxd`).
+- About 22 GB free for the UD-IQ1_S model files, and the same free on the iPad.
+- Optional: Swift 6 toolchain for Linux (`swift test`, `swift run qbench plan`); Python 3 with
+  numpy for the Linux tests.
+- For the Pi demo: [Pi](https://pi.dev) 1.7.0 (`npm i -g @earendil-works/pi-coding-agent`),
+  plus asciinema 2.4 and agg 1.9 (`pipx install asciinema`, agg from its GitHub releases).
+
+`tools/ipad_bench.py` restarts usbmuxd with `sudo -n systemctl restart usbmuxd` when USB
+hangs. Without passwordless sudo it prints the command, and you run it yourself.
+
+### One-time device setup
 
 1. Install a-Shell (full version, bundle `AsheKube.app.a-Shell`).
 2. Pair the iPad over USB and enable Developer Mode: `pymobiledevice3 amfi reveal-developer-mode`,
@@ -39,11 +56,14 @@ P=~/.local/share/pipx/venvs/pymobiledevice3/bin/python
 M=~/models/qwen4-35b-a3b-gguf/UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf
 E=~/models/qwen4-35b-a3b-gguf/UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00002-of-00002.gguf
 
-# 0. model files (pinned revision; sha256 must equal the HF LFS oids in Tests/Fixtures/manifest.json)
+# 0. model files (pinned revision), then check them against the LFS hashes
 R=252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c
 for p in 1 2; do f=Qwen4-35B-A3B-UD-IQ1_S-0000$p-of-00002.gguf
-  curl -fL -C - --retry 5 -o ~/models/qwen4-35b-a3b-gguf/UD-IQ1_S/$f \
+  curl -fL -C - --retry 5 --create-dirs -o ~/models/qwen4-35b-a3b-gguf/UD-IQ1_S/$f \
     https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/$R/UD-IQ1_S/$f; done
+sha256sum $M $E   # must print, in order:
+# 4356054864a5999aabbf931e13198f0c05bc3e9a65f95ab625caa412a2ce25ee  (quants.UD-IQ1_S in Tests/Fixtures/manifest.json)
+# 419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4  (engram; the split is shared by the IQ1 quants)
 
 $P tools/ipad_bench.py preflight                 # iPadOS, free space
 $P tools/ipad_bench.py push --main $M --engram $E # ~21.3 GB over AFC (~38 MB/s, ~10 min)
@@ -79,7 +99,7 @@ for Python. We do not rely on it: Auto-Lock = Never is the requirement.
 If USB gets stuck (`Mux error -8`, `Connect rejected Number 3`, or commands hanging):
 `sudo systemctl restart usbmuxd`.
 
-### Storage rules (Omar: "don't fill the iPad")
+### Storage rules (do not fill the iPad)
 
 - `push` refuses any upload that would leave less than **30 GB** free.
 - Everything lives in `a-Shell/Documents/qbench/`. Nothing else is touched apart from our
@@ -244,7 +264,7 @@ networks?"**. a-Shell freezes until someone taps **Allow**. iPadOS saves the ans
 server launches after that tap (2026-12-08) started and served without the dialog. The
 engine's transcript of every request (messages, answer, timings) is at
 `a-Shell/Documents/qbench/out/chat/transcript.jsonl`; pull it with
-`tools/ipad_bench.py pull --job-id chat`.
+`$P tools/ipad_bench.py pull --job-id chat --out <dir>`.
 
 All engine work (Metal through ctypes) runs on the script's main thread. The HTTP handler
 threads queue jobs to it (`Engine.call`). A first version generated directly in the handler
@@ -266,7 +286,7 @@ Three things stop the server, all outside the engine:
 
 ### Pi as the harness
 
-`demo/pi-agent/models.json` is a separate Pi agent directory, so Omar's own Pi configuration
+`demo/pi-agent/models.json` is a separate Pi agent directory, so your own Pi configuration
 is untouched. It defines a custom provider with these values:
 
 ```json
@@ -296,16 +316,18 @@ recording. To record:
 
 ```sh
 asciinema rec --overwrite --cols 120 --rows 30 -c "sh demo/run_demo.sh" demo/qwen4-ipad-demo.cast
-agg --font-size 18 --last-frame-duration 5 demo/qwen4-ipad-demo.cast demo.gif
+agg --font-size 18 --last-frame-duration 5 --idle-time-limit 60 demo/qwen4-ipad-demo.cast demo.gif
 ffmpeg -y -i demo.gif -movflags +faststart -pix_fmt yuv420p -c:v libx264 -crf 18 \
        -vf "fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2" demo/qwen4-ipad-demo.mp4
-mkdir -p ~/Videos/qwen4-ipad-demo && cp demo/qwen4-ipad-demo.mp4 ~/Videos/qwen4-ipad-demo/
 $P tools/ipad_bench.py pull --job-id chat --out /tmp/chat && cp /tmp/chat/transcript.jsonl demo/
 ```
 
 The PC desktop is Wayland, so `ffmpeg x11grab` cannot capture it. The terminal session is
-recorded instead and rendered to video. In the committed JSONL files, the PC's working
-directory is replaced with `/path/to/qwen4-ipad-engine`.
+recorded instead and rendered to video. `--idle-time-limit 60` keeps the prefill pauses real;
+agg's default cuts every pause to 5 s, which speeds the video up. In the committed JSONL
+files, the PC's working directory (part of the `<cwd>` block Pi adds) was replaced with
+`/path/to/qwen4-ipad-engine` after recording, so `prompt_tokens` there counts the original,
+slightly longer text.
 
 ## Route C: Xcode on a Mac (fallback, not run)
 

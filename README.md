@@ -1,6 +1,6 @@
 # qwen4-ipad-engine
 
-An inference engine for **Qwen4-35B-A3B** on the **iPad Pro 11" M4** (iPadOS 18+). The model
+An inference engine for **Qwen4-35B-A3B** on the **iPad Pro 11" M4** (tested on iPadOS 27.2.1). The model
 is a 35B MoE with 3B active parameters, Gated DeltaNet layers and a 20B-value n-gram
 "Engram" table. The engine is built on Metal GPU kernels plus CPU-side streaming.
 
@@ -13,9 +13,9 @@ server inside a-Shell on the iPad, and the iPad's GPU generates the answer. Full
 | | measured on an iPad Pro 11" M4, 8 GB, UD-IQ1_S |
 |---|---|
 | decode | **12.65 tok/s** over 256 tokens (13.45 over 64), from 8.81 at the start of phase 3 |
-| prefill | 14 to 18 tok/s |
-| memory | model streamed from flash; 2.9 GB expert cache, 88% hits |
-| correctness | same tokens as the Linux f32 reference; kernels match gguf-py to ~1e-7 |
+| prefill | 13 to 18 tok/s on 69- to 171-token prompts; 20.7 tok/s on a 512-token prompt |
+| memory | model (9.75 GB of weights + Engram split) streamed from flash; 2.9 GB expert cache, 88% hits during decode |
+| correctness | every kernel matches gguf-py to ~1e-7; each speed step decodes the same 64 tokens as the step before; the engine matches a Linux f32 reference on a short prompt (docs/VALIDATION.md) |
 | speculative decoding | exact with the built-in MTP head (2.78 tokens/step), still slower than plain decode |
 | needs | an iPad with a USB cable to a PC, the a-Shell app and [pymobiledevice3](https://github.com/doronz88/pymobiledevice3). No Mac, no Xcode, no cloud |
 
@@ -52,7 +52,7 @@ greedy decoding. Every row produced **the same tokens** as the row before it (lo
 | attention parallel over keys (3.3 → 0.4 ms per token), 4 chunks per lane | 77.5 | 12.9 | `p3-ab-c4` (A/B against `p3-ab-c1`, interleaved) |
 | `mvgN`: token tile fixed at compile time | **74.4** | **13.45** | `p3-nospec-mvgn` |
 | same, 256 new tokens | 79.0 | **12.65** | `p3-nopf256` |
-| MTP speculative decoding, 3 drafts | 96 to 111 | 9.0 to 10.4 | `p3-spec3c`/`p3-spec3d`: **2.78 tokens per step, output identical to plain greedy** (64/64 tokens) |
+| MTP speculative decoding, 3 drafts | 96 to 115 | 8.7 to 10.4 | `p3-spec3` to `p3-spec3d`: **2.78 tokens per step, output identical to plain greedy** (64/64 tokens) |
 
 Tried and measured as no gain, so off by default:
 
