@@ -5,7 +5,7 @@ import Qwen4Core
 
 /// `qbench selftest`: run the kernels on the GPU and compare with the CPU
 /// references in Qwen4Core (the same references the Linux tests check against
-/// numpy). Mirrors ashell/metal_probe.py for builds made with Xcode.
+/// numpy).
 public enum MetalSelfTest {
     public static func run() throws -> String {
         let be = try MetalBackend()

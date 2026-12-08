@@ -1,5 +1,5 @@
 //! Qwen4-35B-A3B (qwen4exp) checkpoint: hyperparameters, tensor table over the main split and the
-//! Engram split, and the PLE n-gram hash. Port of engine/model.py.
+//! Engram split, and the PLE n-gram hash. First ported from the earlier Python engine (model.py).
 use crate::gguf::{Gguf, TensorInfo, Value};
 use crate::quant;
 use std::collections::HashMap;
@@ -363,7 +363,7 @@ impl Model {
     }
 
     /// Engram row ids for one token. ctx = [t, t-1, ..., t-n+1] after EOS handling.
-    /// Port of llama.cpp's PLE set_input (via engine/model.py ple_rows_for).
+    /// Port of llama.cpp's PLE set_input (via the earlier Python engine's ple_rows_for).
     pub fn ple_rows_for(&self, ctx: &[i64]) -> Vec<u64> {
         let c = &self.cfg;
         let mut rows = Vec::with_capacity(c.ple_heads);

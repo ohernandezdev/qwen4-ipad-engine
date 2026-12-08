@@ -100,7 +100,7 @@ fn tokenizer_matches_python() {
         q4core::tokenizer::Msg { role: "user", content: "Who are you, and where are you running right now?" },
     ], "off");
     assert!(r["cases"].as_array().unwrap().iter().any(|c| c["text"].as_str() == Some(chat.as_str())),
-            "render_chat differs from engine/tokenizer.py render_chat");
+            "render_chat differs from the Python engine's render_chat");
 }
 
 #[test]
@@ -144,7 +144,7 @@ fn gemma4_config_and_q5k() {
 }
 
 /// Gemma 4 tokenizer vs llama.cpp b12966 /tokenize (parse_special, no BOS) and /detokenize;
-/// tests/gemma4_tokenize.json was produced by the server running the same GGUF.
+/// q4core/tests/gemma4_tokenize.json was produced by the server running the same GGUF.
 #[test]
 fn gemma4_tokenizer_matches_llama_cpp() {
     let Ok(p) = std::env::var("Q4_GEMMA4") else { return };

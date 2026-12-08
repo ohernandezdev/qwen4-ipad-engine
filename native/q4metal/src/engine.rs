@@ -1,4 +1,4 @@
-//! GPU-resident Qwen4-35B-A3B forward pass. Line-by-line port of engine/forward_gpu.py
+//! GPU-resident Qwen4-35B-A3B forward pass. Line-by-line port of the earlier Python engine (forward_gpu.py)
 //! (same kernels, same dispatch order, same LRU expert cache); speculative decoding not ported yet.
 use crate::rt::{as_bytes, Bind, Buffer, Enc, Gpu};
 use q4core::model::{rms_inplace, sigmoid, silu, Arch, Model, Split, Tensor};
@@ -23,7 +23,7 @@ pub fn gpu_source() -> String {
     s
 }
 
-/// ggml type -> mat-vec kernel suffix (engine/backend_metal.py KERNEL without the "mv_" prefix).
+/// ggml type -> mat-vec kernel suffix (the mat-vec kernel names without the "mv_" prefix).
 fn kernel_suffix(type_id: u32) -> &'static str {
     match type_id {
         0 => "f32",

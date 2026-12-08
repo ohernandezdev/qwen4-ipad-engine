@@ -1,5 +1,5 @@
 //! Chat session over the Rust engine: Qwen4 or Gemma 4 chat template, prefix reuse across turns, greedy
-//! generation with streamed text. Port of engine/chat_server.py Engine.generate.
+//! generation with streamed text. Port of the earlier Python chat server's Engine.generate.
 use crate::engine::Engine;
 use q4core::model::{Arch, Model};
 use q4core::tokenizer::{render_chat, render_chat_gemma, Msg, Tokenizer};

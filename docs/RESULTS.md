@@ -4,6 +4,11 @@ Everything here was measured on the reference iPad (iPad Pro 11" M4, A2836, 8 GB
 iPadOS 27.2.1). Raw outputs are in [`bench-results/`](../bench-results). The README has the
 summary; this page has the detail.
 
+> **History.** Sections that mention `engine/`, `ashell/`, `tools/ipad_bench.py`,
+> `tools/cache_sim.py` or `tools/compare_evalcb.py` describe the first Python engine for
+> a-Shell (phases 1 to 3). It was replaced by the Rust engine in `native/` and removed from the
+> tree; those files are in the git history up to commit `b80f6c1`.
+
 ## Phase 3: towards 30 tok/s on the 8 GB iPad
 
 Same bench throughout: UD-IQ1_S, `expert-stream`, A2836 (8 GB), the 69-token phase-2 prompt,

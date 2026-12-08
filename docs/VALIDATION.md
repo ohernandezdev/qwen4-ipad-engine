@@ -1,7 +1,13 @@
-# How the phase-2 engine is validated
+# How the engine is validated
 
-Four independent checks back the decoding numbers in the README. Every check ran on the reference
+Sections 1 to 4 validated the first (Python) engine; section 5 validates the Rust engine
+against it and against llama.cpp. Every check ran on the reference
 iPad (A2836, iPadOS 27.2.1) unless it says Linux.
+
+> **History.** Sections that mention `engine/`, `ashell/`, `tools/ipad_bench.py`,
+> `tools/cache_sim.py` or `tools/compare_evalcb.py` describe the first Python engine for
+> a-Shell (phases 1 to 3). It was replaced by the Rust engine in `native/` and removed from the
+> tree; those files are in the git history up to commit `b80f6c1`.
 
 ## 1. Kernels vs gguf-py, on the M4
 

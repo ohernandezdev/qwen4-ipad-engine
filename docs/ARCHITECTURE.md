@@ -3,6 +3,11 @@
 How the engine is laid out, what each part has been verified against, and the memory
 plan for 8 GB and 16 GB iPads. Measurements are in [RESULTS.md](RESULTS.md).
 
+> **History.** Sections that mention `engine/`, `ashell/`, `tools/ipad_bench.py`,
+> `tools/cache_sim.py` or `tools/compare_evalcb.py` describe the first Python engine for
+> a-Shell (phases 1 to 3). It was replaced by the Rust engine in `native/` and removed from the
+> tree; those files are in the git history up to commit `b80f6c1`.
+
 ## Status
 
 | part | status | evidence |
@@ -49,10 +54,12 @@ Package layout:
   `MemoryPlanner`.
 - `Sources/Qwen4Metal`: kernels and the Metal host code (`#if canImport(Metal)`).
 - `Sources/qbench`: CLI with `inspect`, `plan` (`--measured`), and `selftest` on Apple only.
-- `ashell/`: the on-device benchmark run inside a-Shell (`qbench.py`, and `metal_probe.py`
-  for Metal through ctypes).
-- `tools/`: Python oracles (`gguf_ref.py`, `plan_ref.py`, `numerics_ref.py`), the fixture
-  builder, and the USB driver `ipad_bench.py`.
+- `native/`: the Rust engine that runs on the iPad (`q4core`, `q4metal`, `q4ffi`, `q4cli`);
+  see the README.
+- `ios/`: the Turbina app.
+- `tools/`: Python oracles for the Swift tests (`gguf_ref.py`, `plan_ref.py`,
+  `numerics_ref.py`), the fixture builder, the Metal quant-table generator and the Mac screen
+  recorder.
 
 ## Memory map (planner)
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate Qwen4QuantTables.metal: the IQ1_S / IQ2_XXS / IQ2_XS / IQ2_S grids and the
-IQ2 sign table, taken from the vendored gguf-py (engine/ggufq/quants.py) so the
-Metal kernels decode exactly what the numpy oracle decodes.
+IQ2 sign table, taken from gguf-py (`pip install gguf==0.19.0`, gguf/quants.py) so the Metal kernels
+decode exactly what gguf-py decodes.
 
 Each grid row of 8 values is packed into one ulong, byte k = value k
 (IQ2: unsigned 0x08/0x19/0x2b; IQ1: signed -1/0/1).
@@ -12,9 +12,7 @@ import sys
 
 import numpy as np
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "engine"))
-from ggufq import quants as gq  # noqa: E402
+from gguf import quants as gq
 
 
 def packed(cls, signed):

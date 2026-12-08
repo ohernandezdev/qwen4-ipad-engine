@@ -1,5 +1,5 @@
 // Elementwise / small kernels for the GPU-resident forward pass (decode and
-// prefill ubatches). Mirrors engine/forward.py op for op; the on-device check
+// prefill ubatches). Mirrored the earlier Python engine (forward.py) op for op; the on-device check
 // compares the two paths' logits. Residency: every buffer here is SCRATCH or
 // STATE (resident); weights come through Qwen4MatVec.metal.
 
