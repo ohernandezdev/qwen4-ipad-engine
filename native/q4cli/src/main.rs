@@ -9,6 +9,8 @@ fn main() {
         let log = |step: &str, secs: f64, detail: &str| eprintln!("[{step}] {secs:.2}s {detail}");
         let mut s = q4metal::chat::Session::open(&a[2], &engram, -1, 700, &log).expect("open");
         s.messages.push(("system".into(), "You are Turbina, an assistant running fully on-device. Answer briefly.".into()));
+        let (n, secs) = s.prime();
+        eprintln!("[prime] {n} tokens of system prompt in {secs:.2}s");
         for q in &a[4..] {
             s.messages.push(("user".into(), q.clone()));
             println!("> {q}");

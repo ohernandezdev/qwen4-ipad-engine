@@ -109,8 +109,43 @@ func systemPrompt(cacheGB: Double, demo: Bool = true) -> String {
 
 // MARK: - console model
 
-struct Seg { var text: String; var color: Color; var bold = false }
-struct Line: Identifiable { let id: Int; var segs: [Seg] }
+/// `md`: model output, rendered as inline Markdown (bold, italic, `code`, # headings).
+struct Seg { var text: String; var color: Color; var bold = false; var md = false }
+struct Line: Identifiable {
+    let id: Int; var segs: [Seg]
+    /// Markdown scaffolding lines that read better hidden: code fences and table separators.
+    var hidden: Bool {
+        guard !segs.isEmpty, segs.allSatisfy(\.md) else { return false }  // never the line with the label
+        let t = segs.map(\.text).joined().trimmingCharacters(in: .whitespaces)
+        if t.hasPrefix("```") { return true }
+        return t.count >= 3 && t.contains("-") && t.allSatisfy { "|-: ".contains($0) }
+    }
+}
+
+let mdFont = Font.system(size: 17, design: .monospaced)
+let mdBold = Font.system(size: 17, weight: .bold, design: .monospaced)
+
+/// Inline Markdown for one line of model output: **bold**, *italic*, `code` (cyan), # heading.
+func markdownLine(_ raw: String) -> AttributedString {
+    var text = raw, heading = false
+    let lead = String(raw.prefix(while: { $0 == " " }))
+    let body = raw.dropFirst(lead.count)
+    if body.hasPrefix("#") {
+        heading = true
+        text = lead + body.drop(while: { $0 == "#" }).trimmingCharacters(in: .whitespaces)
+    }
+    var a = (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+        ?? AttributedString(text)
+    a.foregroundColor = Ink.white
+    a.font = heading ? mdBold : mdFont
+    for run in a.runs {
+        guard let ip = run.inlinePresentationIntent else { continue }
+        if ip.contains(.stronglyEmphasized) { a[run.range].font = mdBold }
+        if ip.contains(.emphasized) { a[run.range].font = (heading ? mdBold : mdFont).italic() }
+        if ip.contains(.code) { a[run.range].foregroundColor = Ink.cyan }
+    }
+    return a
+}
 
 @MainActor
 final class Console: ObservableObject {
@@ -122,7 +157,7 @@ final class Console: ObservableObject {
     }
     func append(_ seg: Seg, to id: Int) {
         guard let i = lines.lastIndex(where: { $0.id == id }) else { return }
-        if var last = lines[i].segs.last, last.color == seg.color, last.bold == seg.bold {
+        if var last = lines[i].segs.last, last.color == seg.color, last.bold == seg.bold, last.md == seg.md {
             last.text += seg.text; lines[i].segs[lines[i].segs.count - 1] = last
         } else { lines[i].segs.append(seg) }
     }
@@ -137,10 +172,10 @@ final class Console: ObservableObject {
     func begin(_ segs: [Seg], placeholder: Bool = false) { current = add(segs); fresh = placeholder }
     func type(_ s: String) { append(Seg(text: s, color: Ink.white), to: current) }
     func stream(_ piece: String) {
-        if fresh { replaceLast(of: current, with: Seg(text: "", color: Ink.white)); fresh = false }
+        if fresh { replaceLast(of: current, with: Seg(text: "", color: Ink.white, md: true)); fresh = false }
         for (i, part) in piece.components(separatedBy: "\n").enumerated() {
-            if i > 0 { current = add([Seg(text: "         ", color: Ink.white)]) }
-            if !part.isEmpty { type(part) }
+            if i > 0 { current = add([Seg(text: "         ", color: Ink.white, md: true)]) }
+            if !part.isEmpty { append(Seg(text: part, color: Ink.white, md: true), to: current) }
         }
     }
 }
@@ -198,8 +233,13 @@ func boot(_ p: Profile, console c: Console, demo: Bool) -> OpaquePointer? {
     guard let chat = q4_chat_open(p.mainPath, p.engramPath, p.cacheMB, 700, bootCB) else {
         onMain { c.add([Seg(text: " engine failed to load (see console)", color: Ink.yellow)]) }; return nil
     }
-    onMainSync { c.add([sep]) }
     q4_chat_add(chat, "system", p.system(cacheGB, demo))
+    // prefill the system prompt now, so the first answer only processes the question
+    let pj = rustString(q4_chat_prime(chat))
+    print("[boot] prime \(pj)")
+    let pr = (try? JSONSerialization.jsonObject(with: Data(pj.utf8))) as? [String: Any] ?? [:]
+    row("prompt", pr["seconds"] as? Double ?? 0, "system prompt prefilled · \(pr["tokens"] as? Int ?? 0) tokens, reused by every turn")
+    onMainSync { c.add([sep]) }
     return chat
 }
 
@@ -419,9 +459,10 @@ struct RootView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 3) {
-                    ForEach(c.lines) { line in
+                    ForEach(c.lines.filter { !$0.hidden }) { line in
                         line.segs.reduce(Text("")) { acc, s in
-                            acc + Text(s.text).foregroundColor(s.color).fontWeight(s.bold ? .bold : .regular)
+                            acc + (s.md ? Text(markdownLine(s.text))
+                                        : Text(s.text).foregroundColor(s.color).fontWeight(s.bold ? .bold : .regular))
                         }
                         .id(line.id)
                     }

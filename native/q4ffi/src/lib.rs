@@ -155,6 +155,24 @@ pub unsafe extern "C" fn q4_chat_generate(chat: *mut Q4Chat, max_tokens: u32, on
     give("{\"error\":\"no session\"}".into())
 }
 
+/// Prefill the shared system prompt now (see Session::prime). Returns {"tokens":n,"seconds":s}.
+///
+/// # Safety
+/// `chat` from q4_chat_open.
+#[no_mangle]
+pub unsafe extern "C" fn q4_chat_prime(chat: *mut Q4Chat) -> *mut c_char {
+    #[cfg(target_vendor = "apple")]
+    if let Some(c) = chat.as_mut() {
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c.0.prime()));
+        return match r {
+            Ok((n, s)) => give(format!("{{\"tokens\":{n},\"seconds\":{s:.3}}}")),
+            Err(_) => give("{\"error\":\"panic during prime\"}".into()),
+        };
+    }
+    let _ = chat;
+    give("{\"error\":\"no session\"}".into())
+}
+
 /// Session info as JSON (GPU, resident and cache bytes, available memory at load).
 ///
 /// # Safety

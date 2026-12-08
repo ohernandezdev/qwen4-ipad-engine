@@ -1,0 +1,2608 @@
+[
+ {
+  "lang": "en",
+  "question": "An important source of information on the credit rating of retail businesses is",
+  "options": [
+   "Equifax, Inc.",
+   "the National Retail Federation",
+   "the Small Business Administration",
+   "the local chamber of commerce",
+   "Moody's Corporation",
+   "the United States Department of Commerce",
+   "the Retail Merchants Association",
+   "Dun & Bradstreet, Inc.",
+   "the Better Business Bureau",
+   "the United States Retail Credit Association"
+  ],
+  "answer": "H",
+  "category": "other",
+  "src": "TIGER-Lab/MMLU-Pro:5305"
+ },
+ {
+  "lang": "en",
+  "question": "An employee expects greater consistency in the behavior of his boss than is warranted. The employee’s expectation is best accounted for by which of the following?",
+  "options": [
+   "cognitive dissonance theory",
+   "self-serving bias",
+   "self-verification theory",
+   "social comparison theory",
+   "fundamental attribution bias",
+   "actor-observer bias",
+   "hindsight bias",
+   "overjustification hypothesis",
+   "self-perception theory"
+  ],
+  "answer": "E",
+  "category": "psychology",
+  "src": "TIGER-Lab/MMLU-Pro:2471"
+ },
+ {
+  "lang": "en",
+  "question": "According to the recommendations for the nutritional management of patients with diabetes, the consumption of saturated fat should be:\n",
+  "options": [
+   "<30% of total daily energy",
+   "No restriction on the consumption of saturated fat",
+   "<15%",
+   "<20% of total daily energy",
+   "<10% of total daily energy",
+   "<16%",
+   "<12%",
+   "<8% of total daily energy",
+   "<5% of total daily energy",
+   "<25% of total daily energy"
+  ],
+  "answer": "E",
+  "category": "health",
+  "src": "TIGER-Lab/MMLU-Pro:6468"
+ },
+ {
+  "lang": "en",
+  "question": " Which Christian denomination promotes a stripped-down Christianity?",
+  "options": [
+   "Roman Catholic",
+   "Lutherans",
+   "Methodists",
+   "Greek Orthodox",
+   "Quakers",
+   "Seventh-day Adventists",
+   "Baptists",
+   "Mormons",
+   "Puritans",
+   "Anglicans"
+  ],
+  "answer": "E",
+  "category": "philosophy",
+  "src": "TIGER-Lab/MMLU-Pro:10664"
+ },
+ {
+  "lang": "en",
+  "question": "A state has recently enacted a statute requiring all prospective voters in state elections who wish to write-in a candidate to print the candidate's full name, and designate the office for which the candidate is running. The statute provides that such information must be written on the ballot in ink inan appropriate space. A write-in candidate is a German-American and is of the opinion that he needs a large turnout of German voters in order to win the election. As a result, his campaign manager decides to mail to every registered German voter a tear-off sticker, which bears the candidate's name and office for which he is running. Since many native German people are not proficient in reading and writing English, the campaign manager believes that many of the voters will have difficulty writing the candidate's name and office on the ballot. As a result, the campaign manager has mounted an extensive media campaign to inform voters on how to apply the stickers to the ballot. Five months prior to the election an election official notifies the candidate's campaign committee that the tear-off stickers do not comply with the state statute. In her letter, the official explains that state election officials are of the opinion that it is necessary for potential voters to write the candidate's name in ink. Therefore, she concludes that the stickers do not comply with statutory requirements. Three weeks later, the candidate filed suit in federal district court against state election officials, claiming that their interpretation of the state statute violates the U. S. Constitution. Which of the following sets forth the strongest constitutional argument the candidate could make against the interpretation of the statute by the state officials?",
+  "options": [
+   "It unreasonably discriminates against German voters who lack a proficiency in the English language.",
+   "It unreasonably interferes with the exclusive federal election power as embodied in the Fifteenth Amendment.",
+   "It goes against the spirit of the Twenty-fourth Amendment by effectively imposing a \"literacy tax.\"",
+   "It unreasonably discriminates against non-English speaking voters in general.",
+   "It violates the Equal Protection Clause by treating write-in candidates differently.",
+   "It unreasonably discriminates against write-in candidates for public office.",
+   "It unreasonably limits the means by which a candidate can campaign, infringing on democratic practices.",
+   "It unreasonably restricts freedom of speech as guaranteed by the First Amendment.",
+   "It unreasonably interferes with the 1965 Voting Rights Act outlawing literacy tests.",
+   "It interferes with the right to vote as guaranteed by the Nineteenth Amendment."
+  ],
+  "answer": "F",
+  "category": "law",
+  "src": "TIGER-Lab/MMLU-Pro:791"
+ },
+ {
+  "lang": "en",
+  "question": "A 3-week-old baby, came down with a very high fever. The baby's pediatrician informed the mother that unless her son received immediate medical treatment, he would die. The mother objected on religious grounds. She claimed that it would be better for her son to die if that was his fate. The pediatrician sought an order from the state court. The mother was present with her lawyer at the court. In deciding whether it may issue such an order in face of all relevant constitutional defenses by the mother, which of the following must the state court consider?",
+  "options": [
+   "Whether the mother is a taxpayer of the state in which the court is located.",
+   "Whether the mother's refusal to authorize medical treatment is justified on the basis of current knowledge.",
+   "Whether the mother's religious beliefs are recognized by the state.",
+   "Whether the mother has a history of neglect or child abuse.",
+   "Whether the hospital is owned and operated by the state."
+  ],
+  "answer": "B",
+  "category": "law",
+  "src": "TIGER-Lab/MMLU-Pro:1186"
+ },
+ {
+  "lang": "en",
+  "question": "5.8-5. If the distribution of $Y$ is $b(n, 0.25)$, give a lower bound for $P(|Y / n-0.25|<0.05)$ when\n(c) $n=1000$.",
+  "options": [
+   "$0.980$",
+   "$0.850$",
+   "$0.950$",
+   "$0.860$",
+   "$0.875$",
+   "$0.800$",
+   "$0.925$",
+   "$0.900$",
+   "$0.890$",
+   "$0.940$"
+  ],
+  "answer": "G",
+  "category": "math",
+  "src": "TIGER-Lab/MMLU-Pro:8779"
+ },
+ {
+  "lang": "en",
+  "question": "A housing corporation owned a tract of land. The housing corporation prepared a development plan to divide the land into 100 lots and create a residential community on the tract. The Declaration of Covenants created the homeowners' association, an administrative entity that would administer and enforce the regulations and restrictions recited among the covenants. One of the restrictions set forth in the Declaration of Covenants reads:\"There shall never at any time be erected, permitted, or maintained upon any part of the property any structure designed for or used as a saloon or place for the sale or manufacture of malt, vinous, or spirituous liquors. \"The Declaration of Covenants was duly recorded and was included in the deed taken by a teacher when he purchased lot 62 in the development. The teacher immediately recorded his deed. The teacher leased his home to a librarian for a term of one year. The lease included the same restrictions as those in the Declaration of Covenants and in the teacher's deed. The librarian immediately began to sell liquor on the premises during weekly \"after hours\" parties. The homeowners' association sues the librarian in an action for damages. Which of the following is the best argument for the librarian?",
+  "options": [
+   "The homeowners' association has no authority over the librarian.",
+   "The librarian is not in privity of contract with the homeowners' association.",
+   "The homeowners' association failed to notify the librarian of the restriction.",
+   "The librarian has the right to use the property as they see fit during the lease term.",
+   "The restriction is considered void due to the other commercial activities in the vicinity.",
+   "The Declaration of Covenants restriction is not legally binding.",
+   "Other lots in the immediate vicinity are used for commercial purposes.",
+   "The librarian was not aware of the Declaration of Covenants when signing the lease.",
+   "The rule in Spencer's Case prevents the librarian from being liable.",
+   "The librarian is not in privity of estate with the teacher."
+  ],
+  "answer": "B",
+  "category": "law",
+  "src": "TIGER-Lab/MMLU-Pro:1542"
+ },
+ {
+  "lang": "en",
+  "question": "Men are more likely than women to die from",
+  "options": [
+   "Breast Cancer",
+   "Influenza",
+   "Stroke",
+   "Suicide",
+   "Asthma",
+   "Heart Disease",
+   "Septicemia",
+   "Lung Cancer",
+   "Osteoporosis",
+   "Alzheimer's Disease"
+  ],
+  "answer": "D",
+  "category": "health",
+  "src": "TIGER-Lab/MMLU-Pro:5991"
+ },
+ {
+  "lang": "en",
+  "question": "When small pieces of material are assembled into a larger piece, the combined surface area",
+  "options": [
+   "greatly increases",
+   "slightly increases",
+   "is halved",
+   "becomes zero",
+   "greatly decreases",
+   "is quadrupled",
+   "is doubled",
+   "is unchanged",
+   "slightly decreases",
+   "decreases"
+  ],
+  "answer": "J",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:9548"
+ },
+ {
+  "lang": "en",
+  "question": "A passenger on a subway car placed her pocketbook on the seat next to her and began to zip up her jacket. Defendant was standing in front of the passenger and holding on to the hand rail. Seeing the pocketbook unattended, he suddenly grabbed it and tried to run away. As he did so, the passenger became very frightened and fell backward. She struck her head against the window and was knocked unconscious. In the commotion, Defendant dropped the pocketbook and hurriedly exited the subway car empty-handed. Defendant should be found guilty of",
+  "options": [
+   "assault.",
+   "burglary.",
+   "vandalism.",
+   "larceny.",
+   "robbery.",
+   "aggravated assault.",
+   "attempted larceny.",
+   "trespassing.",
+   "possession of stolen property."
+  ],
+  "answer": "D",
+  "category": "law",
+  "src": "TIGER-Lab/MMLU-Pro:950"
+ },
+ {
+  "lang": "en",
+  "question": "Find all positive values of $c$ so that the inequality $x^2-6x+c<0$ has real solutions for $x$. Express your answer in interval notation.",
+  "options": [
+   "(0, 0)",
+   "(6, 0)",
+   "(9, 16)",
+   "(0, 9)",
+   "(3, 6)",
+   "(6, 6)",
+   "(1, 1)",
+   "(0, 6)",
+   "(1, 3)",
+   "(4, 9)"
+  ],
+  "answer": "D",
+  "category": "math",
+  "src": "TIGER-Lab/MMLU-Pro:8313"
+ },
+ {
+  "lang": "en",
+  "question": "An electron is accelerated in an electron microscope from rest through a potential difference $\\Delta \\phi=100 \\mathrm{kV}$ and acquires an energy of $e \\Delta \\phi$. What is its final speed?",
+  "options": [
+   "2.10 $10^8 \\mathrm{~m} \\mathrm{~s}^{-1}$",
+   "2.50 $10^8 \\mathrm{~m} \\mathrm{~s}^{-1}$",
+   "1.40 $10^8 \\mathrm{~m} \\mathrm{~s}^{-1}$",
+   "1.95 $10^8 \\mathrm{~m} \\mathrm{~s}^{-1}$",
+   "1.70 $10^8 \\mathrm{~m} \\mathrm{~s}^{-1}$",
+   "2.20 $10^8 \\mathrm{~m} \\mathrm{~s}^{-1}$",
+   "2.00 $10^8 \\mathrm{~m} \\mathrm{~s}^{-1}$",
+   "1.88 $10^8 \\mathrm{~m} \\mathrm{~s}^{-1}$",
+   "1.20 $10^8 \\mathrm{~m} \\mathrm{~s}^{-1}$",
+   "2.35 $10^8 \\mathrm{~m} \\mathrm{~s}^{-1}$"
+  ],
+  "answer": "H",
+  "category": "chemistry",
+  "src": "TIGER-Lab/MMLU-Pro:3517"
+ },
+ {
+  "lang": "en",
+  "question": "What does the acronym SMART stand for?",
+  "options": [
+   "Standardised, measurable, achievable, rewarded, and timely",
+   "Standardized, measurable, actionable, rewarded and timely",
+   "Specific, measurable, actionable, rewarded and time-limited",
+   "Specific, measurable, achievable, resourced and time-bound",
+   "Suitable, measurable, achievable, resourced and timely",
+   "Specific, measurable, achievable, rewarded and timely",
+   "Specific, manageable, actionable, rewarded and timely",
+   "Suitable, measurable, actionable, rewarded and timely",
+   "Specific, measurable, actionable, resourced and timely"
+  ],
+  "answer": "F",
+  "category": "business",
+  "src": "TIGER-Lab/MMLU-Pro:614"
+ },
+ {
+  "lang": "en",
+  "question": "Bill, a single man, owned pasture land in Deerwoods, Florida, which he leased to a tenant. He also owned a condominium in Miami, which he held for investment. In his will, he devised the pasture land to his son Tommy and the condominium to his daughter Julie. All other assets would pass equally to Tommy and Julie. Bill met Kathy and married her after she executed a valid prenuptial agreement relinquishing all rights she might otherwise enjoy by marrying Bill. On their Miami honeymoon they drove by the condominium and Kathy declared she'd love to live there. Bill was so happy with Kathy that after the honeymoon he signed and delivered to Kathy a deed conveying the condominium to himself and Kathy as an estate by the entirety and made plans to live in the condominium as soon as the tenant vacated. Bill died the next day. How are the foregoing assets distributed? ",
+  "options": [
+   "Tommy receives the pasture land, Julie gets the condominium, and the rest of the estate is split between Tommy and Julie, as Kathy signed a prenuptial agreement.",
+   "Kathy gets the condominium, but because Bill had originally indicated his intent to devise equally to his children, Tommy and Julie will split the remaining estate.",
+   "Regardless of the prenuptial agreement, Kathy is a pretermitted spouse. Since Bill leaves surviving lineal descendants who are not Kathy's, Kathy receives 50% of the estate, Tommy gets the pasture land, and Tommy and Julie split the residue of the estate.",
+   "Kathy gets the condominium regardless of the prenuptial agreement, Tommy takes the pasture land and Tommy and Julie split the rest of the estate.",
+   "Tommy gets the pasture land, Kathy gets the condominium due to her husband's last wish, and the remaining estate is split between Tommy, Julie, and Kathy.",
+   "Julie receives the condominium due to her father's original will, Tommy gets the pasture land, and the rest of the estate is split between Tommy and Julie.",
+   "Due to Kathy's prenuptial agreement, Tommy receives the pasture land, Julie gets the condominium and Tommy and Julie split the rest of the estate.",
+   "Tommy and Julie split all assets equally, as the prenuptial agreement nullifies any changes made after the marriage.",
+   "Kathy gets the condominium due to the deed, Tommy gets the pasture land, and the rest of the estate is split evenly between Tommy, Julie, and Kathy.",
+   "Kathy, as the surviving spouse, gets the entire estate regardless of the prenuptial agreement."
+  ],
+  "answer": "D",
+  "category": "law",
+  "src": "TIGER-Lab/MMLU-Pro:1408"
+ },
+ {
+  "lang": "en",
+  "question": "Explain the \"other things equal\", or ceteris paribus assumption of economic analysis.",
+  "options": [
+   "It is the presumption that economic outcomes can be predicted with certainty",
+   "It implies that economic variables move in a linear and predictable fashion",
+   "It is the assumption that economic variables do not affect one another",
+   "It is the belief that supply and demand are the only forces shaping the economic market",
+   "It assumes that the economic behavior of individuals is not influenced by external factors",
+   "It is the assumption that price is the only factor affecting economic decisions",
+   "It is the assumption that the economy can only be analyzed in a static environment",
+   "It is the assumption that all factors are equally important",
+   "It is the assumption that all economic variables change at the same rate",
+   "The 'other things equal' assumption in economic analysis is the assumption that all other factors influencing a variable can be held constant while analyzing the effect of changes in one factor."
+  ],
+  "answer": "J",
+  "category": "economics",
+  "src": "TIGER-Lab/MMLU-Pro:7104"
+ },
+ {
+  "lang": "en",
+  "question": "What is `roundaboutproduction' ?",
+  "options": [
+   "Roundabout production is the technique of recycling materials to create new products.",
+   "Roundabout production is a just-in-time manufacturing process that reduces inventory levels.",
+   "Roundabout production is a method where goods are produced in a linear sequence without any feedback loops or iterations.",
+   "Roundabout production is a method of direct consumption.",
+   "Roundabout production is the process of outsourcing production to multiple countries to minimize costs.",
+   "Roundabout production is the method of producing consumption goods by first producing capital goods and then using these as inputs in the production of consumption goods.",
+   "Roundabout production is a system where production and distribution are managed without a central plan or coordination.",
+   "Roundabout production refers to a circular economic model where goods are produced, consumed, and then returned to the production cycle.",
+   "Roundabout production bypasses the need for capital goods.",
+   "Roundabout production is a method of producing goods for immediate consumption."
+  ],
+  "answer": "F",
+  "category": "economics",
+  "src": "TIGER-Lab/MMLU-Pro:6851"
+ },
+ {
+  "lang": "en",
+  "question": "The operator of a hot dog stand sent the following purchase order to a bakery: \"We are expecting an increase in business over the upcoming holidays. Please ship immediately 36 dozen 10-inch hot dog buns at your current list price of $6 per dozen. \"The day after receiving the purchase order, the bakery shipped 24 dozen 10-inch hot dog buns and 12 dozen 8-inch hot dog buns. The owner of the bakery had instructed his staff to include a message that the bakery did not have enough 10-inch hot dog buns to fill the order, so they were including the 8-inch hot dog buns as an accommodation. However, the shipping department forgot to include the message with the shipment. Which of the following is the most accurate statement regarding the operator's legal rights following receipt of the hot dog buns?",
+  "options": [
+   "The operator may either accept or reject all of the hot dog buns upon seasonable notice to the bakery, but it cannot accept only the 10-inch hot dog buns without the bakery's approval.",
+   "The operator may either accept or reject all of the hot dog buns, or, provided the bakery gives seasonable notice that the shipment was made for accommodation only, the operator may accept any combination of hot dog buns and reject the rest.",
+   "The operator may either accept or reject all of the hot dog buns, or accept the 10-inch buns and reject the 8-inch buns, but only with written approval from the bakery.",
+   "The operator may accept the 10-inch buns and reject the 8-inch buns, without any obligation to notify the bakery.",
+   "The operator may accept any combination of hot dog buns without the need to notify the bakery.",
+   "The operator can only reject the shipment if the bakery provides notice that the shipment was made for accommodation only.",
+   "The operator may either accept or reject all of the hot dog buns, or accept the 10-inch buns and reject the 8-inch buns, but it cannot accept any combination of the hot dog buns.",
+   "The operator can reject the 8-inch buns and demand a refund, without providing any notice to the bakery.",
+   "The operator may either accept or reject all of the hot dog buns, or accept any commercial unit and reject the rest, but must give the bakery seasonable notice of either total or partial rejection.",
+   "The operator must accept all of the hot dog buns, and cannot reject any part of the shipment."
+  ],
+  "answer": "I",
+  "category": "law",
+  "src": "TIGER-Lab/MMLU-Pro:1144"
+ },
+ {
+  "lang": "en",
+  "question": "Determine the heat of vaporization ofacetonitrilewith a normal boiling point of 80 C, given thatacetonitrilehas a vapor pres-sure which is changing at the rate of 0.030atm/deg K around the boiling point.",
+  "options": [
+   "7.8 kcal mol^-1",
+   "6.8 kcal mol^-1",
+   "7.0 kcal mol^-1",
+   "5.5 kcal mol^-1",
+   "7.4 kcal mol^-1",
+   "8.5 kcal mol^-1",
+   "7.2 kcal mol^-1",
+   "9.2 kcal mol^-1",
+   "6.5 kcal mol^-1",
+   "8.0 kcal mol^-1"
+  ],
+  "answer": "E",
+  "category": "chemistry",
+  "src": "TIGER-Lab/MMLU-Pro:3943"
+ },
+ {
+  "lang": "en",
+  "question": "Should treaties assume a particular form?",
+  "options": [
+   "Treaties do not need to be designated as such, but must always assume a particular form",
+   "Treaties should always be written in legal language, regardless of their form",
+   "Treaties should always assume a particular form, no matter how they are designated",
+   "Treaties should always be designated as such, but do not need to assume a particular form",
+   "Treaties do not have to assume a particular form or designated as such",
+   "Treaties should not be designated as such, and do not need to assume a particular form",
+   "Treaties do not need to be designated or assume a particular form, but must always be ratified by the legislative body",
+   "Treaties have to be designated as such, no matter what form they assume",
+   "Treaties should always be designated as such and assume a particular form",
+   "Treaties can assume any form, but must always be signed by the heads of states"
+  ],
+  "answer": "E",
+  "category": "law",
+  "src": "TIGER-Lab/MMLU-Pro:1486"
+ },
+ {
+  "lang": "en",
+  "question": "When the shadow of the Moon falls on Earth, we have a",
+  "options": [
+   "lunar eclipse.",
+   "lunar eclipse if it's daytime and solar eclipse if it's nighttime.",
+   "very dangerous event.",
+   "planetary alignment.",
+   "celestial phenomenon.",
+   "supernova event.",
+   "solar eclipse if it’s daytime and lunar eclipse if it’s nighttime.",
+   "solar flare event.",
+   "solar eclipse.",
+   "moonlight night."
+  ],
+  "answer": "I",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:9028"
+ },
+ {
+  "lang": "en",
+  "question": "Which one of the following would be a plausible response to a finding of residual non-normality?",
+  "options": [
+   "Use a logarithmic functional form instead of a linear one",
+   "Add lags of the variables on the right hand side of the regression model",
+   "Estimate the model in first differenced form",
+   "Remove any large outliers from the data."
+  ],
+  "answer": "D",
+  "category": "economics",
+  "src": "TIGER-Lab/MMLU-Pro:6955"
+ },
+ {
+  "lang": "en",
+  "question": "A law bookstore entered into a written contract to purchase from the publisher 100 copies of the latest edition of a certain casebook for $10 per book. Three days after the contract was formed, but prior to delivery of the casebooks, the publisher called the owner of the law bookstore and informed him that, because of a calculation error, the price for the casebooks should have been $11 per book, and the shipment could not be delivered unless the owner promised to pay that amount. The owner reluctantly agreed. The owner's agreement to pay $11 per book is",
+  "options": [
+   "unenforceable, because the original contract terms should prevail.",
+   "enforceable, if the publisher could prove the existence of a calculation error.",
+   "unenforceable, because it is violative of the statute of frauds.",
+   "unenforceable, because the error resulted from the publisher's computational error.",
+   "unenforceable, because the increase in price was not agreed upon at the time the contract was formed.",
+   "enforceable, because the owner agreed to the new terms.",
+   "enforceable, because the publisher had the right to correct his mistake.",
+   "enforceable, under the principle of promissory estoppel.",
+   "enforceable, because it was not supported by any new consideration."
+  ],
+  "answer": "C",
+  "category": "law",
+  "src": "TIGER-Lab/MMLU-Pro:968"
+ },
+ {
+  "lang": "en",
+  "question": " A charge of $20 \\mathrm{nC}$ is uniformly distributed along a straight rod of length $4.0 \\mathrm{~m}$ that is bent into a circular arc with a radius of $2.0 \\mathrm{~m}$. What is the magnitude of the electric field at the center of curvature of the arc?",
+  "options": [
+   "$45 \\mathrm{~N} / \\mathrm{C}$",
+   "$65 \\mathrm{~N} / \\mathrm{C}$",
+   "$38$$\\mathrm{~N} / \\mathrm{C}$ ",
+   "$42 \\mathrm{~N} / \\mathrm{C}$",
+   "$20 \\mathrm{~N} / \\mathrm{C}$",
+   "$25 \\mathrm{~N} / \\mathrm{C}$",
+   "$30 \\mathrm{~N} / \\mathrm{C}$",
+   "$50 \\mathrm{~N} / \\mathrm{C}$",
+   "$60 \\mathrm{~N} / \\mathrm{C}$",
+   "$55 \\mathrm{~N} / \\mathrm{C}$"
+  ],
+  "answer": "C",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:9264"
+ },
+ {
+  "lang": "en",
+  "question": "Define and describe incidental memory and subliminal perception(subception).",
+  "options": [
+   "Incidental memory and subliminal perception are both processes that involve a high level of conscious effort and attention in order to encode and retrieve stimuli.",
+   "Incidental memory is the conscious recall of stimuli",
+   "Incidental memory is the intentional memorization of stimuli for later retrieval, while subliminal perception refers to stimuli that are too weak to be noticed but still influence behavior.",
+   "Subliminal perception is the ability to perceive and recall stimuli that are presented at high speeds, whereas incidental memory is a type of memory that is used for routine tasks.",
+   "Incidental memory and subliminal perception both require the subject's awareness",
+   "Incidental memory is the retrieval of information that was encoded during a state of distraction, whereas subliminal perception refers to the perception of stimuli that have been consciously ignored.",
+   "Subliminal perception is consciously perceiving high intensity stimuli",
+   "Incidental memory involves the unconscious retention of information from daily experiences, while subliminal perception is the perception of stimuli that are presented above the conscious threshold but not remembered.",
+   "Incidental memory refers to the recall of stimuli that never reached the subject's state of awareness. Subliminal perception, also called subception, is when a stimulus is presented just below the threshold at which it can be consciously perceived.",
+   "Incidental memory is the deliberate memorization of information using mnemonic devices, and subliminal perception is the conscious perception of low intensity stimuli."
+  ],
+  "answer": "I",
+  "category": "psychology",
+  "src": "TIGER-Lab/MMLU-Pro:2028"
+ },
+ {
+  "lang": "en",
+  "question": "Liquid nitrogen is an excellent bath for keeping temperatures around 77°K, its normal boiling point. What pressure would you need to maintain over the liquid nitrogen if you wanted to set the bath temperature at 85°K? Heat of vaporization is about 5560 (J / mole).",
+  "options": [
+   "2.5 atm",
+   "2.26 atm",
+   "4.0 atm",
+   "5.5 atm",
+   "6.0 atm",
+   "1.5 atm",
+   "2.0 atm",
+   "3.0 atm",
+   "1.0 atm",
+   "3.5 atm"
+  ],
+  "answer": "B",
+  "category": "chemistry",
+  "src": "TIGER-Lab/MMLU-Pro:3657"
+ },
+ {
+  "lang": "en",
+  "question": "We are interested in the capacity of photographic film. The film consists of silver iodide crystals, Poisson distributed, with a density of 100 particles per unit area. The film is illuminated without knowledge of the position of the silver iodide particles. It is then developed and the receiver sees only the silver iodide particles that have been illuminated. It is assumed that light incident on a cell exposes the grain if it is there and otherwise results in a blank response. Silver iodide particles that are not illuminated and vacant portions of the film remain blank. We make the following assumptions: We grid the film very finely into cells of area $dA$. It is assumed that there is at most one silver iodide particle per cell and that no silver iodide particle is intersected by the cell boundaries. Thus, the film can be considered to be a large number of parallel binary asymmetric channels with crossover probability $1 - 100dA$. What is the capacity of a 0.1 unit area film?",
+  "options": [
+   "100.0",
+   "5.0",
+   "0.5",
+   "50.0",
+   "0.1",
+   "2.0",
+   "20.0",
+   "0.01",
+   "1.0",
+   "10.0"
+  ],
+  "answer": "J",
+  "category": "computer science",
+  "src": "TIGER-Lab/MMLU-Pro:10332"
+ },
+ {
+  "lang": "en",
+  "question": "Which of the following considerations applies (apply) to choosing the page size in a paging system?\nI. An advantage of larger pages is that they lead to smaller page tables.\nII. An advantage of smaller pages is that they lead to less waste due to internal fragmentation.\nIII. Normally, the dominant factor in disk access time is not dependent on page length, so longer pages can be used advantageously.",
+  "options": [
+   "III only",
+   "II only",
+   "Only II and I apply, not III",
+   "I only",
+   "I and III only",
+   "I and II only",
+   "I, II, and III",
+   "Only III and I apply, not II",
+   "II and III only",
+   "None of the above considerations apply"
+  ],
+  "answer": "G",
+  "category": "computer science",
+  "src": "TIGER-Lab/MMLU-Pro:10279"
+ },
+ {
+  "lang": "en",
+  "question": "A bungee cord is 30.0 m long and, when stretched a distance x, it exerts a restoring force of magnitude kx. Your father-in-law (mass 95.0 kg) stands on a platform 45.0 m above the ground, and one end of the cord is tied securely to his ankle and the other end to the platform. You have promised him that when he steps off the platform he will fall a maximum distance of only 41.0 m before the cord stops him. You had several bungee cords to select from, and you tested them by stretching them out, tying one end to a tree, and pulling on the other end with a force of 380.0 N. When you do this, what distance (in m) will the bungee cord that you should select have stretched?",
+  "options": [
+   "1.0",
+   "0.602",
+   "1.8",
+   "0.45",
+   "1.2",
+   "1.5",
+   "0.8",
+   "0.3",
+   "0.95",
+   "0.75"
+  ],
+  "answer": "B",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:9551"
+ },
+ {
+  "lang": "en",
+  "question": "George was charged with the murder of a well- known criminal. The victim was found shot to death in his car. The only witness to the shooting was the victim's pet parrot, which was found hovering over the victim's body repeating over and over, \"George don't. . . George don't. \"To prove the identity of the victim's killer, the prosecution has a witness testify that about the time of the murder, he was in the area and heard the victim's parrot calling George's name. The best objection to the testimony is that it is",
+  "options": [
+   "leading the witness.",
+   "privileged communication.",
+   "speculative.",
+   "opinion testimony.",
+   "character evidence.",
+   "irrelevant.",
+   "an assertion by the witness.",
+   "self-serving.",
+   "circumstantial evidence."
+  ],
+  "answer": "F",
+  "category": "law",
+  "src": "TIGER-Lab/MMLU-Pro:1013"
+ },
+ {
+  "lang": "en",
+  "question": "The electric flux through a spherical surface is  $4.0\\times 10^4 N \\cdot m^2/C$. What is the net charge enclosed by the surface?",
+  "options": [
+   "2.65e-07",
+   "7.10e-07",
+   "2.30e-07",
+   "8.45e-07",
+   "5.67e-07",
+   "1.00e-07",
+   "4.80e-07",
+   "1.25e-07",
+   "3.54e-07",
+   "6.22e-07"
+  ],
+  "answer": "I",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:9455"
+ },
+ {
+  "lang": "en",
+  "question": "A particle is projected horizontally with a velocity of 10^4 m \\bullet s^-1 in such a direction that it moves at right angles to a horizontal magnetic field of induction, of magnitude 4.9 × 10^-5Wb\\textbullet m^-2 . The particle, which carries a single electronic charge, stays in the same horizontal plane. What is its mass?",
+  "options": [
+   "1.0 × 10^-18 kg",
+   "2.0 × 10^-22 kg",
+   "8.0 × 10^-21 kg",
+   "7.5 × 10^-20 kg",
+   "6.4 × 10^-20 kg",
+   "4.9 × 10^-5 kg",
+   "5.0 × 10^-23 kg",
+   "9.8 m/s^-2",
+   "1.6 × 10^-19 kg",
+   "3.2 × 10^-19 kg"
+  ],
+  "answer": "C",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:9593"
+ },
+ {
+  "lang": "en",
+  "question": "A 13-year-old girl is brought to the office for a health maintenance visit. She was diagnosed with Turner syndrome in infancy during a work-up for coarctation of the aorta. During today's visit, her mother reports that the girl has been talking about babies. You have been the patient's physician for the past 6 years and know she is prepubescent. It is most appropriate to counsel the patient that if she wishes to have a family she will need to do which of the following?",
+  "options": [
+   "Receive a uterus transplant",
+   "Undergo embryo donation",
+   "Seek in-vitro fertilization",
+   "Seek surrogate motherhood",
+   "Have amniocentesis if she gets pregnant",
+   "Have an operation",
+   "Receive genetic counseling",
+   "Undergo egg donation",
+   "Adopt",
+   "Undergo hormone therapy"
+  ],
+  "answer": "I",
+  "category": "health",
+  "src": "TIGER-Lab/MMLU-Pro:6499"
+ },
+ {
+  "lang": "en",
+  "question": "What is the major difference between naturalism and positivism?",
+  "options": [
+   "Naturalism concerns the underpinning values of the international society, while positivism the international rules as such",
+   "Naturalism is a contemporary theory, while positivism is a traditional theory",
+   "On the one hand, naturalism is based on a set of rules that are of universal and objective scope and on the other hand, positivism is based on a structured and coherent legal system that is created by States in light of their interests and desires",
+   "Naturalism argues that laws are inherently subjective and influenced by personal beliefs, while positivism argues that laws are objective and universally applicable",
+   "Naturalism focuses on the interpretation of law, while positivism focuses on the enforcement of law",
+   "Naturalism is a theory of law that is subjective and varies from person to person, while positivism is a theory of law that is objective and the same for everyone.",
+   "Naturalism is a school of thought advocated outside of Europe, while positivism is Euro-centric theory",
+   "Naturalism is a theory of law that relies on the inherent morality of a society, while positivism relies on the codification of laws by a governing body",
+   "While naturalism serves only the theory human rights law, positivism has a wider and more general scope",
+   "Naturalism is concerned with the moral aspects of law, while positivism is concerned with the legal aspects of law"
+  ],
+  "answer": "C",
+  "category": "law",
+  "src": "TIGER-Lab/MMLU-Pro:812"
+ },
+ {
+  "lang": "en",
+  "question": "When air is let out of an automobile tire, the air feels cold to the touch. Explain why you feel this cooling sensation.",
+  "options": [
+   "The air feels cold because it mixes with colder atmospheric air",
+   "The air feels cold due to a chemical reaction within the tire",
+   "The air temperature falls because it is doing work and expending energy",
+   "The cooling sensation is a result of the air's rapid expansion",
+   "The cooling sensation is due to the air's humidity",
+   "The cooling is caused by the evaporation of water on the skin",
+   "The cooling sensation is due to the air's decreased velocity upon exiting the tire",
+   "The air feels cold because it is under high pressure",
+   "The air feels cold because of the tire's insulation properties",
+   "The air feels cold due to the tire's heat absorption"
+  ],
+  "answer": "C",
+  "category": "chemistry",
+  "src": "TIGER-Lab/MMLU-Pro:3622"
+ },
+ {
+  "lang": "en",
+  "question": "A1 and Bob have invested $70,000 and $90,000 respectively, in a business. The profits and losses are shared, so that each partner receives 8% interest on his investment and 1/2 of the balance. If the business earns a $10,000 profit, what is each partner's share?",
+  "options": [
+   "A1's share: $5,600, Bob's share: $7,200",
+   "A1's share: $4,200, Bob's share: $5,800",
+   "A1's share: $3,500, Bob's share: $4,500",
+   "A1's share: $2,800, Bob's share: $3,600",
+   "A1's share: $3,800, Bob's share: $5,200",
+   "A1's share: $4,800, Bob's share: $6,400",
+   "A1's share: $4,500, Bob's share: $6,500",
+   "A1's share: $3,000, Bob's share: $4,000",
+   "A1's share: $3,600, Bob's share: $5,400",
+   "A1's share: $4,000, Bob's share: $6,000"
+  ],
+  "answer": "B",
+  "category": "business",
+  "src": "TIGER-Lab/MMLU-Pro:763"
+ },
+ {
+  "lang": "en",
+  "question": "An astronaut lands on a planet whose mass and radius are each twice that of Earth. If the astronaut weighs 800 N on Earth, how much will he weigh on this planet?",
+  "options": [
+   "300 N",
+   "1000 N",
+   "1200 N",
+   "200 N",
+   "3200 N",
+   "400 N",
+   "600 N",
+   "1600 N",
+   "2400 N",
+   "800 N"
+  ],
+  "answer": "F",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:9120"
+ },
+ {
+  "lang": "en",
+  "question": "Alpha waves are most closely associated with",
+  "options": [
+   "Stage 4 sleep",
+   "Stage 1 sleep",
+   "REM sleep",
+   "Stage 3 sleep",
+   "Deep sleep",
+   "Stage 2 sleep",
+   "Lucid dreaming",
+   "the hypnagogic state",
+   "Insomnia",
+   "Sleep walking"
+  ],
+  "answer": "H",
+  "category": "psychology",
+  "src": "TIGER-Lab/MMLU-Pro:2181"
+ },
+ {
+  "lang": "en",
+  "question": "This question refers to the following information.\n\"If it be conceded, as it must be by every one who is the least conversant with our institutions, that the sovereign powers delegated are divided between the General and State Governments, and that the latter hold their portion by the same tenure as the former, it would seem impossible to deny to the States the right of deciding on the infractions of their powers, and the proper remedy to be applied for their correction. The right of judging, in such cases, is an essential attribute of sovereignty, of which the States cannot be divested without losing their sovereignty itself, and being reduced to a subordinate corporate condition. In fact, to divide power, and to give to one of the parties the exclusive right of judging of the portion allotted to each, is, in reality, not to divide it at all; and to reserve such exclusive right to the General Government (it matters not by what department to be exercised), is to convert it, in fact, into a great consolidated government, with unlimited powers, and to divest the States, in reality, of all their rights, It is impossible to understand the force of terms, and to deny so plain a conclusion.\"\n—John C. Calhoun, \"South Carolina Exposition and Protest,\" 1828\nThe language of \"protest\" that Calhoun used in his \"Exposition and Protest\" was similar to the language of which of the following political positions?",
+  "options": [
+   "The response of the Democratic-Republicans to the Alien and Sedition Acts.",
+   "The response of New England Federalists to the War of 1812.",
+   "The response of the American colonists to the British Stamp Act of 1765.",
+   "The response of the Jefferson administration to the actions of the \"Barbary pirates.\"",
+   "The response of the South to the Missouri Compromise of 1820.",
+   "The response of the Confederacy to the election of Abraham Lincoln in 1860.",
+   "The response of the North to the Fugitive Slave Act of 1850.",
+   "The response of the Whigs to the annexation of Texas.",
+   "The response of Daniel Shays to fiscal policies of the Massachusetts legislature in the 1780s.",
+   "The response of supporters of Andrew Jackson to the \"corrupt bargain\" of 1824."
+  ],
+  "answer": "B",
+  "category": "history",
+  "src": "TIGER-Lab/MMLU-Pro:4744"
+ },
+ {
+  "lang": "en",
+  "question": "A contractionary monetary policy will cause the nominal interest rate aggregate demand output and the price level to change in which of the following ways? NOMINAL INTEREST RATE     AGGREGATE DEMAND     OUTPUT     PRICE LEVEL",
+  "options": [
+   "Decrease     Decrease     Decrease     Increase",
+   "Increase     Decrease     Decrease     Increase",
+   "Increase    Increase    Decrease    Decrease",
+   "Decrease     Increase     Increase     Increase",
+   "Decrease    Increase    Decrease    Increase",
+   "Increase    Increase    Decrease    Increase",
+   "Decrease    Decrease    Decrease    Decrease",
+   "Increase     Decrease     Decrease     Decrease",
+   "Decrease    Decrease    Increase    Decrease",
+   "Increase    Increase    Increase    Decrease"
+  ],
+  "answer": "H",
+  "category": "economics",
+  "src": "TIGER-Lab/MMLU-Pro:6867"
+ },
+ {
+  "lang": "en",
+  "question": "Approximately what percent of the population scores between 70 and 130 on the WISC?",
+  "options": [
+   "25",
+   "90",
+   "75",
+   "68",
+   "95",
+   "50",
+   "34",
+   "85",
+   "80",
+   "60"
+  ],
+  "answer": "E",
+  "category": "psychology",
+  "src": "TIGER-Lab/MMLU-Pro:2363"
+ },
+ {
+  "lang": "en",
+  "question": "Approximately how far away is the Andromeda Galaxy?",
+  "options": [
+   "5 million light years",
+   "2.5 million light years",
+   "2.1 million light years",
+   "1.9 million light years",
+   "3.2 million light years",
+   "4 million light years",
+   "1.7 million light years",
+   "3.5 million light years",
+   "1.2 million light years",
+   "2.8 million light years"
+  ],
+  "answer": "B",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:8858"
+ },
+ {
+  "lang": "en",
+  "question": "The part of the neuron that directs synthesis of neurotransmitters and proteins is the",
+  "options": [
+   "axon terminal",
+   "axon",
+   "synaptic cleft",
+   "neuroglia",
+   "myelin sheath",
+   "schwann cell",
+   "cell body",
+   "axon hillock",
+   "nodes of Ranvier",
+   "dendrite"
+  ],
+  "answer": "G",
+  "category": "psychology",
+  "src": "TIGER-Lab/MMLU-Pro:1929"
+ },
+ {
+  "lang": "en",
+  "question": "In a circuit of two lamps in parallel, if the current in one lamp is 2 A, the current in the other lamp is",
+  "options": [
+   "about 1 A",
+   "Depends on the resistance of the lamp",
+   "Depends on the power rating of the lamp",
+   "0 A",
+   "2 A",
+   "Depends on the voltage of the battery",
+   "About 0.5 A",
+   "Not enough information to say",
+   "Depends on which lamp is closer to the battery",
+   "4 A"
+  ],
+  "answer": "H",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:9353"
+ },
+ {
+  "lang": "en",
+  "question": "What is the structure of the United Nations Security Council?",
+  "options": [
+   "5 permanent members without veto power, 10 rotating members with veto power",
+   "15 rotating members, none with veto power",
+   "10 permanent members with veto power, and 5 rotating members without veto power",
+   "15 members, all with veto power",
+   "20 members, 10 permanent with veto power, 10 rotating without veto power",
+   "10 permanent members without veto power, 5 rotating members with veto power",
+   "5 permanent members with veto power, 10 rotating members with no veto power",
+   "15 permanent members with veto power",
+   "7 permanent members with veto power, 8 rotating members without veto power",
+   "5 permanent members and 10 rotating members, all with veto power"
+  ],
+  "answer": "G",
+  "category": "other",
+  "src": "TIGER-Lab/MMLU-Pro:5054"
+ },
+ {
+  "lang": "en",
+  "question": "Assume that the solar flux at Earth’s surface is 1,000 W/m^2 and that the sunlight is normal to a completely reflecting surface with an area of 3 m^2. What is the total radiation force exerted on the surface?",
+  "options": [
+   "2 x 10^-6 N",
+   "4 N",
+   "2 x 10^-5 N",
+   "3 x 10^-5 N",
+   "5 x 10^-5 N",
+   "1 x 10^-6 N",
+   "3 N",
+   "1 x 10^-5 N",
+   "0.5 x 10^-5 N",
+   "4 x 10^-6 N"
+  ],
+  "answer": "C",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:9179"
+ },
+ {
+  "lang": "en",
+  "question": "Use Laplace's equation to find the electric field between two concentricspherical shells of radius 0.5 m and 2.0 m. The innersphere is at a potential of 0 volts while the outer sphere isat a potential of 100 volts.",
+  "options": [
+   "E = [(- 100) / r] r̂",
+   "E = [(- 100) / (3r^2)] r̂",
+   "E = [(- 200) / (2r^2)] r̂",
+   "E = [(- 200) / (3r^2)] r̂",
+   "E = [(- 100) / (4πr^2)] r̂",
+   "E = [100 / (1.5r^2)] r̂",
+   "E = [(100 - 0) / (1.5r)] r̂",
+   "E = [(0 - 100) / (r^2 - r)] r̂",
+   "E = [(- 300) / (3r^2)] r̂",
+   "E = [(- 50) / (2r^2)] r̂"
+  ],
+  "answer": "D",
+  "category": "engineering",
+  "src": "TIGER-Lab/MMLU-Pro:11173"
+ },
+ {
+  "lang": "en",
+  "question": "What are some advantages of doing genetics in bacteria and yeastinstead of in larger organisms (i.e.,multicellular eukaryotes)?",
+  "options": [
+   "Bacteria and yeast are more complex organisms.",
+   "Bacteria and yeast have longer life cycles, allowing for extended study over time.",
+   "Bacteria and yeast can perform more complex behaviors than multicellular organisms, which makes them better for study.",
+   "Bacteria and yeast have larger genomes, providing more genetic material to work with.",
+   "Bacteria and yeast are less susceptible to genetic diseases, making them more stable for experimentation.",
+   "Bacteria and yeast have a slower rate of mutation.",
+   "Bacteria and yeast do not require ethical considerations when used in experiments.",
+   "Bacteria and yeast grow quickly, inexpensively, in a small space and have a high probability of mutation. Prokaryotes are haploid, making single inactivation more likely. Yeast are eukaryotic, closely related to multicellular animals and plants, and can be grown in either the haploid or diploid state.",
+   "Bacteria and yeast have a lower rate of genetic recombination, making genetic mapping simpler.",
+   "Bacteria and yeast are easier to maintain in a lab."
+  ],
+  "answer": "H",
+  "category": "biology",
+  "src": "TIGER-Lab/MMLU-Pro:2961"
+ },
+ {
+  "lang": "en",
+  "question": "A shopkeeper is the owner of a vacant lot in fee simple absolute (the record title is also in the shopkeeper). In 1960, the shopkeeper conveyed the property by general warranty deed as follows: \"The grantor hereby conveys the vacant lot to my friend, but if the property shall ever be used for church purposes, then to the children of my sister who reach the age of 25. \" At the time of the conveyance, the sister was single. Thereafter, the sister married and had two sons. Subsequently, one son died in an automobile accident. Three years after that son's death, the sister had a daughter. In an appropriate action to determine the ownership rights to the vacant lot with all minors represented, title is in ",
+  "options": [
+   "the friend, the surviving son, and the sister.",
+   "the friend, the son, the daughter, and any additional children of the sister born within 21 years after the death of the deceased son.",
+   "the friend and the surviving son only.",
+   "the friend and the sister.",
+   "the friend, the deceased son, and the daughter.",
+   "the friend, the son, the daughter, and any additional children of the sister born during her lifetime.",
+   "the friend, the son, and the daughter.",
+   "the sister and her children only.",
+   "the friend only.",
+   "the friend and any children of the sister reaching the age of 25."
+  ],
+  "answer": "I",
+  "category": "law",
+  "src": "TIGER-Lab/MMLU-Pro:1688"
+ },
+ {
+  "lang": "en",
+  "question": "A textbook weighs 30 N at sea level. Earth’s radius is 6,400 km. Which of the following is the best estimate of the textbook’s weight on a mountain peak located 6,000 m above sea level?",
+  "options": [
+   "15 N",
+   "60 N",
+   "45 N",
+   "10 N",
+   "90 N",
+   "20 N",
+   "30 N",
+   "7.5 N",
+   "35 N",
+   "25 N"
+  ],
+  "answer": "G",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:9528"
+ },
+ {
+  "lang": "en",
+  "question": "The phenomenon of beats results from sound",
+  "options": [
+   "resonance.",
+   "refraction.",
+   "All of these.",
+   "diffraction.",
+   "absorption.",
+   "attenuation.",
+   "interference.",
+   "polarization.",
+   "amplification.",
+   "reflection."
+  ],
+  "answer": "B",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:9358"
+ },
+ {
+  "lang": "en",
+  "question": "Let a undirected graph G with edges E = {<0,1>,<0,2>,<0,3>,<0,5>,<2,3>,<2,4>,<4,5>}, which <A,B> represent Node A is connected to Node B. What is the shortest path from node 0 to node 5? Represent the path as a list.",
+  "options": [
+   "[0, 1, 3, 5]",
+   "[0, 2, 5]",
+   "[0, 3, 5]",
+   "[0, 2, 3, 5]",
+   "[0, 1, 2, 5]",
+   "[0, 3, 2, 5]",
+   "[0, 1, 5]",
+   "[0, 5]",
+   "[0, 1, 2, 3, 5]",
+   "[0, 2, 4, 5]"
+  ],
+  "answer": "H",
+  "category": "computer science",
+  "src": "TIGER-Lab/MMLU-Pro:10467"
+ },
+ {
+  "lang": "en",
+  "question": "Which of the following would maintain a constant body temperature in spite of changes in the environmental temperature: frog, robin, fish, dog, or lizard?",
+  "options": [
+   "dog, robin, fish",
+   "robin, dog",
+   "lizard, frog",
+   "fish, robin",
+   "fish, frog",
+   "fish, dog, lizard",
+   "frog, lizard",
+   "dog, lizard",
+   "dog, fish",
+   "robin, lizard"
+  ],
+  "answer": "B",
+  "category": "biology",
+  "src": "TIGER-Lab/MMLU-Pro:3078"
+ },
+ {
+  "lang": "en",
+  "question": "What is the definition of overweight?\n",
+  "options": [
+   "BMI 22-26 kg/m2",
+   "BMI 23-27 kg/m2",
+   "BMI 25-30 kg/m2",
+   "BMI > 30 kg/m2",
+   "BMI 24-28 kg/m2",
+   "BMI 26-30 kg/m2",
+   "BMI 25-29.9 kg/m2",
+   "BMI > 25 kg/m2",
+   "BMI 20-25 kg/m2",
+   "BMI = 25 kg/m2"
+  ],
+  "answer": "G",
+  "category": "health",
+  "src": "TIGER-Lab/MMLU-Pro:6101"
+ },
+ {
+  "lang": "en",
+  "question": "A professor employed by a state university is a well- known critic of foreign policy and has sometimes publicly stated that he wished for the United States to suffer some collective political tragedy in retribution for all the harms it does to the world. The professor was recently involved in a highly visible political protest against the government. The police eventually shut down the protest because they felt that it was becoming unruly. A television crew covered the entire rally. On the six o'clock news that evening, the film of the protest rally was shown during the broadcast. A news anchorman then made the following commentary: \"It's a shame that public funds are spent to pay the salaries of such university professors, who are not grateful for what this country has done for them. In my opinion, these people like the professor should be deported. \"If the professor asserts a claim based on invasion of privacy against the television station and the anchorman for his television commentary, the most likely result is that the professor will ",
+  "options": [
+   "not prevail, because the broadcast was privileged as being in the public interest.",
+   "prevail, because the comments were intrusive and violated the professor's privacy.",
+   "not prevail, because the criticism was not directed at the professor personally.",
+   "not prevail, because the professor's public behavior and statements made him a public figure.",
+   "prevail, because the professor, as a private individual, was placed in a false light.",
+   "not prevail, because the comments were based on the professor's public actions and statements.",
+   "prevail, because the comments were defamatory and damaged the professor's reputation.",
+   "prevail, because the comments were made with actual malice.",
+   "not prevail, because the professor willingly participated in the public protest.",
+   "prevail, because the anchorman's comments were excessive and unnecessary."
+  ],
+  "answer": "A",
+  "category": "law",
+  "src": "TIGER-Lab/MMLU-Pro:1596"
+ },
+ {
+  "lang": "en",
+  "question": "At what wavelength is the spectralemittanceof a blackbody a maximum, if its temperature is a) 500°K, b) 5000°K? c) At what temperature does the maximum spectral emittancelie at a wavelength of 555m\\mu, where the eye is most sensitive?",
+  "options": [
+   "a) 500 mμ, b) 5000 mμ, c) 2000 °K",
+   "a) 800 mμ, b) 8000 mμ, c) 4500 °K",
+   "a) 579 mμ, b) 5794 mμ, c) 5000 °K",
+   "a) 600 mμ, b) 6000 mμ, c) 3500 °K",
+   "a) 555 mμ, b) 5550 mμ, c) 5555 °K",
+   "a) 5000 mμ, b) 500 mμ, c) 555 °K",
+   "a) 1000 mμ, b) 10000 mμ, c) 5800 °K",
+   "a) 720 mμ, b) 7200 mμ, c) 3000 °K",
+   "a) 5794mμ, b) 579.4mμ, c) 5220 °K",
+   "a) 2940 mμ, b) 294 mμ, c) 6500 °K"
+  ],
+  "answer": "I",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:8974"
+ },
+ {
+  "lang": "en",
+  "question": "Lowest critical frequency is due to zero and it may be present at the origin or nearer to the origin, then the type of network is",
+  "options": [
+   "RL Circuit.",
+   "RC circuit.",
+   "CL circuit.",
+   "CR circuit.",
+   "RCL circuit.",
+   "LRC circuit.",
+   "LCR circuit.",
+   "RLC circuit.",
+   "LC circuit.",
+   "CLR circuit."
+  ],
+  "answer": "A",
+  "category": "engineering",
+  "src": "TIGER-Lab/MMLU-Pro:11667"
+ },
+ {
+  "lang": "en",
+  "question": "A patient in a hospital was placed in a wheelchair with his broken leg extended straight out in front of him. As a nurse employed by the hospital was pushing the wheelchair through a set of automatic doors at a normal pace, the doors closed on the patient's foot, injuring it. The nurse attempted to pull the wheelchair back through the doors. This action caused the doors to close more tightly on the patient's foot, injuring it further. The patient sued the hospital, alleging improper maintenance of the doors. The patient has produced no evidence of specific conduct or neglect on the part of the hospital that would have caused the automatic doors to malfunction. The hospital has moved for summary judgment. Should the court grant the hospital's motion?",
+  "options": [
+   "Yes, because the patient has not provided any evidence to prove that the hospital was responsible for the malfunctioning doors.",
+   "No, because the hospital has a duty to ensure the safety of all its patients and failed to do so in this case.",
+   "Yes, because the hospital was not aware of any defects in the doors.",
+   "Yes, because proof of an accident, by itself, does not establish that an injured person was a victim of negligence.",
+   "Yes, because the nurse's action was a superseding cause of the injury. ",
+   "No, because a jury could find that there was a latent defect in the doors.",
+   "No, because a jury could find the hospital liable for negligence based on res ipsa loquitur."
+  ],
+  "answer": "G",
+  "category": "law",
+  "src": "TIGER-Lab/MMLU-Pro:1028"
+ },
+ {
+  "lang": "en",
+  "question": "Electricity and magnetism connect to form",
+  "options": [
+   "mass",
+   "low-frequency sound",
+   "nuclear power",
+   "energy",
+   "heat",
+   "ultrahigh-frequency sound",
+   "chemical reactions",
+   "gravity",
+   "radio waves",
+   "light"
+  ],
+  "answer": "J",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:9246"
+ },
+ {
+  "lang": "en",
+  "question": "Which of the following is not a warrantless search exception?",
+  "options": [
+   "Stop and frisk",
+   "Incident to a lawful arrest",
+   "Emergency situation",
+   "Vehicle exception",
+   "Cold pursuit",
+   "Public place exception",
+   "Consent",
+   "Plain view",
+   "Electronic surveillance"
+  ],
+  "answer": "E",
+  "category": "law",
+  "src": "TIGER-Lab/MMLU-Pro:976"
+ },
+ {
+  "lang": "en",
+  "question": "Find the shortest path between the $(x, y, z)$ points $(0,-1,0)$ and $(0,1,0)$ on the conical surface $z=1-\\sqrt{x^2+y^2}$. What is the length of the path? Note: this is the shortest mountain path around a volcano.",
+  "options": [
+   "$2 \\sqrt{2} \\sin \\frac{\\pi}{2 \\sqrt{2}}$",
+   "$2 \\sqrt{2} \\cos \\frac{\\pi}{\\sqrt{2}}$",
+   "$2 \\pi \\sin \\frac{\\pi}{4}$",
+   "$2 \\sqrt{2} \\tan \\frac{\\pi}{2 \\sqrt{2}}$",
+   "$\\frac{\\pi}{2} \\tan \\frac{\\pi}{2 \\sqrt{2}}$",
+   "$\\pi \\sqrt{2}$",
+   "$2 \\sqrt{2} \\sin \\frac{\\pi}{\\sqrt{2}}$",
+   "$2 \\sqrt{2} \\cos \\frac{\\pi}{2 \\sqrt{2}}$",
+   "$4 \\sin \\frac{\\pi}{4}$",
+   "$2 \\sqrt{2} \\tan \\frac{\\pi}{\\sqrt{2}}$"
+  ],
+  "answer": "A",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:10141"
+ },
+ {
+  "lang": "en",
+  "question": "Proteins were shown to move about in a plane of the plasma membrane when mouse cellsurface proteins and human cell-surface proteins were observed to integrate along a fused mouse-human cell plasma membrane. Which of the following cell culture techniques was most likely employed in order to yield these results?",
+  "options": [
+   "Inserting a bacterial plasmid into a mammalian cell",
+   "Producing a hybrid cell",
+   "Injecting a fluorescent marker into the cell membrane",
+   "Producing a heterokaryon",
+   "Isolating an immortal variant cell from culture and using it to create a cell line",
+   "Inserting a tumor-inducing virus into a normal cell to initiate transformation",
+   "Using a method called cell fusion to combine the mouse and human cells",
+   "Using a technique called transfection to insert new genes",
+   "Using a process called somatic cell nuclear transfer",
+   "Inducing pluripotency in somatic cells to create stem cells"
+  ],
+  "answer": "D",
+  "category": "biology",
+  "src": "TIGER-Lab/MMLU-Pro:3374"
+ },
+ {
+  "lang": "en",
+  "question": "What is \\lim_{x \\to 1} ((x - 1) sin((\\pi)/(x - 1))?",
+  "options": [
+   "π",
+   "0",
+   "2π",
+   "1",
+   "undefined",
+   "e (the base of the natural logarithm)",
+   "1/2",
+   "-π",
+   "1/π",
+   "-1"
+  ],
+  "answer": "B",
+  "category": "math",
+  "src": "TIGER-Lab/MMLU-Pro:8133"
+ },
+ {
+  "lang": "en",
+  "question": "A closed system contains pure ammonia (NH_3) at an initial pressure and temperature of 1640psiaand 1460°R respectively. The ammonia then undergoes an isothermal expansion to a final pressure of 820psia. Using the generalized enthalpy correction chart calculate the change in specific enthalpy.",
+  "options": [
+   "20.00 Btu/lbm",
+   "0.65 Btu/lbm",
+   "17.89 Btu/lbm",
+   "0.33 Btu/lbm",
+   "10.00 Btu/lbm",
+   "13.73 Btu/lbm",
+   "7.50 Btu/lbm",
+   "-0.65 Btu/lbm",
+   "2.97 Btu/lbm",
+   "14.15 Btu/lbm"
+  ],
+  "answer": "F",
+  "category": "engineering",
+  "src": "TIGER-Lab/MMLU-Pro:11147"
+ },
+ {
+  "lang": "en",
+  "question": "What is the value of the expression 2,816 x 7?",
+  "options": [
+   "19,812",
+   "20,112",
+   "19,612",
+   "14,572",
+   "18,712",
+   "19,712",
+   "19,512",
+   "14,672",
+   "19,412",
+   "19,912"
+  ],
+  "answer": "F",
+  "category": "math",
+  "src": "TIGER-Lab/MMLU-Pro:8711"
+ },
+ {
+  "lang": "en",
+  "question": "Suppose the price of beef rises by 10 percent and the quantity of beef demanded falls by 20 percent. We can conclude that",
+  "options": [
+   "demand for beef is price elastic and consumer spending on beef is rising.",
+   "demand for beef is price inelastic and consumer spending on beef is falling.",
+   "demand for beef is unit elastic and consumer spending on beef is rising.",
+   "demand for beef is price elastic and consumer spending on beef is falling.",
+   "demand for beef is perfectly inelastic and consumer spending on beef is rising.",
+   "demand for beef is perfectly elastic and consumer spending on beef is rising.",
+   "demand for beef is perfectly elastic and consumer spending on beef is falling.",
+   "demand for beef is unit elastic and consumer spending on beef is falling.",
+   "demand for beef is perfectly inelastic and consumer spending on beef is falling.",
+   "demand for beef is price inelastic and consumer spending on beef is rising."
+  ],
+  "answer": "D",
+  "category": "economics",
+  "src": "TIGER-Lab/MMLU-Pro:7005"
+ },
+ {
+  "lang": "en",
+  "question": "The swift adoption of the Bill of Rights in the years following ratification of the Constitution demonstrates the",
+  "options": [
+   "Framers' unanimous agreement on all constitutional issues",
+   "Framers' lack of commitment to individual rights",
+   "states' indifference towards the national government",
+   "states' fears of an overpowerful national government",
+   "Framers' unqualified commitment to individual rights",
+   "Northern states' support for abolitionism",
+   "Northern and Southern states' compromise over representation",
+   "small states' determination to receive equal representation in the legislature",
+   "Southern states' support for slavery",
+   "large states' push for more representation in the legislature"
+  ],
+  "answer": "D",
+  "category": "other",
+  "src": "TIGER-Lab/MMLU-Pro:5146"
+ },
+ {
+  "lang": "en",
+  "question": "Use a number line to find the sum of −9 + (−8).",
+  "options": [
+   "17",
+   "−1",
+   "−17",
+   "16",
+   "2",
+   "1",
+   "−18",
+   "0",
+   "−2",
+   "−16"
+  ],
+  "answer": "C",
+  "category": "math",
+  "src": "TIGER-Lab/MMLU-Pro:7628"
+ },
+ {
+  "lang": "en",
+  "question": "Neoclassical economists explained interest rates by the concept of time preference. How?",
+  "options": [
+   "Interest is the penalty for early consumption",
+   "Interest is the reward for immediate consumption",
+   "Interest is a fee charged by banks independent of market forces",
+   "Interest rates fluctuate based on the phases of the moon",
+   "Interest is a tax on savings that discourages postponing consumption",
+   "Interest rates are irrelevant to time preferences",
+   "Interest rates are determined solely by the government's monetary policy",
+   "Interest is the cost of borrowing livestock, unrelated to time preferences",
+   "Interest is the charge for the convenience of accessing funds in the future",
+   "Interest is the reward to people for postponing consumption"
+  ],
+  "answer": "J",
+  "category": "economics",
+  "src": "TIGER-Lab/MMLU-Pro:7424"
+ },
+ {
+  "lang": "en",
+  "question": "Blood clots are responsible for repeatedly blocking a catheter. What should you do?",
+  "options": [
+   "Use a syringe to remove the clot.",
+   "Remove the catheter and recatheterize.",
+   "Replace the catheter with a new one without informing medical staff.",
+   "Inform the patient's family.",
+   "Inform the patient.",
+   "Ignore it and continue with the procedure.",
+   "Flush the catheter with saline.",
+   "Inform medical staff.",
+   "Repeatedly press the catheter to remove the clot."
+  ],
+  "answer": "H",
+  "category": "health",
+  "src": "TIGER-Lab/MMLU-Pro:5924"
+ },
+ {
+  "lang": "en",
+  "question": "This question refers to the following information.\nRead the following memoir.\nNot only did he expect all persons of distinction to be in continual attendance at Court, but he was quick to notice the absence of those of inferior degree; at his lever, his couches, his meals, in the gardens of Versailles (the only place where the courtiers in general were allowed to follow him), he used to cast his eyes to right and left; nothing escaped him[;] he saw everybody. If anyone habitually living at Court absented himself he insisted on knowing the reason; those who came there only for flying visits had also to give a satisfactory explanation; anyone who seldom or never appeared there was certain to incur his displeasure. If asked to bestow a favor on such persons he would reply haughtily: \"I do not know him\"; of such as rarely presented themselves he would say, \"He is a man I never see\"; and from these judgments there was no appeal.\nNo one understood better than Louis XIV the art of enhancing the value of a favor by his manner of bestowing it; he knew how to make the most of a word, a smile, even of a glance.\nHe loved splendor, magnificence, and profusion in all things, and encouraged similar tastes in his Court; to spend money freely on equipages and buildings, on feasting and at cards, was a sure way to gain his favor, perhaps to obtain the honor of a word from him. Motives of policy had something to do with this; by making expensive habits the fashion, and, for people in a certain position, a necessity, he compelled his courtiers to live beyond their income, and gradually reduced them to depend on his bounty for the means of subsistence.\n—Duke Saint-Simon, Memoirs of Louis XIV and His Court and His Regency, c. 1750\nWhich of the following was the greatest weakness and regret of the rule of King Louis XIV?",
+  "options": [
+   "His inability to produce a male heir led to a succession crisis.",
+   "His insistence on religious uniformity led to civil unrest and division.",
+   "He was so concerned with ceremonies and appearances that he did not rule his country well.",
+   "His domination of the nobility left him without friends and allies.",
+   "He left the administration of his kingdom to professional bureaucrats known as intendants.",
+   "His lavish spending led to the financial ruin of his kingdom.",
+   "He was too focused on architectural projects, neglecting the needs of his people.",
+   "He was at war for 2/3 of his reign and united the other major powers against him.",
+   "He failed to modernize France's military, leaving it vulnerable to foreign attacks.",
+   "His lack of interest in foreign affairs led to international isolation."
+  ],
+  "answer": "H",
+  "category": "history",
+  "src": "TIGER-Lab/MMLU-Pro:4911"
+ },
+ {
+  "lang": "en",
+  "question": "2KClO_3 (s) \\rightarrow 2KCl (s) + 3O_2 (g). He collects the O_2 gas by water displacement at 20°C. He observes a pressure of 753 mm Hg. Assuming the pressure of water vapor is 17.5 mm Hg at 20°C and he started with 1.28 g of potassium chlorate (KClO_3) what volume of gas is produced? (R = .0821 l-atm/mole °K.)",
+  "options": [
+   "420 ml",
+   "430 ml",
+   "390 ml",
+   "300 ml",
+   "410 ml",
+   "360 ml",
+   "450 ml",
+   "350 ml",
+   "480 ml",
+   "330 ml"
+  ],
+  "answer": "C",
+  "category": "chemistry",
+  "src": "TIGER-Lab/MMLU-Pro:4070"
+ },
+ {
+  "lang": "en",
+  "question": "Why is it that in most ecological successions the last stageis longlasting?",
+  "options": [
+   "The climax stage is characterized by rapid species turnover and high instability",
+   "Successional stages progress more rapidly as they approach the climax stage",
+   "Climax community is more prone to environmental changes",
+   "Climax communities are less resilient to disturbances",
+   "Climax community is more stable, has complex organization, larger organic structure, and more balanced metabolism",
+   "Climax communities are dominated by early-successional species",
+   "Climax stage is short-lived",
+   "Climax communities are static and unchanging",
+   "Climax communities have fewer species and simpler interactions",
+   "Each successional stage is equally likely to be long-lasting"
+  ],
+  "answer": "E",
+  "category": "biology",
+  "src": "TIGER-Lab/MMLU-Pro:2945"
+ },
+ {
+  "lang": "en",
+  "question": "u =u_max(1 - r/R)^1/7, whereu_maxis the maximum velocity, calculate (a) the ratio between the mean velocity and the maximum velocity, (b) the radius at which the actual velocity is equal to the mean velocity.",
+  "options": [
+   "(a) (45 / 60), (b) 0.77R",
+   "(a) (47 / 60), (b) 0.75R",
+   "(a) (52 / 60), (b) 0.80R",
+   "(a) (46 / 60), (b) 0.764R",
+   "(a) (43 / 60), (b) 0.74R",
+   "(a) (50 / 60), (b) 0.8R",
+   "(a) (51 / 60), (b) 0.85R",
+   "(a) (44 / 60), (b) 0.78R",
+   "(a) (48 / 60), (b) 0.762R",
+   "(a) (49 / 60), (b) 0.758R"
+  ],
+  "answer": "J",
+  "category": "engineering",
+  "src": "TIGER-Lab/MMLU-Pro:11452"
+ },
+ {
+  "lang": "en",
+  "question": "If the vapor pressure of ethyl alcohol, C_2H_5OH, is 0.132 atm at 34.9°C, and 0.526 atm at 63.5°C what do you predict it will be at 19.0°C?",
+  "options": [
+   "0.3 atm",
+   "0.65 atm",
+   "0.08 atm",
+   "0.025 atm",
+   "0.2 atm",
+   "0.132 atm",
+   "0.0545 atm",
+   "0.7 atm",
+   "0.4 atm",
+   "0.526 atm"
+  ],
+  "answer": "G",
+  "category": "chemistry",
+  "src": "TIGER-Lab/MMLU-Pro:3999"
+ },
+ {
+  "lang": "en",
+  "question": "A contractor agreed to remodel a homeowner's garage for $5,000. Just before the parties signed the one-page written contract, the homeowner called to the contractor's attention the fact that the contract did not specify a time of completion. The parties orally agreed but did not specify in the contract that the contractor would complete the work in 60 days, and then they both signed the contract. The contract did not contain a merger clause. The contractor failed to finish the work in 60 days. The homeowner has sued the contractor for breach of contract. Is the court likely to admit evidence concerning the parties' oral agreement that the work would be completed in 60 days?",
+  "options": [
+   "No, because the oral agreement contradicts the written contract.",
+   "Yes, because the homeowner brought up the time limit before signing the contract.",
+   "Yes, because the homeowner can provide evidence of the oral agreement.",
+   "Yes, because the time limit is an additional term that does not contradict the partially integrated written contract.",
+   "No, because the oral agreement is considered hearsay.",
+   "No, because the contract is a fully integrated written contract.",
+   "Yes, because the court can consider oral agreements in absence of a merger clause.",
+   "No, because the court must ascertain the meaning of the agreement from the terms of the written contract.",
+   "Yes, because the contract is ambiguous.",
+   "No, because the oral agreement was merely part of the parties' negotiations."
+  ],
+  "answer": "D",
+  "category": "law",
+  "src": "TIGER-Lab/MMLU-Pro:1341"
+ },
+ {
+  "lang": "en",
+  "question": "A spaceship from earth enters a circular orbit 22,000 km above the surface of Mars at the equator, which allows it to rotate at the same speed as Mars and thus to stay always above the same point on the planet's surface. The Martians set up a guided missile directly beneath it and fire it vertically upward in an attempt to destroy the intruder. With what minimum velocity must the missile leave the surface in order to suc-ceed in its mission? Mars is a sphere of radius 3400 km and of mean density 4120 kg\\bulletm^-3.",
+  "options": [
+   "4.8 km/s",
+   "4.0 km/s",
+   "3.5 km/s",
+   "5.2 km/s",
+   "7.1 km/s",
+   "5.6 km/s",
+   "6.5 km/s",
+   "2.9 km/s",
+   "6.0 km/s",
+   "3.2 km/s"
+  ],
+  "answer": "A",
+  "category": "physics",
+  "src": "TIGER-Lab/MMLU-Pro:9411"
+ },
+ {
+  "lang": "en",
+  "question": "Which statement is true about focus group research?",
+  "options": [
+   "The participants should be selected at random.",
+   "The information can be generalized to describe a larger population.",
+   "The findings generate qualitative data that can be used to develop surveys.",
+   "It is an example of a formal research tool for practitioners.",
+   "The information collected cannot be used in decision making.",
+   "It is exclusively used for market research.",
+   "All participants in the focus group should have similar backgrounds and experiences.",
+   "It is the most efficient way to gather quantitative data.",
+   "The facilitator's role is to observe, not guide the discussion.",
+   "The group must consist of at least 20 participants for valid results."
+  ],
+  "answer": "C",
+  "category": "other",
+  "src": "TIGER-Lab/MMLU-Pro:4919"
+ },
+ {
+  "lang": "en",
+  "question": "Solve the equation x + 71 = −22.",
+  "options": [
+   "49",
+   "50",
+   "93",
+   "−94",
+   "94",
+   "−71",
+   "0",
+   "−50",
+   "−93",
+   "−49"
+  ],
+  "answer": "I",
+  "category": "math",
+  "src": "TIGER-Lab/MMLU-Pro:8604"
+ },
+ {
+  "lang": "en",
+  "question": "Let g(x) = 1 / (1 + x^{3/2}), what is g'(x) when x = 1?",
+  "options": [
+   "-0.375",
+   "0.5",
+   "1.5",
+   "-0.25",
+   "-1.5",
+   "0.375",
+   "-1.375",
+   "1.375",
+   "-0.5",
+   "0.25"
+  ],
+  "answer": "A",
+  "category": "math",
+  "src": "TIGER-Lab/MMLU-Pro:8111"
+ },
+ {
+  "lang": "es",
+  "question": "Si quisiera enviar una pequeña pieza de joyería muy valiosa a mi tía que vive en Poughkeepsie, ¿qué medio de transporte tiene más sentido?",
+  "options": [
+   "Dron",
+   "Entrega personal en automóvil",
+   "Barco",
+   "Caminando",
+   "Ferrocarril",
+   "Camión",
+   "Motocicleta",
+   "Patineta eléctrica",
+   "Bicicleta",
+   "Aire"
+  ],
+  "answer": "J",
+  "category": "other",
+  "src": "li-lab/MMLU-ProX:5627"
+ },
+ {
+  "lang": "es",
+  "question": "¿Cuál es el valor de 5 + 2 • 15 + (12 • 4)?",
+  "options": [
+   "123",
+   "160",
+   "105",
+   "98",
+   "78",
+   "120",
+   "131",
+   "141",
+   "153",
+   "83"
+  ],
+  "answer": "J",
+  "category": "math",
+  "src": "li-lab/MMLU-ProX:7353"
+ },
+ {
+  "lang": "es",
+  "question": "¿Cuál es una de las diferencias entre los recolectores simples y los recolectores complejos?",
+  "options": [
+   "Los recolectores simples emplean la domesticación de animales.",
+   "Los recolectores complejos se centran en pocos recursos altamente productivos.",
+   "Los recolectores complejos emplean tecnología de riego.",
+   "Los recolectores simples utilizan técnicas avanzadas de caza.",
+   "Los recolectores complejos dependen principalmente de recursos marinos.",
+   "Los recolectores complejos tienen herramientas y tecnologías menos desarrolladas.",
+   "Los recolectores simples tienen sistemas agrícolas más desarrollados."
+  ],
+  "answer": "B",
+  "category": "history",
+  "src": "li-lab/MMLU-ProX:4717"
+ },
+ {
+  "lang": "es",
+  "question": "La validación cruzada K-fold es",
+  "options": [
+   "logarítmica en K",
+   "exponencial en K",
+   "raíz cuadrada en K",
+   "seno en K",
+   "cúbica en K",
+   "factorial en K",
+   "cuadrática en K",
+   "lineal en K",
+   "constante en K",
+   "coseno en K"
+  ],
+  "answer": "H",
+  "category": "computer science",
+  "src": "li-lab/MMLU-ProX:9977"
+ },
+ {
+  "lang": "es",
+  "question": "Una escritura ejecutada por una mujer en 2001 transmitió una parcela de terreno por una contraprestación de $1, cuyo recibo fue reconocido, 'a mi amigo de por vida, pero si alguna vez se vende licor en la parcela de terreno, entonces a mi primo y sus herederos, y si por alguna razón el interés aquí transmitido a mi primo no es válido, entonces me reservo el derecho de volver a entrar en la parcela de terreno y recuperar mi propiedad.' En 2004, el amigo murió intestado antes de que se pudiera cosechar el trigo que había plantado. ¿Quién tiene derecho a los beneficios de la cosecha?",
+  "options": [
+   "La mujer",
+   "El primo y la mujer en partes iguales",
+   "Los herederos del primo",
+   "El primo",
+   "El estado",
+   "Los herederos de la mujer",
+   "Dividido en partes iguales entre los herederos del amigo y la mujer",
+   "Los parientes más próximos del amigo",
+   "Los herederos del amigo"
+  ],
+  "answer": "I",
+  "category": "law",
+  "src": "li-lab/MMLU-ProX:1199"
+ },
+ {
+  "lang": "es",
+  "question": "En el condicionamiento clásico el aprendiz aprende a asociar el estímulo incondicionado con",
+  "options": [
+   "un estímulo condicionado",
+   "un reforzador negativo",
+   "un estímulo no relacionado",
+   "una respuesta incondicionada",
+   "una respuesta no aprendida",
+   "una respuesta condicionada",
+   "un estímulo neutral",
+   "una respuesta neutral",
+   "un reforzador positivo",
+   "un estímulo negativo"
+  ],
+  "answer": "A",
+  "category": "psychology",
+  "src": "li-lab/MMLU-ProX:1934"
+ },
+ {
+  "lang": "es",
+  "question": "Los números enteros de dos dígitos desde 19 hasta 92 están escritos consecutivamente para formar el número entero grande N = 192021 · · · 909192. Si 3^k es la mayor potencia de 3 que es un factor de N. ¿Cuál es k?",
+  "options": [
+   "7",
+   "1",
+   "3",
+   "0",
+   "2",
+   "9",
+   "5",
+   "4",
+   "6",
+   "8"
+  ],
+  "answer": "B",
+  "category": "math",
+  "src": "li-lab/MMLU-ProX:8387"
+ },
+ {
+  "lang": "es",
+  "question": "La reducción de los requisitos de reserva",
+  "options": [
+   "restringiría que los bancos realicen más préstamos y compren más inversiones, aumentando así la oferta monetaria.",
+   "permitiría a los bancos realizar menos préstamos y comprar menos inversiones, aumentando así la oferta monetaria.",
+   "restringiría que los bancos realicen más préstamos y compren más inversiones, disminuyendo así la oferta monetaria.",
+   "obligaría a los bancos a mantener más reservas y realizar más préstamos.",
+   "obligaría a los bancos a mantener menos reservas y realizar menos préstamos.",
+   "obligaría a los bancos a mantener más reservas y disminuir su capacidad de inversión.",
+   "no tendría impacto en la capacidad de los bancos para realizar préstamos y comprar inversiones.",
+   "permitiría a los bancos realizar más préstamos y comprar más inversiones, disminuyendo así la oferta monetaria.",
+   "permitiría a los bancos realizar más préstamos y comprar más inversiones, aumentando así la oferta monetaria.",
+   "permitiría a los bancos mayor libertad para fusionarse y adquirir otros negocios."
+  ],
+  "answer": "I",
+  "category": "economics",
+  "src": "li-lab/MMLU-ProX:6850"
+ },
+ {
+  "lang": "es",
+  "question": "La rata canguro nunca bebe agua, sin embargo sobrevive en algunas de las regiones más calientes y secas del mundo. Explica cómo obtiene y conserva el agua.",
+  "options": [
+   "La rata canguro tiene una relación simbiótica con una planta que le proporciona agua",
+   "La rata canguro consume pequeñas piedras que le ayudan a extraer la humedad de los alimentos que come",
+   "La rata canguro depende de un metabolismo lento para minimizar la pérdida de agua",
+   "La rata canguro extrae agua de los insectos que come",
+   "La rata canguro obtiene toda su agua del metabolismo de carbohidratos y sus riñones están modificados para conservar la mayor cantidad de agua posible",
+   "La rata canguro bebe gotas de rocío de las plantas",
+   "La rata canguro recolecta agua en su pelaje durante la noche y la lame",
+   "La rata canguro excava profundamente bajo tierra para acceder a la humedad del suelo",
+   "La rata canguro tiene un órgano especial para absorber agua del aire",
+   "La rata canguro almacena agua en su cola"
+  ],
+  "answer": "E",
+  "category": "biology",
+  "src": "li-lab/MMLU-ProX:2702"
+ },
+ {
+  "lang": "es",
+  "question": "En la canción de Jimmy Buffett 'Margaritaville' ¿qué está buscando el cantante?",
+  "options": [
+   "una botella de tequila",
+   "sus llaves del coche",
+   "un salero",
+   "una silla de playa",
+   "sus gafas de sol",
+   "un limón",
+   "una botella de ron",
+   "sus chanclas perdidas",
+   "una mesera",
+   "el cantinero"
+  ],
+  "answer": "C",
+  "category": "other",
+  "src": "li-lab/MMLU-ProX:5604"
+ },
+ {
+  "lang": "es",
+  "question": "Discute las características de los materiales verbales que influyen en cuán efectivamente se aprenden.",
+  "options": [
+   "Los materiales verbales se aprenden efectivamente si están asociados con un fuerte contenido emocional",
+   "Los materiales verbales se aprenden según el conocimiento previo del estudiante sobre temas no relacionados",
+   "Los materiales verbales se aprenden efectivamente según el interés del estudiante",
+   "Los materiales verbales se aprenden basándose únicamente en su relevancia con la materia",
+   "Los materiales verbales se aprenden efectivamente si siempre se presentan en un esquema de rimas",
+   "Las características de los materiales verbales que influyen en cuán efectivamente se aprenden incluyen la longitud de la lista, la posición del elemento, la significatividad, la similitud, la frecuencia, la concreción, las imágenes y la capacidad de transferir el aprendizaje",
+   "Los materiales verbales se aprenden efectivamente según la complejidad del lenguaje utilizado",
+   "Los materiales verbales se aprenden efectivamente solo cuando se presentan en formato visual",
+   "Los materiales verbales se aprenden según el volumen y la velocidad con que se presentan",
+   "Los materiales verbales se aprenden según la hora del día en que se estudian"
+  ],
+  "answer": "F",
+  "category": "psychology",
+  "src": "li-lab/MMLU-ProX:2490"
+ },
+ {
+  "lang": "es",
+  "question": "Sapphire está haciendo ramos de globos para una fiesta de graduación. Tiene 179 globos y necesita poner 7 globos en cada ramo. ¿Cuántos ramos puede hacer Sapphire?",
+  "options": [
+   "33 ramos",
+   "26 ramos",
+   "32 ramos",
+   "28 ramos",
+   "31 ramos",
+   "27 ramos",
+   "24 ramos",
+   "25 ramos",
+   "23 ramos",
+   "30 ramos"
+  ],
+  "answer": "H",
+  "category": "math",
+  "src": "li-lab/MMLU-ProX:8011"
+ },
+ {
+  "lang": "es",
+  "question": "¿Cuál de las siguientes combinaciones de política fiscal sería más probable que aumente lentamente el PIB real sin ejercer una enorme presión al alza sobre el nivel de precios?",
+  "options": [
+   "Aumentar el gasto público sin cambios en los impuestos.",
+   "Aumentar el gasto público con una disminución equivalente en los impuestos.",
+   "Aumentar los impuestos con una disminución en el gasto público.",
+   "Disminuir el gasto público sin cambios en los impuestos.",
+   "Disminuir los impuestos sin cambios en el gasto público.",
+   "Sin cambios en los impuestos con una disminución en el gasto público.",
+   "Disminuir el gasto público con un aumento equivalente en los impuestos.",
+   "Sin cambios en el gasto público con un aumento en los impuestos.",
+   "Aumentar los impuestos con un aumento equivalente en el gasto público.",
+   "Disminuir los impuestos con un aumento equivalente en el gasto público."
+  ],
+  "answer": "I",
+  "category": "economics",
+  "src": "li-lab/MMLU-ProX:6909"
+ },
+ {
+  "lang": "es",
+  "question": "El Dr. Frankel compró una nueva máquina de rayos X por $4,000. Tiene una vida útil estimada de 5 años, al final de la cual su valor residual estimado es de $800. El Dr. Frankel desea utilizar el método de saldo decreciente para calcular la depreciación de la máquina. Utilizará una tasa de depreciación del 40%. Calcule la depreciación para cada año.",
+  "options": [
+   "$1,600, $960, $576, $345.6, $207.36",
+   "$1,600, $1,000, $600, $360, $216",
+   "$1,600, $640, $256, $102.4, $40.96",
+   "$1,600, $960, $576, $64, $0",
+   "$1,200, $720, $432, $259.2, $155.52",
+   "$2,000, $1,200, $720, $432, $256",
+   "$1,400, $840, $504, $302.4, $181.44",
+   "$1,600, $960, $576, $345.6, $0",
+   "$1,800, $1,080, $648, $388.8, $233.28",
+   "$1,500, $900, $540, $324, $194.4"
+  ],
+  "answer": "D",
+  "category": "business",
+  "src": "li-lab/MMLU-ProX:642"
+ },
+ {
+  "lang": "es",
+  "question": "Una sustancia particular tiene las siguientes capacidades caloríficas en estado sólido, líquido y gaseoso: Sólido (para T \\leq 25°K); C_p = 0.8T cal deg^-1 mole^-1 De 25°K \\rightarrow 250°K (punto de fusión); C_p = 0.007T + 0.0006T^2 cal deg^-1 mole^-1 Líquido; C_p = 18 + 0.007T cal deg^-1 mole^-1 Gas a 1atm (por encima de 360°K que es el punto de ebullición); C_p = 15 cal deg^-1 mole^-1 El calor de fusión es 2,000 cal/mole y el calor de vaporización es 6,850 cal/mole. Calcular la entropía a 400°K y 0.7atm.",
+  "options": [
+   "74.92 eu",
+   "76.05 eu",
+   "75.36 eu",
+   "78.12 eu",
+   "77.46 eu",
+   "72.81 eu",
+   "77.89 eu",
+   "76.76 eu",
+   "75.98 eu",
+   "73.58 eu"
+  ],
+  "answer": "H",
+  "category": "engineering",
+  "src": "li-lab/MMLU-ProX:10948"
+ },
+ {
+  "lang": "es",
+  "question": "El 1 de mayo, un propietario y un pintor celebraron un contrato mediante el cual el pintor pintaría la casa del propietario a cambio de $10,000. El contrato establecía: 'La pintura se realizará durante el mes de junio, y el pago se efectuará dentro de una semana después de que se complete la pintura. Los derechos bajo este contrato no son transferibles.' El pintor comenzó a pintar el 1 de junio. El 10 de junio, el pintor cedió a su sobrino el derecho a recibir el pago del contrato con el propietario. ¿Cuál de las siguientes afirmaciones es la más precisa con respecto a la cesión del pintor a su sobrino?",
+  "options": [
+   "La cesión constituiría una novación, liberando al propietario de responsabilidad.",
+   "La cesión sería válida solo si el propietario la consiente.",
+   "La cesión sería efectiva solo después de que se complete la pintura.",
+   "La cesión sería revocable incluso si se redujera por escrito y fuera firmada por el pintor.",
+   "La cesión sería irrevocable si se redujera por escrito y fuera firmada por el pintor.",
+   "La cesión no constituiría una novación, liberando al propietario de responsabilidad.",
+   "Dado que los contratos de servicios personales de esta naturaleza son intransferibles, el propietario no tendría la obligación de pagar al sobrino.",
+   "El propietario no estaría obligado a pagar al sobrino, ya que el contrato era intransferible.",
+   "El propietario estaría obligado a pagar al sobrino, ya que el contrato era transferible."
+  ],
+  "answer": "E",
+  "category": "law",
+  "src": "li-lab/MMLU-ProX:1271"
+ },
+ {
+  "lang": "es",
+  "question": "Un niño achicando una barca levanta 2.0 kg de agua a una altura de 1.2 m por encima del fondo de la embarcación mientras vierte el agua por el costado. (a) ¿Cuánto trabajo realiza? (b) ¿Cuánto trabajo realiza la fuerza de gravedad?",
+  "options": [
+   "18 julios, -18 julios",
+   "20 julios, -20 julios",
+   "27 julios, -25 julios",
+   "21 julios, -19 julios",
+   "26 julios, -26 julios",
+   "22 julios, -22 julios",
+   "23.5 julios, -23.5 julios",
+   "24 julios, -24 julios",
+   "19 julios, -21 julios",
+   "25 julios, -25 julios"
+  ],
+  "answer": "G",
+  "category": "physics",
+  "src": "li-lab/MMLU-ProX:9143"
+ },
+ {
+  "lang": "es",
+  "question": "¿A qué distancia a lo largo del eje perpendicular central de un disco de plástico uniformemente cargado de radio $0.600 \\mathrm{~m}$ es la magnitud del campo eléctrico igual a la mitad de la magnitud del campo en el centro de la superficie del disco?",
+  "options": [
+   "$0.750 \\mathrm{~m}$",
+   "$0.150 \\mathrm{~m}$",
+   "$0.600 \\mathrm{~m}$",
+   "$0.200 \\mathrm{~m}$",
+   "$0.450 \\mathrm{~m}$",
+   "$0.800 \\mathrm{~m}$",
+   "$0.346 \\mathrm{~m}$",
+   "$0.100 \\mathrm{~m}$",
+   "$1.000 \\mathrm{~m}$",
+   "$0.500 \\mathrm{~m}$"
+  ],
+  "answer": "G",
+  "category": "physics",
+  "src": "li-lab/MMLU-ProX:9388"
+ },
+ {
+  "lang": "es",
+  "question": "¿Qué autor enfatizó la estrategia como medio para lograr una ventaja competitiva para una organización?",
+  "options": [
+   "Steyn (2003)",
+   "Gregory (2006)",
+   "Cutlip et al (2006)",
+   "Henry (2006)"
+  ],
+  "answer": "D",
+  "category": "other",
+  "src": "li-lab/MMLU-ProX:5140"
+ },
+ {
+  "lang": "es",
+  "question": "Ocurre un accidente automovilístico grave. Un hombre detiene su auto y comienza a ayudar a las personas. Después de verlo detenerse, otros también se detienen y comienzan a ayudar. ¿Cuál de las siguientes teorías explica mejor este escenario?",
+  "options": [
+   "Profecía autocumplida",
+   "Identidad social",
+   "Disonancia cognitiva",
+   "Convergencia",
+   "Norma emergente",
+   "Desindividuación",
+   "Valor agregado",
+   "Facilitación social",
+   "Efecto espectador",
+   "Contagio"
+  ],
+  "answer": "E",
+  "category": "other",
+  "src": "li-lab/MMLU-ProX:5572"
+ },
+ {
+  "lang": "es",
+  "question": "Se dice que un flip-flop D es transparente cuando",
+  "options": [
+   "la salida es independiente del reloj",
+   "la salida está cambiando constantemente",
+   "la salida se activa por un flanco ascendente del reloj",
+   "la salida está en bajo",
+   "la salida sigue a la entrada",
+   "la salida está tanto en alto como en bajo al mismo tiempo",
+   "la salida es el inverso de la entrada",
+   "la salida está en alto",
+   "la salida sigue al reloj",
+   "la salida es independiente de la entrada"
+  ],
+  "answer": "E",
+  "category": "engineering",
+  "src": "li-lab/MMLU-ProX:11391"
+ },
+ {
+  "lang": "es",
+  "question": "Un hombre de 25 años es llevado al servicio de urgencias debido a una historia de 6 días de fiebre, dolor muscular severo e hinchazón difusa y dolorosa en el cuello, axilas y área de la ingle. Los síntomas comenzaron después de regresar de un viaje de campamento en Nuevo México. Se ve enfermo y letárgico y apenas puede responder preguntas. Su temperatura es de 39.2°C (102.5°F), el pulso es de 120/min, las respiraciones son 22/min y la presión arterial es 110/70 mm Hg. El examen físico muestra máculas negras dispersas generalizadas. El examen de la extremidad superior derecha muestra una masa eritematosa, sólida y sensible en la parte inferior de la extremidad superior justo por encima del codo; la masa está drenando sangre y material necrótico. El antibiótico más efectivo para el trastorno de este paciente interferirá con cuál de los siguientes procesos celulares o enzimas?",
+  "options": [
+   "Helicasa de ADN",
+   "Ensamblaje ribosomal",
+   "Síntesis de ATP mitocondrial",
+   "Glucuronosiltransferasa",
+   "Actividad de topoisomerasa II",
+   "Síntesis de lípidos",
+   "Actividad de ARN polimerasa",
+   "Síntesis de pared celular",
+   "Degradación proteasomal",
+   "Función de fosfolipasa"
+  ],
+  "answer": "B",
+  "category": "health",
+  "src": "li-lab/MMLU-ProX:5737"
+ },
+ {
+  "lang": "es",
+  "question": "¿Qué elemento es más común entre los Planetas Jovianos?",
+  "options": [
+   "Neón",
+   "Nitrógeno",
+   "Helio",
+   "Carbono",
+   "Argón",
+   "Metano",
+   "Oxígeno",
+   "Silicio",
+   "Hidrógeno",
+   "Hierro"
+  ],
+  "answer": "I",
+  "category": "physics",
+  "src": "li-lab/MMLU-ProX:9738"
+ },
+ {
+  "lang": "es",
+  "question": "Si el punto $(3,6)$ está en la gráfica de $y=g(x)$, y $h(x)=(g(x))^2$ para todo $x$, entonces hay un punto que debe estar en la gráfica de $y=h(x)$. ¿Cuál es la suma de las coordenadas de ese punto?",
+  "options": [
+   "9",
+   "27",
+   "39",
+   "36",
+   "45",
+   "18",
+   "13",
+   "15",
+   "21",
+   "12"
+  ],
+  "answer": "C",
+  "category": "math",
+  "src": "li-lab/MMLU-ProX:8137"
+ },
+ {
+  "lang": "es",
+  "question": "Un objeto de 5 cm de diámetro está a 33,3 cm de una lente convergente de 8 dioptrías. Calcule la posición de la imagen desde la lente y su tamaño.",
+  "options": [
+   "40 cm, 1,5 cm",
+   "35 cm, 0,5 cm",
+   "20 cm, 3 cm",
+   "25 cm, 2 cm",
+   "12 cm, 6 cm",
+   "30 cm, 1 cm",
+   "24 cm, 3,5 cm",
+   "18 cm, 2,5 cm",
+   "10 cm, 5 cm",
+   "15 cm, 4 cm"
+  ],
+  "answer": "C",
+  "category": "physics",
+  "src": "li-lab/MMLU-ProX:9501"
+ },
+ {
+  "lang": "es",
+  "question": "Encuentra el número que hace que la afirmación sea verdadera: 48 m = recuadro mm.",
+  "options": [
+   "5",
+   "48,000",
+   "48",
+   "4,800,000",
+   "500",
+   "5,000",
+   "480,000",
+   "4,800",
+   "480"
+  ],
+  "answer": "B",
+  "category": "math",
+  "src": "li-lab/MMLU-ProX:7474"
+ },
+ {
+  "lang": "es",
+  "question": "Dos hermanos, uno mayor y otro menor, siempre habían hecho todo juntos. Habían crecido juntos, ido a la escuela juntos y salido de fiesta juntos. Una noche, mientras bebían en un bar, ambos hermanos decidieron que querían más acción de la que el bar ofrecía, así que se fueron a un local de alterne. En el local, pagaron por bailes privados e intentaron conversar con las mujeres. Por más que lo intentaron, las mujeres que trabajaban en el local no parecían tan interesadas en los hermanos como ellos lo estaban en ellas. A medida que avanzaba la noche, los hermanos decidieron esperar detrás del local hasta el cierre para que salieran las mujeres. La víctima, que había dado un baile a uno de los hermanos, salió y procedió a caminar hacia su automóvil. Uno de los hermanos agarró a la víctima por detrás y la tiró al suelo mientras el otro hermano la agredió sexualmente. Ambos hermanos fueron arrestados y acusados de la violación de la víctima. Su abogado familiar de toda la vida los representó a ambos en el juicio. El hermano menor tenía la intención de testificar que su hermano mayor lo había obligado a sujetar a la víctima amenazándolo con una pistola. Si se presentan las objeciones apropiadas por cualquiera de los hermanos, el tribunal debería dictaminar que la representación del abogado de los hermanos en el juicio",
+  "options": [
+   "no violó los derechos constitucionales del hermano mayor si este pagó separadamente por su representación.",
+   "violó el derecho a la asistencia jurídica de la Sexta Enmienda del hermano mayor.",
+   "violó el derecho a la asistencia jurídica de la Sexta Enmienda de ambos hermanos.",
+   "no violó ningún derecho constitucional siempre que el abogado tuviera el consentimiento de ambos hermanos.",
+   "constituyó un conflicto de intereses inadmisible solo si los hermanos no habían sido informados del posible conflicto.",
+   "violó los derechos constitucionales del hermano menor, pero no infringió los derechos del hermano mayor si este no fue amenazado con una pistola.",
+   "violó los derechos constitucionales del hermano menor, pero no infringió los derechos constitucionales del hermano mayor.",
+   "violó el derecho a la asistencia jurídica de la Sexta Enmienda del hermano menor.",
+   "no constituyó un conflicto de intereses si el abogado tenía el consentimiento de ambos hermanos."
+  ],
+  "answer": "H",
+  "category": "law",
+  "src": "li-lab/MMLU-ProX:1126"
+ },
+ {
+  "lang": "es",
+  "question": "Un hombre compró una casa que necesitaba reparaciones sustanciales. El hombre financió la compra de la casa pidiendo fondos prestados a un banco. Firmó un pagaré al banco y garantizó el reembolso del préstamo con una hipoteca. Después de comprar la casa, el hombre pidió dinero prestado a su cooperativa de crédito para hacer las reparaciones. El hombre firmó un pagaré a la cooperativa de crédito; este pagaré también estaba garantizado por una hipoteca sobre la casa. Ambas hipotecas fueron registradas oportunamente en el orden otorgado. El hombre era personalmente responsable de ambos préstamos. El hombre se mudó a la casa e hizo las reparaciones necesarias. Posteriormente incumplió con la deuda al banco, y el banco inició un procedimiento judicial de ejecución hipotecaria, nombrando tanto al hombre como a la cooperativa de crédito como partes en la acción. Un tercero adquirió la casa en la venta de ejecución hipotecaria. Después de que se pagaron los gastos de la venta y el saldo adeudado al banco, quedan $5,000 en los ingresos de la venta. El saldo pendiente del préstamo de la cooperativa de crédito es de $20,000. Tanto el hombre como la cooperativa de crédito reclaman los $5,000. No hay un estatuto aplicable. ¿Quién tiene derecho a los $5,000?",
+  "options": [
+   "La cooperativa de crédito, porque el hombre es personalmente responsable de la deuda.",
+   "El banco, porque inició el procedimiento de ejecución hipotecaria.",
+   "El hombre, porque el tercero recibió el título de la casa sujeto a la segunda hipoteca.",
+   "El hombre, porque era el propietario original de la casa.",
+   "La cooperativa de crédito, porque la cooperativa de crédito tiene prioridad.",
+   "El hombre, debido a su derecho equitativo de redención.",
+   "El tercero, porque compró la casa en la venta de ejecución hipotecaria.",
+   "El hombre, porque ha realizado mejoras significativas en la propiedad.",
+   "La cooperativa de crédito, porque proporcionó los fondos para las reparaciones necesarias.",
+   "La cooperativa de crédito, porque el hombre incumplió con el préstamo al banco."
+  ],
+  "answer": "E",
+  "category": "law",
+  "src": "li-lab/MMLU-ProX:1533"
+ },
+ {
+  "lang": "es",
+  "question": "Esta pregunta se refiere a la siguiente información.Si bien la Majestad del rey justa y legítimamente es y debe ser la cabeza suprema de la Iglesia de Inglaterra, y así es reconocido por el clero de este reino en sus asambleas, sin embargo, para la corroboración y confirmación de esto, y para el aumento de la virtud en la religión de Cristo dentro de este reino de Inglaterra, y para reprimir y extirpar todos los errores, herejías y otras enormidades y abusos hasta ahora utilizados en el mismo, sea promulgado, por autoridad del presente Parlamento, que el rey, nuestro señor soberano, sus herederos y sucesores, reyes de este reino, serán tomados, aceptados y considerados como la única cabeza suprema en la tierra de la Iglesia de Inglaterra, llamada Ecclesia Anglicana; y tendrán y disfrutarán, anexados y unidos a la corona imperial de este reino, tanto el título y estilo del mismo, como todos los honores, dignidades, preeminencias, jurisdicciones, privilegios, autoridades, inmunidades, beneficios y comodidades pertenecientes y correspondientes a dicha dignidad de cabeza suprema de la misma Iglesia; y que nuestro dicho señor soberano, sus herederos y sucesores, reyes de este reino, tendrán pleno poder y autoridad de vez en cuando para visitar, reprimir, reparar, registrar, ordenar, corregir, restringir y enmendar todos los errores, herejías, abusos, ofensas, desacatos y enormidades, cualesquiera que sean, que por cualquier tipo de autoridad o jurisdicción espiritual deban o puedan ser legalmente reformados, reprimidos, ordenados, reparados, corregidos, restringidos o enmendados, principalmente para el placer de Dios Todopoderoso, el aumento de la virtud en la religión de Cristo, y para la conservación de la paz, unidad y tranquilidad de este reino; sin importar cualquier uso, tierra extranjera, autoridad extranjera, prescripción o cualquier otra cosa o cosas contrarias a esto.Parlamento Inglés, Acta de Supremacía, 1534Del pasaje y su contexto histórico, se puede inferir que el Acta fue, en parte:",
+  "options": [
+   "una medida para consolidar todo el poder religioso bajo la monarquía",
+   "una medida para fortalecer los vínculos de Inglaterra con la Iglesia Católica",
+   "una respuesta a la amenaza de invasión por parte de España",
+   "un intento de legitimar al único heredero de Enrique VIII",
+   "una medida para prevenir conflictos religiosos dentro de Inglaterra",
+   "un intento de aliar a Inglaterra con el Sacro Emperador Romano",
+   "un intento de desacreditar la autoridad del Papa en Inglaterra",
+   "un intento de prevenir la propagación del protestantismo en Inglaterra",
+   "una solución a las dificultades financieras de Enrique VIII",
+   "un intento de establecer una religión estatal en Inglaterra"
+  ],
+  "answer": "I",
+  "category": "history",
+  "src": "li-lab/MMLU-ProX:4422"
+ },
+ {
+  "lang": "es",
+  "question": "El conjunto de números enteros Z con la operación binaria '*' definida como a*b = a+b+1 para a, b en Z, es un grupo. El elemento identidad de este grupo es",
+  "options": [
+   "-1",
+   "12",
+   "1",
+   "0",
+   "-5",
+   "2",
+   "-10",
+   "5",
+   "-2",
+   "10"
+  ],
+  "answer": "A",
+  "category": "math",
+  "src": "li-lab/MMLU-ProX:7767"
+ },
+ {
+  "lang": "es",
+  "question": "Un estator trifásico de 72 ranuras está bobinado para seis polos, utilizando bobinas de doble capa tipo lap con 20 vueltas por bobina y un paso de (5/6). El flujo por polo es de 4,8 × 10^6 líneas, y la velocidad del rotor es de 1200 rpm. Calcular: (a) El voltaje efectivo generado por bobina de una bobina de paso completo. (b) El número total de vueltas por fase. (c) El factor de distribución. (d) El factor de paso. (e) El voltaje total generado por fase a partir de (a), (c) y (d) anteriores, y mediante la siguiente ecuación: E_gp = 4,44φN_pfK_pk_d × 10^-8 V",
+  "options": [
+   "(a) 310 V/bobina, (b) 520 vueltas/fase, (c) 0,945, (d) 0,960, (e) 5800 V",
+   "(a) 256 V/bobina, (b) 480 vueltas/fase, (c) 0,958, (d) 0,966, (e) 5680 V",
+   "(a) 255 V/bobina, (b) 475 vueltas/fase, (c) 0,955, (d) 0,965, (e) 5600 V",
+   "(a) 265 V/bobina, (b) 500 vueltas/fase, (c) 0,955, (d) 0,975, (e) 5750 V",
+   "(a) 300 V/bobina, (b) 500 vueltas/fase, (c) 0,950, (d) 0,970, (e) 5500 V",
+   "(a) 290 V/bobina, (b) 470 vueltas/fase, (c) 0,960, (d) 0,980, (e) 5500 V",
+   "(a) 280 V/bobina, (b) 460 vueltas/fase, (c) 0,950, (d) 0,970, (e) 5400 V",
+   "(a) 275 V/bobina, (b) 485 vueltas/fase, (c) 0,945, (d) 0,955, (e) 5650 V",
+   "(a) 260 V/bobina, (b) 490 vueltas/fase, (c) 0,960, (d) 0,965, (e) 5700 V",
+   "(a) 250 V/bobina, (b) 510 vueltas/fase, (c) 0,962, (d) 0,968, (e) 5600 V"
+  ],
+  "answer": "B",
+  "category": "engineering",
+  "src": "li-lab/MMLU-ProX:11420"
+ },
+ {
+  "lang": "es",
+  "question": "¿Cuál es la presión máxima ejercida sobre una aeronave volando a 200 mph al nivel del mar? (ρ = 0.00238 slug/ft^3; p_0 = 14.7 psi.)",
+  "options": [
+   "19.5 psia",
+   "16.42psia",
+   "14.7psia",
+   "16.7 psia",
+   "15.42psia",
+   "12.7 psia",
+   "20.1 psia",
+   "13.89 psia",
+   "18.34 psia",
+   "17.5psia"
+  ],
+  "answer": "E",
+  "category": "engineering",
+  "src": "li-lab/MMLU-ProX:10881"
+ },
+ {
+  "lang": "es",
+  "question": "Un fabricante de widgets y un minorista de widgets firmaron el siguiente acuerdo: 'El fabricante promete vender y el minorista promete comprar 10.000 widgets a $50 por cada 100. El fabricante entregará mil widgets el primer día de cada uno de los próximos 10 meses. CADA ENTREGA MENSUAL ES UN CONTRATO SEPARADO. El pago se realizará dentro de los 10 días posteriores a la recepción de cada envío.' El acuerdo entre el fabricante y el minorista puede interpretarse mejor como",
+  "options": [
+   "un contrato bilateral",
+   "un contrato periódico",
+   "10 contratos separados",
+   "un contrato de adhesión",
+   "un contrato condicional",
+   "un contrato de suministro y demanda",
+   "un contrato divisible",
+   "un contrato unilateral",
+   "un contrato nulo",
+   "un contrato a plazos"
+  ],
+  "answer": "J",
+  "category": "law",
+  "src": "li-lab/MMLU-ProX:1064"
+ },
+ {
+  "lang": "es",
+  "question": "Una estudiante de danza trabajó muy duro para fortalecer sus piernas, incluyendo la realización de actividades adicionales como saltar y brincar por varios tramos de escaleras en su edificio de apartamentos. Mientras realizaba sus ejercicios, uno de los conserjes del edificio le advirtió que 'seguramente se lastimaría si continuaba, porque hay problemas con el piso'. Después de caerse y fracturarse una pierna debido a una tabla suelta del piso, presentó una demanda contra el propietario del edificio. El propietario del edificio quiere testificar que: 'El conserje me dijo \"Le dije que correr demasiado rápido es peligroso y que seguramente se lastimaría\"'. ¿Es probable que la declaración del propietario del edificio sea considerada admisible?",
+  "options": [
+   "No, porque es prueba de referencia, la declaración del conserje no es un registro público.",
+   "Sí, porque es una excepción a la prueba de referencia como recuerdo registrado.",
+   "Sí, porque es una excepción a la prueba de referencia como declaración realizada para diagnóstico o tratamiento médico.",
+   "Sí, porque es una excepción a la prueba de referencia como declaración espontánea a una parte contraria.",
+   "No, porque es prueba de referencia y el propietario del edificio no es una fuente creíble.",
+   "Sí, porque es una excepción a la prueba de referencia como declaración del estado mental, emocional o físico existente en ese momento.",
+   "No, porque es prueba de referencia dentro de prueba de referencia, y no hay excepciones que apliquen.",
+   "Sí, porque el propietario del edificio puede testificar y ser interrogado sobre lo que el conserje le dijo.",
+   "No, porque es irrelevante e inmaterial.",
+   "No, porque es prueba de referencia y no hay excepciones que permitirían que la declaración del conserje sea admisible."
+  ],
+  "answer": "G",
+  "category": "law",
+  "src": "li-lab/MMLU-ProX:994"
+ },
+ {
+  "lang": "es",
+  "question": "Verifica la continuidad de estos flujos y determina la vorticidad de cada uno: (a)v_t= 6r,v_r= 0; (b)v_t= 0,v_r= - 5/r.",
+  "options": [
+   "El flujo (a) es rotacional con una vorticidad de 6, el flujo (b) es rotacional con una vorticidad de -10",
+   "Ambos flujos son rotacionales con vorticidades de 6 y -10 respectivamente",
+   "El flujo (a) es rotacional con una vorticidad de 12, el flujo (b) es irrotacional con una vorticidad de 0",
+   "El flujo (a) es irrotacional con una vorticidad de 0, el flujo (b) es rotacional con una vorticidad de 12",
+   "El flujo (a) es rotacional con una vorticidad de -12, el flujo (b) es irrotacional con una vorticidad de 10",
+   "El flujo (a) es rotacional con una vorticidad de 0, el flujo (b) es irrotacional con una vorticidad de 12",
+   "Ambos flujos son irrotacionales con vorticidades de 0",
+   "El flujo (a) tiene una vorticidad indefinida, el flujo (b) es rotacional con una vorticidad de 5",
+   "Ambos flujos son rotacionales con vorticidades de 12 y 0 respectivamente",
+   "El flujo (a) es irrotacional con una vorticidad de 12, el flujo (b) es rotacional con una vorticidad de 0"
+  ],
+  "answer": "C",
+  "category": "engineering",
+  "src": "li-lab/MMLU-ProX:11493"
+ },
+ {
+  "lang": "es",
+  "question": "¿Cuál de las siguientes actividades NO son actividades económicas secundarias?",
+  "options": [
+   "Coser camisas",
+   "Ensamblar piezas automotrices",
+   "Construir casas",
+   "Extraer cobre",
+   "Elaborar cerveza",
+   "Fabricar muebles",
+   "Procesar alimentos",
+   "Encuadernar libros"
+  ],
+  "answer": "D",
+  "category": "other",
+  "src": "li-lab/MMLU-ProX:5072"
+ },
+ {
+  "lang": "es",
+  "question": "¿Lukianoff y Haidt argumentan que las advertencias de activación implican qué tipo de pensamiento patológico?",
+  "options": [
+   "adivinación",
+   "culpabilización",
+   "pensamiento dicotómico",
+   "resentimiento"
+  ],
+  "answer": "B",
+  "category": "philosophy",
+  "src": "li-lab/MMLU-ProX:10602"
+ },
+ {
+  "lang": "es",
+  "question": "Un objeto completamente sumergido siempre desplaza su propio",
+  "options": [
+   "presión del fluido",
+   "área superficial del fluido",
+   "densidad del fluido",
+   "peso del fluido",
+   "profundidad del fluido",
+   "temperatura del fluido",
+   "Todas estas",
+   "viscosidad del fluido",
+   "masa del fluido",
+   "volumen del fluido"
+  ],
+  "answer": "J",
+  "category": "physics",
+  "src": "li-lab/MMLU-ProX:9469"
+ },
+ {
+  "lang": "es",
+  "question": "El cambio más pequeño en la variable medida al que responderá el instrumento es",
+  "options": [
+   "calibración",
+   "sensibilidad",
+   "resolución",
+   "repetibilidad",
+   "linealidad",
+   "precisión",
+   "exactitud",
+   "escala",
+   "rango",
+   "fiabilidad"
+  ],
+  "answer": "C",
+  "category": "engineering",
+  "src": "li-lab/MMLU-ProX:11161"
+ },
+ {
+  "lang": "es",
+  "question": "Supongamos que se lanza una moneda justa 50 veces. El límite de la probabilidad de que el número de caras sea mayor que 35 o menor que 15 se puede encontrar usando la Desigualdad de Chebyshev. ¿Cuál es el límite superior de la probabilidad?",
+  "options": [
+   "0.075",
+   "0.250",
+   "0.150",
+   "0.175",
+   "0.100",
+   "0.225",
+   "0.125",
+   "0.050",
+   "0.300",
+   "0.200"
+  ],
+  "answer": "G",
+  "category": "math",
+  "src": "li-lab/MMLU-ProX:7301"
+ },
+ {
+  "lang": "es",
+  "question": "Esta pregunta se refiere a la siguiente información.\n'Si se concede, como debe concederlo todo aquel que esté mínimamente familiarizado con nuestras instituciones, que los poderes soberanos delegados están divididos entre el Gobierno General y los Gobiernos Estatales, y que estos últimos mantienen su parte con el mismo derecho que el primero, parecería imposible negar a los Estados el derecho de decidir sobre las infracciones de sus poderes y el remedio adecuado que debe aplicarse para su corrección. El derecho a juzgar, en tales casos, es un atributo esencial de la soberanía, del cual los Estados no pueden ser despojados sin perder su propia soberanía y ser reducidos a una condición corporativa subordinada. De hecho, dividir el poder y dar a una de las partes el derecho exclusivo de juzgar la porción asignada a cada una es, en realidad, no dividirlo en absoluto; y reservar tal derecho exclusivo al Gobierno General (no importa qué departamento lo ejerza) es convertirlo, de hecho, en un gran gobierno consolidado, con poderes ilimitados, y despojar a los Estados, en realidad, de todos sus derechos. Es imposible entender la fuerza de los términos y negar una conclusión tan clara.'\n—John C. Calhoun, 'Exposición y Protesta de Carolina del Sur', 1828\nEl asunto que precipitó el pasaje citado anteriormente fue",
+  "options": [
+   "la cuestión de la secesión de la Unión",
+   "la promulgación del Compromiso de Misuri",
+   "la cuestión de la esclavitud en nuevos territorios",
+   "la compra del territorio de Luisiana",
+   "la expulsión de los indígenas americanos del Sur",
+   "la aprobación de una ley que creaba tarifas arancelarias más altas",
+   "el debate sobre los derechos de los estados",
+   "la financiación de 'mejoras internas'",
+   "la renovación del Segundo Banco de los Estados Unidos",
+   "la aprobación de la Ley de Esclavos Fugitivos"
+  ],
+  "answer": "F",
+  "category": "history",
+  "src": "li-lab/MMLU-ProX:4662"
+ },
+ {
+  "lang": "es",
+  "question": "Determina el punto de rocío de una mezcla de gases de benceno y n-pentano. La composición es 60 por ciento molar de benceno y 40 por ciento molar de n-pentano. La presión total es 1 atm.",
+  "options": [
+   "100°C",
+   "75°C",
+   "80°C",
+   "70°C",
+   "60°C",
+   "85°C",
+   "69°C",
+   "72°C",
+   "65°C",
+   "55°C"
+  ],
+  "answer": "G",
+  "category": "engineering",
+  "src": "li-lab/MMLU-ProX:11741"
+ },
+ {
+  "lang": "es",
+  "question": "¿Cuál de las siguientes estructuras se deriva del ectomesénquima?",
+  "options": [
+   "Músculo cardíaco",
+   "Células hepáticas",
+   "Vasos sanguíneos",
+   "Tejido adiposo",
+   "Melanocitos",
+   "Células pancreáticas",
+   "Músculos esqueléticos",
+   "Neuronas motoras"
+  ],
+  "answer": "E",
+  "category": "health",
+  "src": "li-lab/MMLU-ProX:6320"
+ },
+ {
+  "lang": "es",
+  "question": "Determina la energía disponible que puede asociarse con un vacío perfecto de 10 m^3 y sus alrededores a una presión de 0.100MPa y a una temperatura de 300K.",
+  "options": [
+   "750 kJ",
+   "1,500 kJ",
+   "250 kJ",
+   "2,000 kJ",
+   "1,250 kJ",
+   "1,000 kJ",
+   "600 kJ",
+   "3,000 kJ",
+   "500 kJ",
+   "4,000 kJ"
+  ],
+  "answer": "F",
+  "category": "engineering",
+  "src": "li-lab/MMLU-ProX:10955"
+ },
+ {
+  "lang": "es",
+  "question": "El 1 de julio, Alto Co. dividió sus acciones comunes 5 por 1 cuando el valor razonable era de $100 por acción. Antes de la división, Alto Co. tenía 10000 acciones de valor nominal de $10 de acciones comunes emitidas y en circulación. Después de la división, el valor nominal de la acción",
+  "options": [
+   "Se redujo a $4.",
+   "Permaneció igual, pero el número de acciones aumentó.",
+   "Se incrementó a $20.",
+   "Permaneció en $10.",
+   "Se redujo a $8.",
+   "Se incrementó a $15.",
+   "Se redujo a $1.",
+   "Se redujo a $5.",
+   "Se redujo a $2.",
+   "Se incrementó a $50."
+  ],
+  "answer": "I",
+  "category": "other",
+  "src": "li-lab/MMLU-ProX:5685"
+ },
+ {
+  "lang": "es",
+  "question": "¿Cómo se llama un estilo de liderazgo que tiene en cuenta las opiniones, puntos de vista e ideas de los demás?",
+  "options": [
+   "Orientado a tareas",
+   "De servicio",
+   "Transaccional",
+   "Laissez-faire",
+   "Burocrático",
+   "Democrático",
+   "Carismático",
+   "Orientado al personal",
+   "Autocrático",
+   "Transformacional"
+  ],
+  "answer": "F",
+  "category": "business",
+  "src": "li-lab/MMLU-ProX:369"
+ },
+ {
+  "lang": "es",
+  "question": "Ayer, Micah comió un número par de fresas. También comió un número impar de manzanas. ¿Qué grupo podría representar las fresas, S, y las manzanas, A, que Micah comió ayer?",
+  "options": [
+   "SSSSSSSSS; AAA",
+   "SSSSSSSSSS; AA",
+   "SSSSSSSS; AAAA",
+   "SSSS; AAAA",
+   "SSSSSSSS; A",
+   "SSSSS; AAAA"
+  ],
+  "answer": "E",
+  "category": "math",
+  "src": "li-lab/MMLU-ProX:7564"
+ },
+ {
+  "lang": "es",
+  "question": "Un paciente llega al hospital después de ser mordido por un perro que, según indicó, estaba 'comportándose de manera extraña'. La herida está abierta y sangrando. Control de Animales capturó al perro y dijo que tenía espuma en la boca y estaba extremadamente agresivo. Sospechando una infección por rabia, al paciente se le administra un suero que contiene anticuerpos contra la rabia que fueron desarrollados dentro de un caballo. ¿Este es un ejemplo de qué tipo de inmunidad?",
+  "options": [
+   "Pasiva",
+   "Adquirida",
+   "Pasiva natural",
+   "Natural",
+   "Activa artificial",
+   "Pasiva artificial",
+   "Activa natural",
+   "Artificial",
+   "Innata",
+   "Activa"
+  ],
+  "answer": "A",
+  "category": "health",
+  "src": "li-lab/MMLU-ProX:5823"
+ },
+ {
+  "lang": "es",
+  "question": "Si todos los componentes químicos encontrados en una célula viva se juntaran en la proporción correcta, la mezcla no funcionaría como materia viva. ¿Qué características nos permitirían considerar algo como vivo?",
+  "options": [
+   "Los seres vivos se caracterizan solo por su complejidad y organización, sin necesidad de consumo de energía o reproducción.",
+   "Los seres vivos se caracterizan por una organización específica y compleja, la capacidad de consumir energía, movimiento, respuesta a cambios físicos o químicos, crecimiento, reproducción y adaptabilidad.",
+   "Los seres vivos se caracterizan solo por su crecimiento.",
+   "Los seres vivos se caracterizan por su capacidad de mantener la homeostasis, sin necesidad de crecimiento, reproducción o adaptabilidad.",
+   "Los seres vivos se caracterizan por su capacidad de evolucionar a lo largo de generaciones pero no por el crecimiento individual o el consumo de energía.",
+   "Los seres vivos se caracterizan por su capacidad de responder a cambios y crecimiento, pero no por reproducción o consumo de energía.",
+   "Los seres vivos se caracterizan solo por su capacidad de consumir energía.",
+   "Los seres vivos se caracterizan solo por su movimiento.",
+   "Los seres vivos se caracterizan solo por su adaptabilidad a los cambios.",
+   "Los seres vivos se caracterizan solo por su capacidad de reproducirse."
+  ],
+  "answer": "B",
+  "category": "biology",
+  "src": "li-lab/MMLU-ProX:2753"
+ },
+ {
+  "lang": "es",
+  "question": "Afirmación 1| El conjunto de todos los rectángulos en el plano 2D (que incluye rectángulos no alineados con los ejes) puede fragmentar un conjunto de 5 puntos. Afirmación 2| La dimensión VC del clasificador k-Vecinos más Cercanos cuando k = 1 es infinita.",
+  "options": [
+   "Verdadero, Verdadero",
+   "Falso, Verdadero",
+   "Depende del conjunto de datos, Verdadero",
+   "Falso, Depende del conjunto de datos",
+   "Depende del conjunto de datos, Depende del conjunto de datos",
+   "Verdadero, Depende del conjunto de datos",
+   "Verdadero, Falso",
+   "Falso, Falso",
+   "Depende del conjunto de datos, Falso",
+   "Verdadero, No hay suficiente información"
+  ],
+  "answer": "A",
+  "category": "computer science",
+  "src": "li-lab/MMLU-ProX:10009"
+ },
+ {
+  "lang": "es",
+  "question": "En la consulta de casos centrada en el cliente, el objetivo principal del consultor es:",
+  "options": [
+   "trabajar independientemente para proporcionar la intervención óptima a un cliente.",
+   "ayudar al consultante a desarrollar una identidad profesional y sentido de sí mismo más sólidos.",
+   "ayudar al consultante a identificar métodos para evaluar sus propios servicios profesionales.",
+   "ayudar al consultante a mejorar sus habilidades de comunicación con los clientes.",
+   "ayudar al consultante a determinar cómo trabajar más eficazmente con un cliente particular.",
+   "ayudar al consultante a aprender a manejar su propio estrés profesional y agotamiento.",
+   "ayudar al consultante a establecer un plan estructurado para futuras interacciones con clientes.",
+   "trabajar en colaboración con el consultante en la entrega de la intervención óptima a un cliente.",
+   "ayudar al consultante a mejorar sus habilidades y conocimientos para que funcione más eficazmente en el futuro.",
+   "ayudar al consultante a identificar áreas de crecimiento y desarrollo personal."
+  ],
+  "answer": "E",
+  "category": "psychology",
+  "src": "li-lab/MMLU-ProX:1918"
+ },
+ {
+  "lang": "es",
+  "question": "En una clínica, 50 pacientes con trastornos del sueño son asignados aleatoriamente a uno de dos grupos diferentes. A los pacientes de un grupo se les administra medicación antes de acostarse. A los pacientes del otro grupo se les proporcionan antifaces y se les pone música suave a la hora de dormir. Cada paciente está conectado a una máquina que registra los patrones respiratorios. A partir de los patrones, es posible determinar si el paciente está despierto o dormido. Los datos se utilizarán para decidir qué método es más eficaz para ayudar a los pacientes con trastornos del sueño. ¿Cuál de las siguientes afirmaciones es correcta en el contexto de este experimento?",
+  "options": [
+   "Este es un experimento ciego simple porque los pacientes no saben qué tratamiento está recibiendo el otro grupo, aunque conocen su propio tratamiento.",
+   "Este es un experimento doble ciego porque ni los pacientes ni los experimentadores saben qué paciente está asignado a qué grupo.",
+   "Este es un experimento doble ciego porque tanto los pacientes como los experimentadores no saben qué tratamiento se está dando a qué grupo.",
+   "Este no es un experimento ciego simple ni doble ciego porque todos los pacientes son conscientes de que son parte de un experimento.",
+   "Este es solo un experimento ciego simple porque los experimentadores no incluyeron un grupo de control que no recibiera ni medicación ni antifaz y música suave.",
+   "No es posible que este experimento sea ciego simple o doble ciego, porque involucra sujetos humanos.",
+   "Este experimento no puede considerarse ni ciego simple ni doble ciego porque se están evaluando los efectos de los tratamientos.",
+   "Este es un experimento doble ciego porque los experimentadores podrían evitar que ambos grupos de pacientes sepan qué tipo de tratamiento está recibiendo el otro grupo.",
+   "Este es solo un experimento ciego simple porque los pacientes sabrán qué tratamiento están recibiendo, aunque el médico examinador podría no saberlo.",
+   "Este es un experimento ciego simple porque el médico examinador sabrá qué tratamiento está administrando, pero los pacientes no."
+  ],
+  "answer": "I",
+  "category": "math",
+  "src": "li-lab/MMLU-ProX:8088"
+ },
+ {
+  "lang": "es",
+  "question": "Un acusado fue acusado por robo a mano armada. El acusado solo tenía educación hasta octavo grado y ningún conocimiento legal. En una audiencia preliminar, el acusado le dijo al juez que estaba insatisfecho con el defensor público que había sido designado para representarlo y que quería que el juez designara otro abogado. El juez se negó a designar otro abogado, diciéndole al acusado, sin más explicación, que su única otra opción era representarse a sí mismo. El acusado dijo que entonces se representaría a sí mismo en el juicio, ya que 'cualquier cosa era mejor que tener este abogado'. El acusado no volvió a mencionar el tema y se representó a sí mismo en el juicio. Después de escuchar pruebas abrumadoras de la culpabilidad del acusado, el jurado lo declaró culpable de robo a mano armada. En la apelación, el acusado ha solicitado un nuevo juicio alegando que fue privado de su derecho a un abogado. ¿Debería el tribunal de apelaciones conceder la solicitud del acusado?",
+  "options": [
+   "Sí, porque el acusado no fue informado adecuadamente de su derecho a un abogado.",
+   "No, porque el error del tribunal fue inofensivo a la luz de las pruebas abrumadoras.",
+   "No, porque el acusado tomó una decisión consciente de representarse a sí mismo después de la negativa del juez.",
+   "No, porque el acusado expresó explícitamente su deseo de representarse a sí mismo, indicando una renuncia válida.",
+   "Sí, porque el expediente no establece una renuncia válida al derecho a un abogado.",
+   "No, porque el acusado tuvo la oportunidad de solicitar otro abogado pero decidió no hacerlo.",
+   "Sí, porque la falta de conocimiento legal del acusado y su bajo nivel de educación hicieron que la autorrepresentación fuera injusta.",
+   "Sí, porque el acusado no era capaz de representarse efectivamente a sí mismo.",
+   "No, porque el acusado renunció voluntariamente a su derecho a un abogado.",
+   "Sí, porque al acusado no se le dio la oportunidad de que se le designara otro abogado."
+  ],
+  "answer": "E",
+  "category": "law",
+  "src": "li-lab/MMLU-ProX:965"
+ },
+ {
+  "lang": "es",
+  "question": "El análisis de una muestra de suelo que pesa 0,4210 g produce una mezcla de KCl y NaCl que pesa 0,0699 g. Del KCl, se precipitan 0,060 g de AgCl. Calcular el porcentaje de KCl en el suelo.",
+  "options": [
+   "10,5 %",
+   "5,3 %",
+   "7,41 %",
+   "8,9 %",
+   "11,2 %",
+   "6,5 %",
+   "7,85 %",
+   "9,0 %",
+   "4,7 %",
+   "8,2 %"
+  ],
+  "answer": "C",
+  "category": "chemistry",
+  "src": "li-lab/MMLU-ProX:3575"
+ },
+ {
+  "lang": "es",
+  "question": "Esta pregunta se refiere a la siguiente información. El texto a continuación es la proclamación del gobierno. Sobre la base de los nuevos arreglos mencionados, los siervos recibirán a su debido tiempo los plenos derechos de habitantes rurales libres. Los nobles, mientras conservan sus derechos de propiedad sobre todas las tierras que les pertenecen, otorgan a los campesinos el uso perpetuo de sus parcelas domésticas a cambio de una obligación específica; los nobles les otorgan una porción de tierra cultivable fijada por dichos arreglos, así como otras propiedades. Mientras disfrutan de estas asignaciones de tierra, los campesinos están obligados, a cambio, a cumplir con las obligaciones hacia los nobles fijadas por los mismos arreglos. En este estado, que es temporal, los campesinos están temporalmente vinculados. Se les concede el derecho a comprar sus parcelas domésticas y, con el consentimiento de los nobles, pueden adquirir en plena propiedad las tierras cultivables y otras propiedades que se les asignan para uso permanente. Tras dicha adquisición de la plena propiedad de la tierra, los campesinos quedarán liberados de sus obligaciones hacia los nobles por la tierra así comprada y se convertirán en propietarios campesinos libres. Hemos considerado conveniente: 3. Organizar Oficinas de Paz en las fincas de los nobles, dejando las comunas aldeanas como están, y abrir oficinas cantonales en las grandes aldeas y unir las pequeñas comunas aldeanas. 4. Formular, verificar y confirmar en cada comuna aldeana o finca una carta que especificará, sobre la base de las condiciones locales, la cantidad de tierra asignada a los campesinos para uso permanente y el alcance de sus obligaciones hacia el noble por la tierra. 6. Hasta entonces, los campesinos y siervos domésticos deben ser obedientes hacia sus nobles y cumplir escrupulosamente sus antiguas obligaciones. 7. Los nobles continuarán manteniendo el orden en sus fincas, con derecho de jurisdicción y de policía, hasta la organización de cantones y tribunales cantonales. —Alexander II, 'La Abolición de la Servidumbre en Rusia', Manifiesto del 19 de febrero de 1861. ¿Cuál de las siguientes opciones describe mejor los efectos a largo plazo de la emancipación del Zar Alexander II?",
+  "options": [
+   "Los términos de la emancipación relegaron a los antiguos siervos a la agricultura comunal, manteniéndolos así en la pobreza perpetua, y pusieron nerviosos a los conservadores adinerados.",
+   "La emancipación llevó a un aumento en las tasas de criminalidad mientras los antiguos siervos luchaban por adaptarse a su nueva libertad e inestabilidad económica.",
+   "La emancipación causó un declive en el sector agrícola ya que los antiguos siervos abandonaron la agricultura en favor de otras profesiones.",
+   "El programa fue un desastre completo ya que la producción agrícola se desplomó hasta que las reformas de Piótr Stolypin hicieron rentable la agricultura privatizada rusa.",
+   "Ya no atados a la tierra, los antiguos siervos se mudaron a las ciudades, impulsando así el comienzo de una revolución industrial en Rusia.",
+   "La emancipación llevó a una redistribución de la tierra y la riqueza, conduciendo a la creación de una clase media en Rusia.",
+   "La emancipación llevó a una disminución significativa en la población de siervos ya que se les dio la libertad de migrar a otros países.",
+   "La emancipación llevó a una rebelión generalizada entre los siervos, conduciendo a disturbios civiles e inestabilidad política.",
+   "La emancipación resultó en una mejora inmediata en las condiciones de vida de los siervos, llevando a un aumento en la productividad y el crecimiento económico.",
+   "La producción de alimentos se disparó, lo que permitió a los rusos exportar productos agrícolas mientras invertían las ganancias en su sector industrial."
+  ],
+  "answer": "A",
+  "category": "history",
+  "src": "li-lab/MMLU-ProX:4709"
+ },
+ {
+  "lang": "es",
+  "question": "Enumera y describe las características científicas de la psicología.",
+  "options": [
+   "La psicología es una ciencia natural que se centra en el estudio de objetos inanimados",
+   "La psicología se basa en la intuición y la opinión",
+   "La psicología no es empírica",
+   "La psicología es empírica, sistemática y emplea técnicas de medición",
+   "La psicología utiliza la observación aleatoria sin métodos sistemáticos ni replicación",
+   "La psicología estudia solo el comportamiento colectivo de grupos, ignorando las diferencias individuales",
+   "La psicología se ocupa únicamente del comportamiento animal y no se aplica a los humanos",
+   "La psicología se basa únicamente en enfoques teóricos sin experimentación práctica",
+   "La psicología es una pseudociencia que no puede hacer predicciones ni ser falsificada",
+   "La psicología no emplea técnicas de medición"
+  ],
+  "answer": "D",
+  "category": "psychology",
+  "src": "li-lab/MMLU-ProX:2119"
+ },
+ {
+  "lang": "es",
+  "question": "Un curie se define como la cantidad de material, que es equivalente a un gramo de radio, que produce 3.7 × 10^10 desintegraciones nucleares por segundo. La vida media del ^210At es 8.3 horas. ¿Cuántos gramos de astato (At) equivaldrían a un curie?",
+  "options": [
+   "9.84 × 10^-7 g",
+   "3.29 × 10^-7 g",
+   "1.23 × 10^-6 g",
+   "7.71 × 10^-7 g",
+   "4.15 × 10^-7 g",
+   "6.32 × 10^-7 g",
+   "1.47 × 10^-6 g",
+   "5.47 × 10^-7 g",
+   "8.56 × 10^-7 g",
+   "8.01 × 10^-7 g"
+  ],
+  "answer": "D",
+  "category": "chemistry",
+  "src": "li-lab/MMLU-ProX:4056"
+ },
+ {
+  "lang": "es",
+  "question": "La política fiscal apropiada para remediar una recesión es",
+  "options": [
+   "aumentar el gasto público y los impuestos",
+   "reducir el gasto público y aumentar los impuestos",
+   "aumentar los impuestos sin cambiar el gasto público",
+   "mantener los niveles actuales de gasto público e impuestos",
+   "reducir el gasto público y los impuestos",
+   "reducir los impuestos sin cambiar el gasto público",
+   "aumentar el gasto público y reducir los impuestos",
+   "disminuir el gasto público y aumentar los impuestos",
+   "aumentar el gasto público sin cambiar los niveles de impuestos",
+   "reducir el gasto público sin cambiar los niveles de impuestos"
+  ],
+  "answer": "G",
+  "category": "economics",
+  "src": "li-lab/MMLU-ProX:6519"
+ },
+ {
+  "lang": "es",
+  "question": "¿Cuál de las siguientes críticas al enfoque de Dickey-Fuller/Engle-Granger para tratar con variables cointegradas es superada por el procedimiento de Engle-Yoo (EY)?",
+  "options": [
+   "En el contexto de muestras pequeñas, las pruebas de Dickey Fuller tienden a concluir que hay una raíz unitaria en una serie cuando no la hay",
+   "El enfoque de Engle-Granger (EG) solo puede detectar hasta una relación de cointegración aunque podría haber más de una",
+   "Las variables son tratadas asimétricamente en las pruebas de cointegración",
+   "No es posible realizar pruebas sobre la relación de cointegración"
+  ],
+  "answer": "D",
+  "category": "economics",
+  "src": "li-lab/MMLU-ProX:6405"
+ },
+ {
+  "lang": "es",
+  "question": "Juan lanza un dado octaédrico regular justo marcado con los números del 1 al 8. Luego Amal lanza un dado justo de seis caras. ¿Cuál es la probabilidad de que el producto de los dos lanzamientos sea múltiplo de 3?",
+  "options": [
+   "\\frac{2}{3}",
+   "\\frac{1}{36}",
+   "\\frac{1}{288}",
+   "\\frac{3}{8}",
+   "\\frac{1}{4}",
+   "\\frac{1}{18}",
+   "\\frac{5}{8}",
+   "\\frac{1}{2}",
+   "\\frac{1}{8}",
+   "\\frac{1}{144}"
+  ],
+  "answer": "H",
+  "category": "math",
+  "src": "li-lab/MMLU-ProX:8134"
+ }
+]

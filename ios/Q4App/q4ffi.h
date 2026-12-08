@@ -13,3 +13,4 @@ Q4Chat *q4_chat_open(const char *main_path, const char *engram_path, int64_t cac
 void q4_chat_add(Q4Chat *chat, const char *role, const char *content);
 char *q4_chat_generate(Q4Chat *chat, uint32_t max_tokens, void (*on_text)(const char *piece));
 char *q4_chat_info(Q4Chat *chat);
+char *q4_chat_prime(Q4Chat *chat);
