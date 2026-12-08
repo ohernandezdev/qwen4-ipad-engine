@@ -29,7 +29,7 @@ writes an email, plans a trip, fixes a shell error, makes a budget and a recipe 
 | **Engine** | ~2,800 lines of Rust drive ~2,000 lines of Metal kernels compiled on the device; Swift is only the UI |
 | **Nemotron 3.5 Bolt E4B** | **18.5 tok/s** decode, loads in 2.3 s, 3.0 GB resident; the first 32 tokens are identical to llama.cpp's |
 | **Qwen4-35B-A3B** | **15.5 tok/s** decode on an 8 GB device: 9.75 GB of weights (experts streamed from flash through a 3 GB cache, 85 to 93 % hits) plus an 11.5 GB n-gram table read a few rows per token |
-| **Correctness** | every kernel matches gguf-py; Nemotron matches llama.cpp's first 32 greedy tokens; Qwen4-35B matches the first Python engine 64/64, which follows llama.cpp until a near-tie caused by llama.cpp's 8-bit activation rounding ([validation](docs/VALIDATION.md)) |
+| **Correctness** | the quantized mat-vec kernels match gguf-py; Nemotron matches llama.cpp's first 32 greedy tokens; Qwen4-35B matches the first Python engine 64/64, which follows llama.cpp until a near-tie caused by llama.cpp's 8-bit activation rounding ([validation](docs/VALIDATION.md)) |
 | **App** | interactive chat with a model picker, a scripted demo and a JSON bench, all from the same Rust library |
 
 ## Supported models
@@ -74,7 +74,7 @@ flowchart TB
     Eng["q4metal<br/>forward pass per architecture · chat session"]
     GPU["Metal GPU<br/>kernels compiled on the device"]
     Cache["expert cache (MoE)<br/>3 GB of RAM"]
-    Flash[("flash storage<br/>GGUF files, memory-mapped")]
+    Flash[("flash storage<br/>GGUF files, read with pread")]
     UI --> FFI --> Eng
     Core --> Eng
     Eng -- "command buffers" --> GPU
