@@ -34,7 +34,7 @@ greedy decoding. Every row produced **the same tokens** as the row before it (lo
 | attention parallel over keys (3.3 → 0.4 ms per token), 4 chunks per lane | 77.5 | 12.9 | `p3-ab-c4` (A/B against `p3-ab-c1`, interleaved) |
 | `mvgN`: token tile fixed at compile time | **74.4** | **13.45** | `p3-nospec-mvgn` |
 | same, 256 new tokens | 79.0 | **12.65** | `p3-nopf256` |
-| MTP speculative decoding, 3 drafts | 96 to 111 | 9.0 to 10.4 | `p3-spec3c`/`p3-spec3d`: **2.78 tokens per step, output identical to plain greedy** (64/64, 256/256) |
+| MTP speculative decoding, 3 drafts | 96 to 111 | 9.0 to 10.4 | `p3-spec3c`/`p3-spec3d`: **2.78 tokens per step, output identical to plain greedy** (64/64 tokens) |
 
 Tried and measured as no gain, so off by default:
 

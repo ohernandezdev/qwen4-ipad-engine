@@ -31,7 +31,7 @@ speculative output must equal plain greedy output.
   all kernels vs gguf-py on the M4 (p3-kchk-mvgn, worst rel err 2.3e-7).
 - B: auto cache 2.9 GB, 88% hits (sim reproduces engine; capacity-limited, policy irrelevant); prefetch and page
   cache measured as losses.
-- C: MTP speculative decoding exact (64/64, 256/256 identical), 2.78 tokens/step, but 9-10.4 tok/s (verify 2.6x).
+- C: MTP speculative decoding exact (64/64 identical), 2.78 tokens/step, but 9-10.4 tok/s (verify 2.6x).
 - Best: 13.45 tok/s (64 tok), 12.65 tok/s (256 tok). 30 not reached; ceiling analysis in README.
 - Chat: OpenAI-compatible server on the iPad, tokenizer == llama-tokenize (10/10), template == llama-server.
 
