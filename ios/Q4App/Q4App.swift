@@ -216,6 +216,8 @@ func turn(_ chat: OpaquePointer, _ p: Profile, _ q: String, console c: Console, 
 
 func runDemo(_ p: Profile, console c: Console, recorder: Recorder?) {
     guard let chat = boot(p, console: c, demo: true) else { return }
+    // `--pause <s>`: wait after loading (lets a USB screen recording start once the weights are resident)
+    if let i = args.firstIndex(of: "--pause"), i + 1 < args.count, let secs = Double(args[i + 1]) { Thread.sleep(forTimeInterval: secs) }
     var totalN = 0, totalS = 0.0
     for q in p.questions {
         let (n, s) = turn(chat, p, q, console: c, typed: true, maxTokens: p.dense ? 100 : 80)
