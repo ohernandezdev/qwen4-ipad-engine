@@ -69,7 +69,8 @@
 - Context: 4096 tokens for dense models (2048 for the MoE); when full, the oldest exchange is dropped.
 
 ## Spec: everyday-tasks demo (`--demo --tasks`, both models)
-Same five prompts for Nemotron and Qwen4, up to 320 tokens each, system prompt ends "Answer concisely.":
+Same five prompts for Nemotron and Qwen4, up to 320 tokens each, system prompt ends "Be clear and useful: short when the
+question is simple, complete when the task needs detail." ("Answer concisely." gave one-line budgets):
 1. "Write a short, polite email to my landlord: the heating has been broken for three days and I need it fixed this week."
 2. "Plan a cheap 3-day trip to Lisbon. One line per day."
 3. "My script fails with 'Permission denied' when I run ./deploy.sh. Give the likely cause and the exact fix."

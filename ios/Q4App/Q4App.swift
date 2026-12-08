@@ -54,7 +54,7 @@ func denseProfile(_ file: String) -> Profile {
                    questions: nemotronQuestions, system: { _, demo in
         "You are \(name), " + (nemotron ? "a 4B-class language model, " : "") +
         "running locally on an iPad Pro with an M4 chip and 8 GB of RAM, on its GPU through Turbina, a native engine " +
-        "written in Rust that drives Metal. No internet, no cloud. Answer concisely." +
+        "written in Rust that drives Metal. No internet, no cloud. " + chatStyle +
         (demo ? " Answer in one or two short sentences." : "")
     })
 }
@@ -71,6 +71,7 @@ let dailyTasks = [
     "Dame una receta rápida para cenar con huevos, espinacas y queso, en 4 pasos cortos.",
 ]
 let tasksMode = args.contains("--tasks")
+let chatStyle = "Be clear and useful: short when the question is simple, complete when the task needs detail."
 
 // MARK: - spec (colors, texts)
 
@@ -103,7 +104,7 @@ func systemPrompt(cacheGB: Double, demo: Bool = true) -> String {
     "256 experts per layer (3B active parameters); the dense weights and the most used experts stay in RAM " +
     String(format: "(a %.1f GB expert cache)", cacheGB) +
     " and the other experts are read from the iPad's flash storage when needed. " +
-    (demo ? "Answer in one or two short sentences." : "Answer concisely.")
+    (demo ? "Answer in one or two short sentences." : chatStyle)
 }
 
 // MARK: - console model
