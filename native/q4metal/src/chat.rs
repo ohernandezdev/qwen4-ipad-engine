@@ -1,8 +1,8 @@
-//! Chat session over the Rust engine: Qwen4 chat template, prefix reuse across turns, greedy
+//! Chat session over the Rust engine: Qwen4 or Gemma 4 chat template, prefix reuse across turns, greedy
 //! generation with streamed text. Port of engine/chat_server.py Engine.generate.
 use crate::engine::Engine;
-use q4core::model::Model;
-use q4core::tokenizer::{render_chat, Msg, Tokenizer};
+use q4core::model::{Arch, Model};
+use q4core::tokenizer::{render_chat, render_chat_gemma, Msg, Tokenizer};
 use std::collections::HashSet;
 use std::time::Instant;
 
@@ -40,8 +40,15 @@ impl Session {
     pub fn open(main: &str, engram: &str, cache_mb: i64, headroom_mb: u64, log: &dyn Fn(&str, f64, &str)) -> Result<Session, String> {
         let t = Instant::now();
         let m = Model::open(main.as_ref(), engram.as_ref()).map_err(|e| e.to_string())?;
+        let dense = m.cfg.arch != Arch::Qwen4Exp;
         let gb = |p: &str| std::fs::metadata(p).map(|md| md.len() as f64 / 1e9).unwrap_or(0.0);
-        log("weights", t.elapsed().as_secs_f64(), &format!("main.gguf {:.2} GB + engram.gguf {:.2} GB, read from flash", gb(main), gb(engram)));
+        let name = |p: &str| std::path::Path::new(p).file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
+        let detail = if dense {
+            format!("{} {:.2} GB, read from flash", name(main), gb(main))
+        } else {
+            format!("main.gguf {:.2} GB + engram.gguf {:.2} GB, read from flash", gb(main), gb(engram))
+        };
+        log("weights", t.elapsed().as_secs_f64(), &detail);
         let t = Instant::now();
         let tok = Tokenizer::from_gguf(&m.main)?;
         log("tokenizer", t.elapsed().as_secs_f64(), &format!("{} tokens (Rust BPE)", tok.tokens.len()));
@@ -54,11 +61,11 @@ impl Session {
         log("resident", t.elapsed().as_secs_f64(), &format!("{:.2} GB of dense weights on the GPU", resident as f64 / 1e9));
         let t = Instant::now();
         let avail = crate::available_memory();
-        let cache = if cache_mb < 0 { avail.saturating_sub(headroom_mb << 20) } else { (cache_mb as u64) << 20 };
+        let cache = if dense { 0 } else if cache_mb < 0 { avail.saturating_sub(headroom_mb << 20) } else { (cache_mb as u64) << 20 };
         eng.set_cache(cache);
         log("memory", t.elapsed().as_secs_f64(), &format!("{:.1} GB available · expert cache {:.1} GB", avail as f64 / 1e9, eng.stats.cache_bytes as f64 / 1e9));
         let v = &tok.vocab;
-        let stop: HashSet<u32> = ["<|im_end|>", "<|endoftext|>"].iter().filter_map(|s| v.get(*s).copied()).chain(tok.eos).collect();
+        let stop: HashSet<u32> = ["<|im_end|>", "<|endoftext|>", "<turn|>", "<eos>"].iter().filter_map(|s| v.get(*s).copied()).chain(tok.eos).collect();
         let info = format!("{{\"gpu\":{:?},\"resident_bytes\":{resident},\"cache_bytes\":{},\"avail\":{avail}}}", eng.gpu.name, eng.stats.cache_bytes);
         Ok(Session { eng, tok, stop, ubatch: 64, messages: Vec::new(), info })
     }
@@ -70,7 +77,8 @@ impl Session {
 
     fn generate_inner(&mut self, max_tokens: usize, on_text: &mut dyn FnMut(&str)) -> (String, TurnStats) {
         let msgs: Vec<Msg> = self.messages.iter().map(|(r, c)| Msg { role: r, content: c }).collect();
-        let ids = self.tok.encode(&render_chat(&msgs, "off"), true);
+        let prompt = if self.tok.gemma { render_chat_gemma(&msgs) } else { render_chat(&msgs, "off") };
+        let ids = self.tok.encode(&prompt, true);
         let hist = self.eng.history.clone();
         let todo: Vec<u32> = if hist.len() < ids.len() && ids[..hist.len()] == hist[..] {
             ids[hist.len()..].to_vec()

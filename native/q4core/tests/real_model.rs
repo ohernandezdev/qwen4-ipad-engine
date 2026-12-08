@@ -142,3 +142,25 @@ fn gemma4_config_and_q5k() {
         }
     }
 }
+
+/// Gemma 4 tokenizer vs llama.cpp b12966 /tokenize (parse_special, no BOS) and /detokenize;
+/// tests/gemma4_tokenize.json was produced by the server running the same GGUF.
+#[test]
+fn gemma4_tokenizer_matches_llama_cpp() {
+    let Ok(p) = std::env::var("Q4_GEMMA4") else { return };
+    let g = q4core::gguf::Gguf::open(std::path::Path::new(&p)).expect("open");
+    let t = q4core::tokenizer::Tokenizer::from_gguf(&g).expect("tokenizer");
+    assert!(t.gemma);
+    let cases: serde_json::Value = serde_json::from_str(include_str!("gemma4_tokenize.json")).unwrap();
+    for c in cases.as_array().unwrap() {
+        let text = c["text"].as_str().unwrap();
+        let want: Vec<u32> = c["ids"].as_array().unwrap().iter().map(|x| x.as_u64().unwrap() as u32).collect();
+        assert_eq!(t.encode(text, true), want, "encode {text:?}");
+        assert_eq!(t.decode(&want), c["detok"].as_str().unwrap(), "decode {text:?}");
+    }
+    let msgs = [q4core::tokenizer::Msg { role: "system", content: "SYS" }, q4core::tokenizer::Msg { role: "user", content: "Hi" },
+                q4core::tokenizer::Msg { role: "assistant", content: "Hello!" }, q4core::tokenizer::Msg { role: "user", content: "Q2" }];
+    // jinja2 render of the GGUF chat template, add_generation_prompt=True
+    assert_eq!(q4core::tokenizer::render_chat_gemma(&msgs),
+               "<bos><|turn>system\nSYS<turn|>\n<|turn>user\nHi<turn|>\n<|turn>model\nHello!<turn|>\n<|turn>user\nQ2<turn|>\n<|turn>model\n");
+}
