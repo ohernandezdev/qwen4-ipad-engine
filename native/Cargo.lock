@@ -91,11 +91,17 @@ name = "q4core"
 version = "0.1.0"
 
 [[package]]
+name = "q4ffi"
+version = "0.1.0"
+dependencies = [
+ "q4metal",
+]
+
+[[package]]
 name = "q4metal"
 version = "0.1.0"
 dependencies = [
  "objc2",
  "objc2-foundation",
  "objc2-metal",
- "q4core",
 ]

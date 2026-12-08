@@ -1,0 +1,33 @@
+name: Q4App
+options:
+  bundleIdPrefix: dev.ohernandez
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: C34D3V8484
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "6.0"
+targets:
+  Q4App:
+    type: application
+    platform: iOS
+    sources: [Q4App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ohernandez.qwen4
+        PRODUCT_NAME: Qwen4
+        TARGETED_DEVICE_FAMILY: "2"
+        INFOPLIST_FILE: Q4App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Q4App/Q4App.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: Q4App/q4ffi.h
+        LIBRARY_SEARCH_PATHS: $(PROJECT_DIR)/../native/target/aarch64-apple-ios/release
+        OTHER_LDFLAGS: [-lq4ffi, -framework, Metal]
+    preBuildScripts:
+      - name: Build Rust engine (q4ffi)
+        script: |
+          set -e
+          cd "$PROJECT_DIR/../native"
+          export PATH="$HOME/.cargo/bin:$PATH"
+          cargo build --release --target aarch64-apple-ios -p q4ffi
+        basedOnDependencyAnalysis: false
