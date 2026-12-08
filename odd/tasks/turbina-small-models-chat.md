@@ -43,6 +43,24 @@
 - **iPad Pro M4 (8 GB), same prompt: 32/32 identical to llama.cpp, decode 18.5 tok/s, prefill
   13.7 tok/s, load 2.3 s, 3.00 GB resident (the 1.6 GB PLE table stays mmapped, read by rows).**
 
+## Spec: interactive chat (app)
+- Launch with no arguments = chat. `--demo` = scripted chat, `--bench` = bench; `--model <file>` forces a model.
+- Models found in Documents: `nemotron-e4b.gguf` -> "NVIDIA Nemotron 3.5 Bolt E4B" (label `nemotron`);
+  `main.gguf` + `engram.gguf` -> "Qwen4-35B-A3B (35B MoE)" (label `qwen4`). Default for bench/demo:
+  Nemotron when present.
+- Chat with two or more models: the bottom bar shows one button per model,
+  `load ▸ <name> · <detail>`, cyan #00FFFF text on #111111, 1 px #333333 border; tap loads it.
+- After loading: bottom bar ` you ▸ ` cyan bold + TextField (#EEEEEE text, placeholder
+  `ask anything · runs on this iPad` in #8A8A8A), 1 px #333333 top border, return sends; while the
+  model writes the field is disabled with placeholder `generating on the GPU…`.
+- Each reply: ` <label> ▸ ` #5CFF00 bold, streamed text #EEEEEE, then the #FFD700 speed line
+  (`⚡ X tok/s · N tokens · M ms/token · prefill P tok · thermal T`). Up to 512 tokens per reply.
+- Nemotron system prompt: "You are NVIDIA Nemotron 3.5 Bolt E4B, a 4B-class language model, running
+  locally on an iPad Pro with an M4 chip and 8 GB of RAM, on its GPU through Turbina, a native engine
+  written in Rust that drives Metal. No internet, no cloud. Answer concisely." (+ "Answer in one or
+  two short sentences." in the demo).
+- Context: 4096 tokens for dense models (2048 for the MoE); when full, the oldest exchange is dropped.
+
 ## Next step
 Bench Nemotron E4B on the iPad (`--bench --model nemotron-e4b.gguf --ids <gemma ids>`), then the
 Gemma tokenizer + chat template so the chat and the demo can use it.

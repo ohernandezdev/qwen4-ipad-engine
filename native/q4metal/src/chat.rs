@@ -53,7 +53,8 @@ impl Session {
         let tok = Tokenizer::from_gguf(&m.main)?;
         log("tokenizer", t.elapsed().as_secs_f64(), &format!("{} tokens (Rust BPE)", tok.tokens.len()));
         let t = Instant::now();
-        let mut eng = Engine::new(m, 64, 2048)?;
+        // dense models have GBs of headroom: 4096 tokens of context; the MoE keeps RAM for experts
+        let mut eng = Engine::new(m, 64, if dense { 4096 } else { 2048 })?;
         let lines = crate::engine::gpu_source().lines().count();
         log("metal", t.elapsed().as_secs_f64(), &format!("{} · {} lines of Metal compiled on the device in {:.2} s", eng.gpu.name, lines, eng.gpu.compile_s));
         let t = Instant::now();
@@ -76,9 +77,29 @@ impl Session {
     }
 
     fn generate_inner(&mut self, max_tokens: usize, on_text: &mut dyn FnMut(&str)) -> (String, TurnStats) {
-        let msgs: Vec<Msg> = self.messages.iter().map(|(r, c)| Msg { role: r, content: c }).collect();
-        let prompt = if self.tok.gemma { render_chat_gemma(&msgs) } else { render_chat(&msgs, "off") };
-        let ids = self.tok.encode(&prompt, true);
+        let ctx = self.eng.max_ctx;
+        let max_tokens = max_tokens.min(ctx / 2);
+        let ids = loop {
+            let msgs: Vec<Msg> = self.messages.iter().map(|(r, c)| Msg { role: r, content: c }).collect();
+            let prompt = if self.tok.gemma { render_chat_gemma(&msgs) } else { render_chat(&msgs, "off") };
+            let ids = self.tok.encode(&prompt, true);
+            // context full: forget the oldest exchange (the system prompt and the last question stay)
+            let first = self.messages.iter().position(|(r, _)| r != "system" && r != "developer");
+            match first {
+                Some(i) if ids.len() + max_tokens > ctx && i + 1 < self.messages.len() => {
+                    self.messages.remove(i);
+                    if i + 1 < self.messages.len() && self.messages[i].0 == "assistant" {
+                        self.messages.remove(i);
+                    }
+                }
+                _ => break ids,
+            }
+        };
+        if ids.len() + 16 > ctx {
+            let msg = format!("(the conversation needs {} tokens; the context holds {ctx})", ids.len());
+            on_text(&msg);
+            return (msg, TurnStats { prompt_tokens: ids.len(), ..Default::default() });
+        }
         let hist = self.eng.history.clone();
         let todo: Vec<u32> = if hist.len() < ids.len() && ids[..hist.len()] == hist[..] {
             ids[hist.len()..].to_vec()
@@ -96,7 +117,7 @@ impl Session {
         let mut out_ids: Vec<u32> = Vec::new();
         let mut pending: Vec<u8> = Vec::new();
         let mut text = String::new();
-        while out_ids.len() < max_tokens {
+        while out_ids.len() < max_tokens && self.eng.history.len() + 1 < ctx {
             let nxt = logits.iter().enumerate().fold((0usize, f32::NEG_INFINITY), |b, (i, &v)| if v > b.1 { (i, v) } else { b }).0 as u32;
             if self.stop.contains(&nxt) {
                 break;
