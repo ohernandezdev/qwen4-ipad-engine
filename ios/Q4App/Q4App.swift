@@ -128,8 +128,7 @@ func runDemo(console c: Console, recorder: Recorder?) {
         onMain { c.add([Seg(text: " [ ok ] ", color: Ink.green), Seg(text: t + "  ", color: Ink.gray),
                         Seg(text: tagCol + " ", color: Ink.white), Seg(text: detail, color: Ink.gray)]) }
     }
-    var ram = 0.0
-    onMainSync { ram = Double(ProcessInfo.processInfo.physicalMemory) / 1e9 }
+    let ram = Double(ProcessInfo.processInfo.physicalMemory) / 1e9
     var sysinfo = utsname(); uname(&sysinfo)
     let machine = withUnsafeBytes(of: &sysinfo.machine) { String(decoding: $0.prefix(while: { $0 != 0 }), as: UTF8.self) }
     row("device", nil, String(format: "%@ · %.0f GB RAM · iPadOS %@", machine, ram.rounded(), UIDevice.current.systemVersion))

@@ -7,7 +7,7 @@ settings:
   base:
     DEVELOPMENT_TEAM: C34D3V8484
     CODE_SIGN_STYLE: Automatic
-    SWIFT_VERSION: "6.0"
+    SWIFT_VERSION: "5.0"
 targets:
   Q4App:
     type: application
