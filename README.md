@@ -62,6 +62,8 @@ read from flash. Video: <a href="demo/turbina-qwen4-tasks.mp4"><code>demo/turbin
 
 ## How it works
 
+New to LLM engines? **[How it works, in plain words](docs/HOW-IT-WORKS.md)** explains each piece with five small diagrams.
+
 ```mermaid
 flowchart TB
   subgraph APP["Turbina.app · iPad Pro M4 · 8 GB RAM"]
