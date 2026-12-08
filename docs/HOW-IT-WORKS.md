@@ -37,8 +37,8 @@ of a word), adds it to the text and runs again. Turbina does this loop 15.5 time
 with Qwen4-35B and 18.5 with Nemotron, so the answer appears word by word.
 
 Before the first word, the engine has to read your whole question once. That is the pause
-you see before an answer starts: about 5 s for Nemotron and about 23 s for Qwen4-35B on the
-first question of the demo.
+you see before an answer starts: about 5 s for Nemotron and about 6 s for Qwen4-35B, whose
+system prompt is read once while the model loads (20 s).
 
 > **For engineers.** The tokenizers are in `native/q4core/src/tokenizer.rs` (byte-level BPE
 > for Qwen, SPM-style BPE for Gemma 4). The loop is `Session::generate` in
@@ -201,7 +201,7 @@ expert cache.
 | loaded at start | 3.0 GB, in 2.3 s | 1.48 GB, plus a 3 GB expert cache |
 | read from flash while answering | small per-layer embedding rows | missing experts and Engram rows |
 | decode on the iPad | 18.5 tok/s | 15.5 tok/s |
-| time to the first answer | ~5 s | ~23 s |
+| time to the first answer | ~5 s | ~6 s (system prompt read at load: 20 s) |
 
 > **For engineers.** Nemotron uses the `gemma4` path, `Engine::forward_gemma`: sliding-window
 > and global attention (`attn_win`), shared KV in the last layers, GELU FFN (`geglu`) and
