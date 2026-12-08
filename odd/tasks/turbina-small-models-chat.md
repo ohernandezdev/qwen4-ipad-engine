@@ -37,5 +37,10 @@
     This is the same activation-rounding effect documented in docs/VALIDATION.md.
 - Decode on the Mac (M2 Pro GPU): 4B 28.2 tok/s, 2B 52.8 tok/s. The iPad is still to be measured.
 
+- Nemotron 3.5 Bolt E4B (gemma4 arch, UD-Q4_K_XL, 5.06 GB) on the Mac GPU vs llama.cpp b12966,
+  28-token prompt, 32 greedy tokens: 32/32 identical, max |dlogprob| 0.80; decode 21.9 tok/s,
+  prefill 16.9 tok/s (M2 Pro). Copied to the iPad app container (143 s over USB).
+
 ## Next step
-Rename, then the qwen35 core.
+Bench Nemotron E4B on the iPad (`--bench --model nemotron-e4b.gguf --ids <gemma ids>`), then the
+Gemma tokenizer + chat template so the chat and the demo can use it.
