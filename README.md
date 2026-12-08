@@ -19,7 +19,7 @@ forward pass, kernel fusion and Engram quantization.
 | Engram detection and row hash | **verified on Linux** | hash ported from llama.cpp; real rows dequantized and compared with gguf-py |
 | Memory planner (`resident` 16 GB, `expert-stream` 8 GB) | **verified on Linux**, then **validated on the iPad** | Swift = Python reference to the byte. Ceiling with measured inputs: 7.2 tok/s. Measured flash replay: 7.44 tok/s |
 | Metal kernels (`Qwen4Kernels.metal`): RMSNorm, gated delta rule, IQ4_NL mat-vec, Engram dequant, SwiGLU, MoE combine, bandwidth | **verified on the M4 GPU** (Omar's A2836, iPadOS 27.2.1), compiled on the device and matched against numpy | `bench-results/metal-1/result.json` |
-| Swift Metal host code (`Qwen4Metal`: device check, MTLResidencySet controller, streamers, MoE dispatch, `qbench selftest`) | **compile-ready, not compiled**: no Mac available, and a-Shell has no Swift compiler | builds on Linux with Metal code excluded |
+| Swift Metal host code (`Qwen4Metal`: device check, MTLResidencySet controller, streamers, MoE dispatch, `qbench selftest`) | **compile-ready, not compiled with the SDK**: no Mac available, and a-Shell has no Swift compiler | type-checked on Linux against a hand-written Metal API stub (`tools/typecheck_metal.sh`, also in CI) |
 | Expert mat-vec kernels for the UD-IQ1_* expert types (IQ1_M, IQ2_XXS), attention, hyper-connections, full forward pass | **phase 2** | `MoEDispatcher` throws `unsupportedWeightType` instead of computing garbage |
 | End-to-end prefill/decode tok/s | **not measured yet**: needs phase 2 | the only tok/s measured is the storage-side upper bound (`replay`) |
 
@@ -103,11 +103,18 @@ Full table: `swift run qbench plan <main> <engram>`. Model and sources: [docs/PL
 | sequential flash read (8 MiB, F_NOCACHE) | 1.70 GB/s | 1.6 GB/s |
 | expert-pattern flash read (24 reads/layer, QD16) | 1.66 GB/s | 1.6 GB/s |
 | Engram gathers, 16 × 72 B per token, QD16 | 31,466 reads/s; 0.45 ms/token p50, 1.27 ms p99 | 40,000 IOPS |
-| **expert-stream replay** (flash only, no math, no cache) | **7.44 tok/s** | ceiling 6.9 (assumed inputs), 7.2 (measured inputs) |
-| memory available to the app (`os_proc_available_memory`) | 5.28 GB | 3.5 GB |
+| **expert-stream replay** (flash only, no math, no cache) | **7.44 tok/s** (1.72 GB/s in that probe) | ceiling 6.9 (assumed inputs), 7.2 (measured inputs; see note) |
+| memory available to **a-Shell** (`os_proc_available_memory`) | 5.28 GB | 3.5 GB |
 | GPU read bandwidth (Metal kernel) | 107 GB/s | 120 GB/s (Apple spec) |
 | CPU read bandwidth, 1 thread (numpy) | 66 GB/s | — |
 | Metal: "Apple M4 GPU", Apple9 family, MSL compile 0.22 s, working set 5.73 GB | 7/7 kernels pass vs numpy | — |
+
+Note on the replay vs the ceiling: the 7.2 tok/s ceiling uses the bandwidth of the
+`experts` probe (1.66 GB/s). The `replay` probe ran right after it and got 1.72 GB/s, so
+the run-to-run variance is about 4%. The planner and the device agree within that
+variance; the replay sits slightly above the "ceiling" because its own bandwidth was
+higher. The 5.28 GB is a-Shell's own limit. An app built later gets the limit its
+entitlements give it, so the planner keeps 3.5 GB as the default.
 
 What this means: on the 8 GB iPad, decode is **flash-bound at about 7 tok/s without an
 expert cache**. The dense part alone would allow about 54 tok/s at the measured 107 GB/s.

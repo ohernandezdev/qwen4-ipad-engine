@@ -12,6 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: swift build
       - run: swift test
+      - name: type-check Qwen4Metal against the Metal API stub (not the SDK)
+        run: ./tools/typecheck_metal.sh
 
   python:
     runs-on: ubuntu-24.04

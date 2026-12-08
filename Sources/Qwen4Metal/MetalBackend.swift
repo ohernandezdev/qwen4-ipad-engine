@@ -30,9 +30,9 @@ public enum DeviceCapability {
 
     public static func machine() -> String {
         var size = 0
-        sysctlbyname("hw.machine", nil, &size, nil, 0)
+        _ = sysctlbyname("hw.machine", nil, &size, nil, 0)
         var buf = [CChar](repeating: 0, count: max(size, 1))
-        sysctlbyname("hw.machine", &buf, &size, nil, 0)
+        _ = sysctlbyname("hw.machine", &buf, &size, nil, 0)
         return String(cString: buf)
     }
 
