@@ -13,6 +13,9 @@ pub enum Arch {
     Qwen4Exp,
     /// Qwen3.5 dense (0.8B-9B): DeltaNet + gated attention 3:1, dense SwiGLU FFN, tied output head.
     Qwen35,
+    /// Gemma 4 dense (E2B/E4B, and NVIDIA Nemotron 3.5 Bolt which uses it): sliding-window + global
+    /// attention, shared-KV tail layers, per-layer embeddings, GELU FFN, final logit softcap.
+    Gemma4,
 }
 
 #[derive(Debug, Clone)]
@@ -22,6 +25,14 @@ pub struct Config {
     pub n_ff: usize,
     /// Output head shares token_embd (no output.weight tensor).
     pub tied_output: bool,
+    /// Gemma 4: sliding-window layers, their head size / window / RoPE, first shared-KV layer, logit softcap.
+    pub is_swa: Vec<bool>,
+    pub head_dim_swa: usize,
+    pub n_swa: usize,
+    pub rope_base_swa: f32,
+    pub n_rot_swa: usize,
+    pub kv_from_start: usize,
+    pub softcap: f32,
     pub n_block: usize,
     pub n_layer: usize,
     pub n_embd: usize,
@@ -88,10 +99,14 @@ impl Model {
         let arch = match kv.get("general.architecture").and_then(|v| v.as_str()) {
             Some("qwen4exp") => Arch::Qwen4Exp,
             Some("qwen35") => Arch::Qwen35,
+            Some("gemma4") => Arch::Gemma4,
             other => return Err(err(format!("unsupported architecture {other:?} (qwen4exp or qwen35)"))),
         };
         if arch == Arch::Qwen35 {
             return Self::open_qwen35(main, engram);
+        }
+        if arch == Arch::Gemma4 {
+            return Self::open_gemma4(main);
         }
         let a = "qwen4exp.";
         let g = |k: &str| -> io::Result<&Value> { kv.get(&format!("{a}{k}")).ok_or_else(|| err(format!("missing {a}{k}"))) };
@@ -128,6 +143,13 @@ impl Model {
             arch,
             n_ff: 0,
             tied_output: false,
+            is_swa: vec![],
+            head_dim_swa: 0,
+            n_swa: 0,
+            rope_base_swa: 0.0,
+            n_rot_swa: 0,
+            kv_from_start: n_layer,
+            softcap: 0.0,
             n_block,
             n_layer,
             n_embd: u("embedding_length")?,
@@ -185,6 +207,13 @@ impl Model {
             arch: Arch::Qwen35,
             n_ff: u("feed_forward_length")?,
             tied_output,
+            is_swa: vec![],
+            head_dim_swa: 0,
+            n_swa: 0,
+            rope_base_swa: 0.0,
+            n_rot_swa: 0,
+            kv_from_start: n_layer,
+            softcap: 0.0,
             n_block: n_layer,
             n_layer,
             n_embd: u("embedding_length")?,
@@ -221,6 +250,79 @@ impl Model {
         // the "engram" handle is unused for dense models; keep a second open handle of the same file
         let engram = Gguf::open_handle_only(&main)?;
         Ok(Model { main, engram, cfg, t })
+    }
+
+    /// Gemma 4 dense checkpoint (single GGUF).
+    fn open_gemma4(main: Gguf) -> io::Result<Model> {
+        let kv = &main.kv;
+        let g = |k: &str| -> io::Result<&Value> { kv.get(&format!("gemma4.{k}")).ok_or_else(|| err(format!("missing gemma4.{k}"))) };
+        let u = |k: &str| -> io::Result<usize> { g(k)?.as_u64().map(|v| v as usize).ok_or_else(|| err(format!("{k}: not an int"))) };
+        let f = |k: &str| -> io::Result<f32> { g(k)?.as_f64().map(|v| v as f32).ok_or_else(|| err(format!("{k}: not a float"))) };
+        let n_layer = u("block_count")?;
+        let pat: Vec<bool> = g("attention.sliding_window_pattern")?
+            .as_arr()
+            .ok_or_else(|| err("sliding_window_pattern: not an array".into()))?
+            .iter()
+            .map(|v| matches!(v, Value::Bool(true)) || v.as_u64() == Some(1))
+            .collect();
+        let is_swa: Vec<bool> = (0..n_layer).map(|i| pat[i % pat.len()]).collect();
+        let shared = kv.get("gemma4.attention.shared_kv_layers").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+        let mut t = HashMap::new();
+        for ti in &main.tensors {
+            t.insert(ti.name.clone(), Tensor { info: ti.clone(), split: Split::Main });
+        }
+        let vocab = t.get("token_embd.weight").ok_or_else(|| err("no token_embd.weight".into()))?.info.dims[1] as usize;
+        let cfg = Config {
+            arch: Arch::Gemma4,
+            n_ff: u("feed_forward_length")?,
+            tied_output: !t.contains_key("output.weight"),
+            is_swa,
+            head_dim_swa: u("attention.key_length_swa")?,
+            n_swa: u("attention.sliding_window")?,
+            rope_base_swa: f("rope.freq_base_swa")?,
+            n_rot_swa: u("rope.dimension_count_swa")?,
+            kv_from_start: n_layer - shared,
+            softcap: kv.get("gemma4.final_logit_softcapping").and_then(|v| v.as_f64()).unwrap_or(0.0) as f32,
+            n_block: n_layer,
+            n_layer,
+            n_embd: u("embedding_length")?,
+            hc: 1,
+            hc_rank: 0,
+            n_head: u("attention.head_count")?,
+            n_head_kv: u("attention.head_count_kv")?,
+            head_dim: u("attention.key_length")?,
+            n_rot: u("rope.dimension_count")?,
+            rope_base: f("rope.freq_base")?,
+            eps: f("attention.layer_norm_rms_epsilon")?,
+            n_expert: 0,
+            n_expert_used: 0,
+            n_ff_exp: 0,
+            conv_kernel: 0,
+            ssm_dk: 0,
+            ssm_nk: 0,
+            ssm_nv: 0,
+            ssm_inner: 0,
+            ssm_dv: 0,
+            recurrent: vec![false; n_layer],
+            ple_layer: usize::MAX,
+            ple_ngram: 0,
+            ple_per: 0,
+            ple_heads: 0,
+            ple_eos: -1,
+            ple_mult: vec![],
+            ple_offs: vec![],
+            ple_vocab: vec![],
+            ple_conv_kernel: 0,
+            ple_dim: u("embedding_length_per_layer_input")?,
+            vocab,
+        };
+        let engram = Gguf::open_handle_only(&main)?;
+        Ok(Model { main, engram, cfg, t })
+    }
+
+    /// Head size of layer `l` (Gemma 4 mixes 256 for sliding-window and 512 for global layers).
+    pub fn head_dim_of(&self, l: usize) -> usize {
+        if self.cfg.arch == Arch::Gemma4 && self.cfg.is_swa[l] { self.cfg.head_dim_swa } else { self.cfg.head_dim }
     }
 
     pub fn tensor(&self, name: &str) -> &Tensor {

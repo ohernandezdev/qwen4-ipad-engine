@@ -122,3 +122,23 @@ fn qwen35_config_and_q6k_match_python() {
         }
     }
 }
+
+#[test]
+fn gemma4_config_and_q5k() {
+    let Ok(p) = std::env::var("Q4_GEMMA4") else { return };
+    let m = Model::open(&PathBuf::from(&p), &PathBuf::from(&p)).expect("open gemma4");
+    let c = &m.cfg;
+    assert_eq!(c.arch, q4core::model::Arch::Gemma4);
+    assert_eq!((c.n_layer, c.n_embd, c.n_ff, c.n_head, c.n_head_kv), (42, 2560, 10240, 8, 2));
+    assert_eq!((c.head_dim, c.head_dim_swa, c.n_swa, c.kv_from_start, c.ple_dim), (512, 256, 512, 24, 256));
+    assert_eq!((c.rope_base, c.rope_base_swa, c.n_rot, c.n_rot_swa, c.softcap), (1e6, 1e4, 512, 256, 30.0));
+    assert!(c.is_swa[0] && !c.is_swa[5] && c.is_swa[22] && !c.is_swa[23]);
+    assert_eq!(c.vocab, 262144);
+    let r: serde_json::Value = serde_json::from_str(&std::fs::read_to_string("/tmp/claude-1000/q5k_ref.json").unwrap()).unwrap();
+    for (row, want) in r.as_object().unwrap() {
+        let got = m.rows_f32("token_embd.weight", &[row.parse().unwrap()]).unwrap();
+        for (i, w) in want.as_array().unwrap().iter().enumerate() {
+            assert!((got[i] - w.as_f64().unwrap() as f32).abs() <= 1e-6 * w.as_f64().unwrap().abs().max(1.0) as f32, "row {row} col {i}");
+        }
+    }
+}

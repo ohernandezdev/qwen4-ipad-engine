@@ -70,6 +70,51 @@ fn q6_k(raw: &[u8], out: &mut Vec<f32>) {
     }
 }
 
+fn k_scales(sc: &[u8]) -> ([f32; 8], [f32; 8]) {
+    // ggml get_scale_min_k4 for the 12 packed bytes of a Q4_K/Q5_K block
+    let (mut s, mut m) = ([0f32; 8], [0f32; 8]);
+    for j in 0..4 {
+        s[j] = (sc[j] & 63) as f32;
+        m[j] = (sc[j + 4] & 63) as f32;
+        s[j + 4] = ((sc[j + 8] & 15) | ((sc[j] >> 6) << 4)) as f32;
+        m[j + 4] = ((sc[j + 8] >> 4) | ((sc[j + 4] >> 6) << 4)) as f32;
+    }
+    (s, m)
+}
+
+fn q5_k(raw: &[u8], out: &mut Vec<f32>) {
+    // 256 values / 176 bytes: d, dmin (f16), scales[12], qh[32], qs[128]
+    for blk in raw.chunks_exact(176) {
+        let d = f16_to_f32(u16::from_le_bytes([blk[0], blk[1]]));
+        let dmin = f16_to_f32(u16::from_le_bytes([blk[2], blk[3]]));
+        let (sc, mn) = k_scales(&blk[4..16]);
+        let (qh, qs) = (&blk[16..48], &blk[48..176]);
+        for j in 0..8 {
+            for l in 0..32 {
+                let lo = (qs[(j / 2) * 32 + l] >> (4 * (j & 1))) & 15;
+                let hb = (qh[l] >> j) & 1;
+                out.push(d * sc[j] * (lo | (hb << 4)) as f32 - dmin * mn[j]);
+            }
+        }
+    }
+}
+
+fn q4_k(raw: &[u8], out: &mut Vec<f32>) {
+    // 256 values / 144 bytes: d, dmin (f16), scales[12], qs[128]
+    for blk in raw.chunks_exact(144) {
+        let d = f16_to_f32(u16::from_le_bytes([blk[0], blk[1]]));
+        let dmin = f16_to_f32(u16::from_le_bytes([blk[2], blk[3]]));
+        let (sc, mn) = k_scales(&blk[4..16]);
+        let qs = &blk[16..144];
+        for j in 0..8 {
+            for l in 0..32 {
+                let q = (qs[(j / 2) * 32 + l] >> (4 * (j & 1))) & 15;
+                out.push(d * sc[j] * q as f32 - dmin * mn[j]);
+            }
+        }
+    }
+}
+
 /// Dequantize whole rows of a supported CPU-side type into f32.
 pub fn dequant(raw: &[u8], type_id: u32) -> Result<Vec<f32>, String> {
     let mut out = Vec::new();
@@ -79,6 +124,8 @@ pub fn dequant(raw: &[u8], type_id: u32) -> Result<Vec<f32>, String> {
         30 => out.extend(raw.chunks_exact(2).map(|c| bf16_to_f32(u16::from_le_bytes([c[0], c[1]])))),
         20 => iq4_nl(raw, &mut out),
         14 => q6_k(raw, &mut out),
+        13 => q5_k(raw, &mut out),
+        12 => q4_k(raw, &mut out),
         t => return Err(format!("CPU dequant of ggml type {t} is not implemented")),
     }
     Ok(out)

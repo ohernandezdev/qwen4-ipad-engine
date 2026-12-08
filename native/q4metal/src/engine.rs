@@ -18,6 +18,8 @@ pub fn gpu_source() -> String {
     s.push_str(include_str!("../../../Sources/Qwen4Metal/Kernels/Qwen4MatVec.metal"));
     s.push('\n');
     s.push_str(include_str!("../../../Sources/Qwen4Metal/Kernels/Qwen4Forward.metal"));
+    s.push('\n');
+    s.push_str(include_str!("../../../Sources/Qwen4Metal/Kernels/Gemma4.metal"));
     s
 }
 
@@ -68,6 +70,15 @@ struct GateArgs { hd: u32, nh: u32 }
 #[repr(C)]
 struct CombineArgs { n: u32, k: u32 }
 #[repr(C)]
+#[derive(Clone, Copy)]
+struct RopeGArgs { hd: u32, heads: u32, in_stride: u32, tok_in: u32, tok_out: u32, n_rot: u32, pos0: u32, base: f32, eps: f32, use_w: u32, use_ff: u32 }
+#[repr(C)]
+struct AttnWArgs { hd: u32, nh: u32, nkv: u32, pos0: u32, scale: f32, window: u32 }
+#[repr(C)]
+struct GeluMulArgs { per_tok: u32, stride: u32, off: u32, total: u32 }
+#[repr(C)]
+struct SoftcapArgs { n: u32, cap: f32 }
+#[repr(C)]
 struct MVGArgs { rows: u32, cols: u32, row_bytes: u32, n: u32, x_stride: u32, y_stride: u32, lanes: u32, x_tok: u32, y_tok: u32 }
 
 /// Shape of a weight for the mat-vec kernels.
@@ -108,8 +119,10 @@ struct Bufs {
     sg_h: Buffer, sh: Buffer, xg: Buffer, eg: Buffer, eu: Buffer, eh: Buffer, d: Buffer, ffn: Buffer,
     wts: Buffer, ridx: Buffer, out: Buffer, tmpx: Buffer, tmpy: Buffer, dummy: Buffer,
     offs0: Buffer, offs_gu: Buffer, offs_d: Buffer, egu: Buffer, xg2: Buffer,
-    // dense FFN (Qwen3.5)
+    // dense FFN (Qwen3.5, Gemma 4)
     ffg: Buffer, ffu: Buffer, ffh: Buffer,
+    // Gemma 4 per-layer embeddings: projected [T][L*ple], table rows [T][L*ple], gate [T][ple]; V scratch
+    pl: Buffer, plin: Buffer, pg: Buffer, vtmp: Buffer,
 }
 
 /// LRU over (layer, expert) -> slot, oldest first.
@@ -201,10 +214,24 @@ impl Engine {
             dummy: gpu.buffer(64), offs0: gpu.buffer(64), offs_gu: gpu.buffer(4 * 2 * pt * k),
             offs_d: gpu.buffer(4 * pt * k), egu: bf(2 * pt * k * f), xg2: bf(2 * pt * k * n),
             ffg: bf(t * c.n_ff), ffu: bf(t * c.n_ff), ffh: bf(t * c.n_ff),
+            pl: bf(t * c.n_layer * c.ple_dim.max(1)), plin: bf(t * c.n_layer * c.ple_dim.max(1)),
+            pg: bf(t * c.ple_dim.max(1)), vtmp: bf(t * c.n_head_kv * c.head_dim),
         };
         b.offs0.zero();
-        let mut state = Vec::with_capacity(c.n_layer);
+        let mut state: Vec<(Buffer, Buffer)> = Vec::with_capacity(c.n_layer);
         for l in 0..c.n_layer {
+            if c.arch == Arch::Gemma4 {
+                if l >= c.kv_from_start {
+                    // shared layers read the KV of the last layer with own KV of the same kind
+                    let src = c.kv_from_start - if c.is_swa[l] { 2 } else { 1 };
+                    state.push(state[src].clone());
+                } else {
+                    let hd = if c.is_swa[l] { c.head_dim_swa } else { c.head_dim };
+                    let kv = max_ctx * c.n_head_kv * hd * 4;
+                    state.push((gpu.buffer(kv), gpu.buffer(kv)));
+                }
+                continue;
+            }
             if c.recurrent[l] {
                 state.push((gpu.buffer((c.conv_kernel - 1) * conv_ch * 4), gpu.buffer(c.ssm_nv * c.ssm_dk * c.ssm_dv * 4)));
             } else {
@@ -309,7 +336,8 @@ impl Engine {
             .tensors
             .iter()
             .filter(|t| {
-                !(t.name.ends_with("_exps.weight") || t.name.starts_with(&format!("blk.{nl}.")) || t.name == "token_embd.weight")
+                !(t.name.ends_with("_exps.weight") || t.name.starts_with(&format!("blk.{nl}.")) || t.name == "token_embd.weight"
+                    || t.name == "per_layer_token_embd.weight")
                     && has_kernel(t.type_id)
                     && t.dims.len() >= 2
                     && t.dims[0] % 32 == 0
@@ -808,6 +836,9 @@ impl Engine {
         if self.m.cfg.arch == Arch::Qwen35 {
             return self.forward_dense(tokens);
         }
+        if self.m.cfg.arch == Arch::Gemma4 {
+            return self.forward_gemma(tokens);
+        }
         let c = self.m.cfg.clone();
         let tn = tokens.len();
         assert!(tn >= 1 && tn <= self.max_t);
@@ -984,6 +1015,127 @@ impl Engine {
             eprintln!("[debug] residual last token: max |x| {:.3}, mean |x| {:.4}",
                       r.iter().fold(0f32, |m, v| m.max(v.abs())), r.iter().map(|v| v.abs()).sum::<f32>() / n as f32);
         }
+        out.f32(0, c.vocab).to_vec()
+    }
+
+    /// Gemma 4 forward (llama.cpp gemma4.cpp): scaled embeddings + per-layer embeddings, then per layer
+    /// pre/post-normed attention (sliding-window or global, shared KV in the tail), pre/post-normed GELU
+    /// FFN, the per-layer-embedding block and the layer scale; final norm, tied head, softcap.
+    fn forward_gemma(&mut self, tokens: &[u32]) -> Vec<f32> {
+        let c = self.m.cfg.clone();
+        let tn = tokens.len();
+        assert!(tn >= 1 && tn <= self.max_t);
+        assert!(self.pos + tn <= self.max_ctx, "context beyond {} tokens", self.max_ctx);
+        let (n, nl, ple) = (c.n_embd, c.n_layer, c.ple_dim);
+        let tc = Instant::now();
+        let ids: Vec<u64> = tokens.iter().map(|&t| t as u64).collect();
+        let mut emb = self.m.rows_f32("token_embd.weight", &ids).expect("token rows");
+        let es = (n as f32).sqrt();
+        emb.iter_mut().for_each(|v| *v *= es);
+        self.b.res.f32(0, tn * n).copy_from_slice(&emb);
+        // per-layer table rows, scaled by sqrt(ple) / sqrt(2) (llama.cpp folds per_layer_input_scale here)
+        let mut plr = self.m.rows_f32("per_layer_token_embd.weight", &ids).expect("per-layer rows");
+        let ps = (ple as f32).sqrt() / 2f32.sqrt();
+        plr.iter_mut().for_each(|v| *v *= ps);
+        self.b.plin.f32(0, tn * nl * ple).copy_from_slice(&plr);
+        self.history.extend_from_slice(tokens);
+        self.stats.cpu_s += tc.elapsed().as_secs_f64();
+        if !self.small.contains_key("__ple_norm_w") {
+            let w: Vec<f32> = self.npw("per_layer_proj_norm.weight").iter().map(|v| v / 2f32.sqrt()).collect();
+            let buf = self.gpu.buffer(w.len() * 4);
+            buf.f32(0, w.len()).copy_from_slice(&w);
+            self.small.insert("__ple_norm_w".into(), buf);
+        }
+        let ple_w = self.small["__ple_norm_w"].clone();
+        let ropef = self.wf("rope_freqs.weight");
+        let (res, mixed, blk, ffg, ffu, ffh, out) = (self.b.res.clone(), self.b.mixed.clone(), self.b.blk.clone(),
+            self.b.ffg.clone(), self.b.ffu.clone(), self.b.ffh.clone(), self.b.out.clone());
+        let (pl, plin, pg, vtmp, qf, qr, kx, att) = (self.b.pl.clone(), self.b.plin.clone(), self.b.pg.clone(), self.b.vtmp.clone(),
+            self.b.qf.clone(), self.b.qr.clone(), self.b.kx.clone(), self.b.att.clone());
+        let dbg = std::env::var_os("Q4_DEBUG_LAYERS").is_some();
+        let (mut cb, mut enc) = self.gpu.begin();
+        macro_rules! dump {
+            ($name:expr, $buf:expr, $len:expr) => {
+                if dbg {
+                    self.gpu.end(cb, enc);
+                    let v = $buf.f32(0, $len);
+                    eprintln!("[layers] {} sum {:.6}", $name, v.iter().map(|x| *x as f64).sum::<f64>());
+                    (cb, enc) = self.gpu.begin();
+                }
+            };
+        }
+        dump!("inp_scaled", res, tn * n);
+        // per-layer inputs: rms_norm(proj(x)) * w / sqrt(2) + table rows   -> pl [T][L][ple]
+        self.mv(&enc, "per_layer_model_proj.weight", &res, 0, &pl, 0, tn);
+        let a = NormArgs { n: ple as u32, in_stride: ple as u32, out_stride: ple as u32, w_rows: 1, eps: c.eps * n as f32, mode: 0,
+                           rows_per_group: 1, group_stride_in: ple as u32, group_stride_out: ple as u32 };
+        self.k(&enc, "norm_rows", &[Some((&pl, 0)), Some((&ple_w, 0)), Some((&pl, 0))], &[(3, as_bytes(&a))], [tn * nl, 1, 1], [256, 1, 1]);
+        self.add(&enc, &pl, &plin, tn * nl * ple);
+        dump!("inp_per_layer", pl, tn * nl * ple);
+        for l in 0..nl {
+            let p = format!("blk.{l}.");
+            let swa = c.is_swa[l];
+            let hd = if swa { c.head_dim_swa } else { c.head_dim };
+            let (nq, nk) = (c.n_head * hd, c.n_head_kv * hd);
+            let (n_rot, base) = if swa { (c.n_rot_swa, c.rope_base_swa) } else { (c.n_rot, c.rope_base) };
+            let (kc, vc) = self.state[l].clone();
+            self.norm(&enc, &res, 0, &format!("{p}attn_norm.weight"), &mixed, tn);
+            self.mv(&enc, &format!("{p}attn_q.weight"), &mixed, 0, &qf, 0, tn);
+            let qn = self.wf(&format!("{p}attn_q_norm.weight"));
+            let ra = RopeGArgs { hd: hd as u32, heads: c.n_head as u32, in_stride: hd as u32, tok_in: nq as u32, tok_out: nq as u32,
+                                 n_rot: n_rot as u32, pos0: self.pos as u32, base, eps: c.eps, use_w: 1, use_ff: (!swa) as u32 };
+            self.k(&enc, "norm_rope_g", &[Some((&qf, 0)), Some((&qn, 0)), Some((&qr, 0)), None, Some((&ropef, 0))],
+                   &[(3, as_bytes(&ra))], [tn * c.n_head, 1, 1], [hd, 1, 1]);
+            if l < c.kv_from_start {
+                let row = nk * 4;
+                self.mv(&enc, &format!("{p}attn_k.weight"), &mixed, 0, &kx, 0, tn);
+                let kn = self.wf(&format!("{p}attn_k_norm.weight"));
+                let ka = RopeGArgs { heads: c.n_head_kv as u32, tok_in: nk as u32, tok_out: nk as u32, ..ra };
+                self.k(&enc, "norm_rope_g", &[Some((&kx, 0)), Some((&kn, 0)), Some((&kc, self.pos * row)), None, Some((&ropef, 0))],
+                       &[(3, as_bytes(&ka))], [tn * c.n_head_kv, 1, 1], [hd, 1, 1]);
+                self.mv(&enc, &format!("{p}attn_v.weight"), &mixed, 0, &vtmp, 0, tn);
+                let va = RopeGArgs { n_rot: 0, use_w: 0, use_ff: 0, ..ka };
+                self.k(&enc, "norm_rope_g", &[Some((&vtmp, 0)), Some((&kn, 0)), Some((&vc, self.pos * row)), None, Some((&ropef, 0))],
+                       &[(3, as_bytes(&va))], [tn * c.n_head_kv, 1, 1], [hd, 1, 1]);
+            }
+            let aa = AttnWArgs { hd: hd as u32, nh: c.n_head as u32, nkv: c.n_head_kv as u32, pos0: self.pos as u32, scale: 1.0,
+                                 window: if swa { c.n_swa as u32 } else { 0 } };
+            self.k(&enc, "attn_win", &[Some((&qr, 0)), Some((&kc, 0)), Some((&vc, 0)), Some((&att, 0))], &[(4, as_bytes(&aa))],
+                   [c.n_head, tn, 1], [hd, 1, 1]);
+            self.mv(&enc, &format!("{p}attn_output.weight"), &att, 0, &blk, 0, tn);
+            self.norm(&enc, &blk, 0, &format!("{p}post_attention_norm.weight"), &blk, tn);
+            self.add(&enc, &res, &blk, tn * n);
+            dump!(format!("attn_out-{l}"), res, tn * n);
+            self.norm(&enc, &res, 0, &format!("{p}ffn_norm.weight"), &mixed, tn);
+            self.mv(&enc, &format!("{p}ffn_gate.weight"), &mixed, 0, &ffg, 0, tn);
+            self.mv(&enc, &format!("{p}ffn_up.weight"), &mixed, 0, &ffu, 0, tn);
+            let cnt = (tn * c.n_ff) as u32;
+            self.k(&enc, "geglu", &[Some((&ffg, 0)), Some((&ffu, 0)), Some((&ffh, 0))], &[(3, as_bytes(&cnt))],
+                   [(tn * c.n_ff).div_ceil(256), 1, 1], [256, 1, 1]);
+            self.mv(&enc, &format!("{p}ffn_down.weight"), &ffh, 0, &blk, 0, tn);
+            self.norm(&enc, &blk, 0, &format!("{p}post_ffw_norm.weight"), &blk, tn);
+            self.add(&enc, &res, &blk, tn * n);
+            dump!(format!("pe_in-{l}"), res, tn * n);
+            self.mv(&enc, &format!("{p}inp_gate.weight"), &res, 0, &pg, 0, tn);
+            let ga = GeluMulArgs { per_tok: ple as u32, stride: (nl * ple) as u32, off: (l * ple) as u32, total: (tn * ple) as u32 };
+            self.k(&enc, "gelu_mul", &[Some((&pg, 0)), Some((&pl, 0))], &[(2, as_bytes(&ga))], [(tn * ple).div_ceil(256), 1, 1], [256, 1, 1]);
+            self.mv(&enc, &format!("{p}proj.weight"), &pg, 0, &blk, 0, tn);
+            self.norm(&enc, &blk, 0, &format!("{p}post_norm.weight"), &blk, tn);
+            self.add(&enc, &res, &blk, tn * n);
+            let sc = self.wf(&format!("{p}layer_output_scale.weight"));
+            let cntn = (tn * n) as u32;
+            self.k(&enc, "scale_by", &[Some((&res, 0)), Some((&sc, 0))], &[(2, as_bytes(&cntn))], [(tn * n).div_ceil(256), 1, 1], [256, 1, 1]);
+            dump!(format!("l_out-{l}"), res, tn * n);
+        }
+        self.norm(&enc, &res, (tn - 1) * n * 4, "output_norm.weight", &mixed, 1);
+        let head = if c.tied_output { "token_embd.weight" } else { "output.weight" };
+        self.mv(&enc, head, &mixed, 0, &out, 0, 1);
+        if c.softcap > 0.0 {
+            let sa = SoftcapArgs { n: c.vocab as u32, cap: c.softcap };
+            self.k(&enc, "softcap", &[Some((&out, 0))], &[(1, as_bytes(&sa))], [c.vocab.div_ceil(256), 1, 1], [256, 1, 1]);
+        }
+        self.gpu.end(cb, enc);
+        self.pos += tn;
         out.f32(0, c.vocab).to_vec()
     }
 }
