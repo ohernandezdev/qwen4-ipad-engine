@@ -11,7 +11,7 @@ most useful is a change that makes decoding faster without changing the tokens.
 | A run on a 16 GB iPad Pro (M4 or later) | Most Qwen4-35B experts fit in RAM there; still unmeasured |
 | A run on an iPad Air / mini, or an M1–M3 iPad | Shows where the 8 GB design breaks down |
 | Qwen3.5 on the iPad, Gemma 4 E2B / E4B anywhere | Supported by the engine, not measured yet |
-| Faster prefill | The first answer of Qwen4-35B waits ~23 s for a 223-token prompt |
+| Faster prefill | Qwen4-35B spends 20 s at load prefilling a 188-token system prompt |
 | Kernels that handle several tokens per dispatch | Faster prefill, and speculative decoding with the MTP head |
 | New quant types | A kernel in `Qwen4MatVec.metal` plus a CPU dequant in `native/q4core/src/quant.rs` |
 
