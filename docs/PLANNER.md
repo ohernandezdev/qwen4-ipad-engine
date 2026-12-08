@@ -76,7 +76,7 @@ Attention FLOPs over the context are ignored, which favours prefill at long cont
 
 ## Device assumptions and their sources
 
-| field | 8 GB / 256 GB (Omar's A2836) | source | replaced on device by |
+| field | 8 GB / 256 GB (the reference A2836) | source | replaced on device by |
 |---|---|---|---|
 | ramBandwidth | 120 GB/s | Apple tech specs, iPad Pro M4 (support.apple.com/119892) | `metal` probe, GPU read kernel |
 | flashBandwidth | 1.6 GB/s | forum JazzDisk runs on 256 GB M4 iPads: 1.58 to 1.66 GB/s (unverified) | `experts` probe, real expert reads |

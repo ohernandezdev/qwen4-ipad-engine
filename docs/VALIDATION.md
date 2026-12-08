@@ -1,6 +1,6 @@
 # How the phase-2 engine is validated
 
-Four independent checks back the decoding numbers in the README. Every check ran on Omar's
+Four independent checks back the decoding numbers in the README. Every check ran on the reference
 iPad (A2836, iPadOS 27.2.1) unless it says Linux.
 
 ## 1. Kernels vs gguf-py, on the M4
