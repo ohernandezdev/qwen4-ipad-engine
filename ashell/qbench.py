@@ -48,7 +48,7 @@ VERSION = 1
 
 def open_nocache(path):
     fd = os.open(path, os.O_RDONLY)
-    if sys.platform == "darwin" or platform.system() in ("Darwin", "iOS"):
+    if os.uname().sysname == "Darwin":
         try:
             import fcntl
             fcntl.fcntl(fd, F_NOCACHE, 1)
@@ -324,7 +324,7 @@ def probe_mem(job, prog, mm):
 
 
 def probe_metal(job, prog, mm):
-    if platform.system() not in ("Darwin", "iOS") and sys.platform != "darwin":
+    if os.uname().sysname != "Darwin":   # platform.system() says "iPadOS" on the iPad
         return {"skipped": "Metal needs Apple hardware"}
     import metal_probe
     kernels = os.path.join(HERE, "Qwen4Kernels.metal")

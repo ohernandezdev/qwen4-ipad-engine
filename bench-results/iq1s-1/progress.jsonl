@@ -1,0 +1,97 @@
+{"event": "start", "version": 1, "job": "iq1s-1", "resumed": [], "t": 1796693468.534}
+{"event": "probe_start", "probe": "env", "t": 1796693468.808}
+{"event": "probe_done", "probe": "env", "result": {"python": "3.13.1+", "platform": "iPadOS-27.2.1-iPad16,3-arm64-64bit", "machine": "iPad16,3", "uname": ["Darwin", "localhost", "27.2.0", "Darwin Kernel Version 27.2.0: Tue Oct 13 21:28:08 PDT 2026; root:xnu-13432.42.3~28/RELEASE_ARM64_T8132", "iPad16,3"], "cpu_count": 1, "tools": {"swift": false, "swiftc": false, "clang": true, "metal": false, "xcrun": false, "wasm": true}, "numpy": "2.3.1", "ctypes": true, "os_proc_available_memory": 5279546288, "hw.memsize": 7817756672, "hw.machine": "iPad16,3", "hw.model": "J717AP", "hw.physicalcpu": 9, "free_disk_bytes": 50380800000, "model": {"main_bytes": 9752076384, "engram_bytes": 11520258240, "expert_bytes_per_token": 231211008, "engram_row_bytes": 72, "layers": 40}}, "t": 1796693468.892}
+{"event": "probe_start", "probe": "seq", "t": 1796693468.892}
+{"event": "heartbeat", "probe": "seq", "bytes": 3372220416, "s": 2.004, "t": 1796693470.896}
+{"event": "heartbeat", "probe": "seq", "bytes": 6543114240, "s": 4.009, "t": 1796693472.901}
+{"event": "heartbeat", "probe": "seq", "bytes": 10015997952, "s": 6.011, "t": 1796693474.903}
+{"event": "heartbeat", "probe": "seq", "bytes": 13455327232, "s": 8.012, "t": 1796693476.904}
+{"event": "heartbeat", "probe": "seq", "bytes": 16919822336, "s": 10.016, "t": 1796693478.908}
+{"event": "heartbeat", "probe": "seq", "bytes": 20367540224, "s": 12.017, "t": 1796693480.909}
+{"event": "heartbeat", "probe": "seq", "bytes": 23781703680, "s": 14.019, "t": 1796693482.912}
+{"event": "heartbeat", "probe": "seq", "bytes": 27237810176, "s": 16.024, "t": 1796693484.917}
+{"event": "heartbeat", "probe": "seq", "bytes": 30677139456, "s": 18.026, "t": 1796693486.918}
+{"event": "probe_done", "probe": "seq", "result": {"bytes": 34091302912, "seconds": 20.002177749999646, "GBps": 1.704379559970694, "chunk": 8388608}, "t": 1796693488.894}
+{"event": "probe_start", "probe": "engram", "t": 1796693488.895}
+{"event": "heartbeat", "probe": "engram", "tokens": 32, "t": 1796693488.914}
+{"event": "heartbeat", "probe": "engram", "tokens": 64, "t": 1796693488.929}
+{"event": "heartbeat", "probe": "engram", "tokens": 96, "t": 1796693488.944}
+{"event": "heartbeat", "probe": "engram", "tokens": 128, "t": 1796693488.958}
+{"event": "heartbeat", "probe": "engram", "tokens": 160, "t": 1796693488.973}
+{"event": "heartbeat", "probe": "engram", "tokens": 192, "t": 1796693488.987}
+{"event": "heartbeat", "probe": "engram", "tokens": 224, "t": 1796693489.005}
+{"event": "heartbeat", "probe": "engram", "tokens": 256, "t": 1796693489.025}
+{"event": "probe_done", "probe": "engram", "result": {"tokens": 256, "reads_per_token": 16, "queue_depth": 16, "bytes": 294912, "seconds": 0.13017108299982283, "tokens_per_s": 1966.6426221586282, "reads_per_s": 31466.28195453805, "token_latency_ms_p50": 0.4527080000116257, "token_latency_ms_p99": 1.2714170002254832}, "t": 1796693489.026}
+{"event": "probe_start", "probe": "experts", "t": 1796693489.026}
+{"event": "heartbeat", "probe": "experts", "tokens": 1, "last_ms": 209.46, "t": 1796693489.235}
+{"event": "heartbeat", "probe": "experts", "tokens": 2, "last_ms": 168.61, "t": 1796693489.404}
+{"event": "heartbeat", "probe": "experts", "tokens": 3, "last_ms": 148.35, "t": 1796693489.553}
+{"event": "heartbeat", "probe": "experts", "tokens": 4, "last_ms": 157.81, "t": 1796693489.71}
+{"event": "heartbeat", "probe": "experts", "tokens": 5, "last_ms": 153.35, "t": 1796693489.864}
+{"event": "heartbeat", "probe": "experts", "tokens": 6, "last_ms": 139.29, "t": 1796693490.003}
+{"event": "heartbeat", "probe": "experts", "tokens": 7, "last_ms": 134.81, "t": 1796693490.138}
+{"event": "heartbeat", "probe": "experts", "tokens": 8, "last_ms": 133.08, "t": 1796693490.271}
+{"event": "heartbeat", "probe": "experts", "tokens": 9, "last_ms": 138.63, "t": 1796693490.41}
+{"event": "heartbeat", "probe": "experts", "tokens": 10, "last_ms": 137.44, "t": 1796693490.548}
+{"event": "heartbeat", "probe": "experts", "tokens": 11, "last_ms": 134.44, "t": 1796693490.682}
+{"event": "heartbeat", "probe": "experts", "tokens": 12, "last_ms": 129.81, "t": 1796693490.812}
+{"event": "heartbeat", "probe": "experts", "tokens": 13, "last_ms": 134.86, "t": 1796693490.947}
+{"event": "heartbeat", "probe": "experts", "tokens": 14, "last_ms": 134.81, "t": 1796693491.082}
+{"event": "heartbeat", "probe": "experts", "tokens": 15, "last_ms": 132.61, "t": 1796693491.214}
+{"event": "heartbeat", "probe": "experts", "tokens": 16, "last_ms": 139.41, "t": 1796693491.354}
+{"event": "heartbeat", "probe": "experts", "tokens": 17, "last_ms": 138.5, "t": 1796693491.493}
+{"event": "heartbeat", "probe": "experts", "tokens": 18, "last_ms": 136.08, "t": 1796693491.629}
+{"event": "heartbeat", "probe": "experts", "tokens": 19, "last_ms": 135.56, "t": 1796693491.764}
+{"event": "heartbeat", "probe": "experts", "tokens": 20, "last_ms": 128.67, "t": 1796693491.893}
+{"event": "heartbeat", "probe": "experts", "tokens": 21, "last_ms": 134.64, "t": 1796693492.028}
+{"event": "heartbeat", "probe": "experts", "tokens": 22, "last_ms": 139.94, "t": 1796693492.168}
+{"event": "heartbeat", "probe": "experts", "tokens": 23, "last_ms": 131.83, "t": 1796693492.3}
+{"event": "heartbeat", "probe": "experts", "tokens": 24, "last_ms": 138.24, "t": 1796693492.438}
+{"event": "heartbeat", "probe": "experts", "tokens": 25, "last_ms": 134.73, "t": 1796693492.573}
+{"event": "heartbeat", "probe": "experts", "tokens": 26, "last_ms": 129.06, "t": 1796693492.702}
+{"event": "heartbeat", "probe": "experts", "tokens": 27, "last_ms": 133.4, "t": 1796693492.836}
+{"event": "heartbeat", "probe": "experts", "tokens": 28, "last_ms": 128.72, "t": 1796693492.964}
+{"event": "heartbeat", "probe": "experts", "tokens": 29, "last_ms": 134.06, "t": 1796693493.098}
+{"event": "heartbeat", "probe": "experts", "tokens": 30, "last_ms": 132.98, "t": 1796693493.231}
+{"event": "heartbeat", "probe": "experts", "tokens": 31, "last_ms": 128.78, "t": 1796693493.36}
+{"event": "heartbeat", "probe": "experts", "tokens": 32, "last_ms": 133.83, "t": 1796693493.494}
+{"event": "probe_done", "probe": "experts", "result": {"tokens": 32, "queue_depth": 16, "bytes": 7398752256, "seconds": 4.468361582999933, "GBps": 1.6558087608999372, "tokens_per_s": 7.161461624266337, "token_ms_p50": 134.80800000024828, "token_ms_p99": 209.46458299977166, "expert_bytes_per_token": 231211008, "note": "flash-side upper bound for expert-stream decode; no compute, uniform random routing, no expert cache"}, "t": 1796693493.495}
+{"event": "probe_start", "probe": "replay", "t": 1796693493.495}
+{"event": "heartbeat", "probe": "replay", "tokens": 1, "last_ms": 133.48, "t": 1796693493.629}
+{"event": "heartbeat", "probe": "replay", "tokens": 2, "last_ms": 129.43, "t": 1796693493.758}
+{"event": "heartbeat", "probe": "replay", "tokens": 3, "last_ms": 135.44, "t": 1796693493.894}
+{"event": "heartbeat", "probe": "replay", "tokens": 4, "last_ms": 132.67, "t": 1796693494.026}
+{"event": "heartbeat", "probe": "replay", "tokens": 5, "last_ms": 134.14, "t": 1796693494.161}
+{"event": "heartbeat", "probe": "replay", "tokens": 6, "last_ms": 138.9, "t": 1796693494.3}
+{"event": "heartbeat", "probe": "replay", "tokens": 7, "last_ms": 135.16, "t": 1796693494.435}
+{"event": "heartbeat", "probe": "replay", "tokens": 8, "last_ms": 133.83, "t": 1796693494.569}
+{"event": "heartbeat", "probe": "replay", "tokens": 9, "last_ms": 138.11, "t": 1796693494.707}
+{"event": "heartbeat", "probe": "replay", "tokens": 10, "last_ms": 132.4, "t": 1796693494.839}
+{"event": "heartbeat", "probe": "replay", "tokens": 11, "last_ms": 135.88, "t": 1796693494.975}
+{"event": "heartbeat", "probe": "replay", "tokens": 12, "last_ms": 137.22, "t": 1796693495.113}
+{"event": "heartbeat", "probe": "replay", "tokens": 13, "last_ms": 132.99, "t": 1796693495.246}
+{"event": "heartbeat", "probe": "replay", "tokens": 14, "last_ms": 136.04, "t": 1796693495.382}
+{"event": "heartbeat", "probe": "replay", "tokens": 15, "last_ms": 136.87, "t": 1796693495.519}
+{"event": "heartbeat", "probe": "replay", "tokens": 16, "last_ms": 138.8, "t": 1796693495.658}
+{"event": "heartbeat", "probe": "replay", "tokens": 17, "last_ms": 137.71, "t": 1796693495.796}
+{"event": "heartbeat", "probe": "replay", "tokens": 18, "last_ms": 124.26, "t": 1796693495.92}
+{"event": "heartbeat", "probe": "replay", "tokens": 19, "last_ms": 131.96, "t": 1796693496.052}
+{"event": "heartbeat", "probe": "replay", "tokens": 20, "last_ms": 137.16, "t": 1796693496.189}
+{"event": "heartbeat", "probe": "replay", "tokens": 21, "last_ms": 135.31, "t": 1796693496.325}
+{"event": "heartbeat", "probe": "replay", "tokens": 22, "last_ms": 141.77, "t": 1796693496.466}
+{"event": "heartbeat", "probe": "replay", "tokens": 23, "last_ms": 138.0, "t": 1796693496.605}
+{"event": "heartbeat", "probe": "replay", "tokens": 24, "last_ms": 130.64, "t": 1796693496.735}
+{"event": "heartbeat", "probe": "replay", "tokens": 25, "last_ms": 133.46, "t": 1796693496.869}
+{"event": "heartbeat", "probe": "replay", "tokens": 26, "last_ms": 131.7, "t": 1796693497.001}
+{"event": "heartbeat", "probe": "replay", "tokens": 27, "last_ms": 137.35, "t": 1796693497.138}
+{"event": "heartbeat", "probe": "replay", "tokens": 28, "last_ms": 133.82, "t": 1796693497.272}
+{"event": "heartbeat", "probe": "replay", "tokens": 29, "last_ms": 124.39, "t": 1796693497.396}
+{"event": "heartbeat", "probe": "replay", "tokens": 30, "last_ms": 135.98, "t": 1796693497.532}
+{"event": "heartbeat", "probe": "replay", "tokens": 31, "last_ms": 132.57, "t": 1796693497.665}
+{"event": "heartbeat", "probe": "replay", "tokens": 32, "last_ms": 133.03, "t": 1796693497.798}
+{"event": "probe_done", "probe": "replay", "result": {"tokens": 32, "queue_depth": 16, "bytes": 7398789120, "seconds": 4.303178916999968, "GBps": 1.7193775259426551, "tokens_per_s": 7.43636288827826, "token_ms_p50": 135.15829200014196, "token_ms_p99": 141.77279099976658, "expert_bytes_per_token": 231211008, "note": "flash-side upper bound for expert-stream decode; no compute, uniform random routing, no expert cache"}, "t": 1796693497.799}
+{"event": "probe_start", "probe": "mem", "t": 1796693497.799}
+{"event": "probe_done", "probe": "mem", "result": {"bytes_per_rep": 268435456, "reps": 1236, "GBps": 66.30472640702938, "note": "single-thread CPU read bandwidth; GPU bandwidth needs the Metal path"}, "t": 1796693502.842}
+{"event": "probe_start", "probe": "metal", "t": 1796693502.844}
+{"event": "probe_done", "probe": "metal", "result": {"skipped": "Metal needs Apple hardware"}, "t": 1796693502.844}
+{"event": "done", "t": 1796693502.844}

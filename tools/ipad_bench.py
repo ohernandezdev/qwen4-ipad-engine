@@ -125,9 +125,12 @@ async def set_trigger(dev, on):
     if on:
         lines += [MARK_BEGIN, TRIGGER_LINE, MARK_END]
     new = "\n".join(lines) + ("\n" if lines else "")
-    if new != cur:
-        if not new and not cur:
-            return
+    if new == cur:
+        return
+    if not new:
+        # a-Shell had no .profile of its own before us: remove it rather than leave an empty file
+        await dev.call("rm", PROFILE)
+    else:
         await dev.write(PROFILE, new.encode())
 
 
