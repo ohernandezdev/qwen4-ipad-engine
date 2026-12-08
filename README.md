@@ -53,23 +53,27 @@ Full video: <a href="demo/qwen4-ipad-demo.mp4"><code>demo/qwen4-ipad-demo.mp4</c
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph PC["Linux PC"]
-    Pi["Pi or any OpenAI client"]
+    direction LR
+    Pi["Pi, or any OpenAI client"]
     Drv["tools/ipad_bench.py<br/>push · launch · pull"]
   end
-  subgraph IPAD["iPad Pro M4 · 8 GB · a-Shell"]
-    Srv["engine/chat_server.py<br/>/v1/chat/completions"]
-    Eng["engine/forward_gpu.py<br/>Python + numpy + ctypes"]
+  subgraph IPAD["iPad Pro M4 · 8 GB RAM · a-Shell app"]
+    direction TB
+    Srv["chat_server.py<br/>OpenAI-compatible API"]
+    Eng["forward_gpu.py<br/>Python + numpy + ctypes"]
     GPU["Metal GPU<br/>kernels compiled on the device"]
     Cache["expert cache<br/>2.9 GB of RAM"]
+    Flash[("flash storage<br/>9.75 GB weights · 11.5 GB Engram")]
+    Srv --> Eng
+    Eng -- "~44 command buffers per token" --> GPU
+    Flash -- "experts on a cache miss" --> Cache
+    Cache --> GPU
+    Flash -- "16 Engram rows per token" --> Eng
   end
-  Flash[("flash storage<br/>9.75 GB weights<br/>11.5 GB Engram table")]
-  Pi -- "HTTP over USB (usbmux)" --> Srv
+  Pi -- "HTTP over USB" --> Srv
   Drv -- "files + launch over USB" --> Eng
-  Srv --> Eng --> GPU
-  Flash -- "experts on cache miss" --> Cache --> GPU
-  Flash -- "16 Engram rows per token" --> Eng
 ```
 
 One decode step runs 40 layers: 30 Gated DeltaNet layers and 10 sparse-attention layers.
@@ -114,7 +118,9 @@ P=~/.local/share/pipx/venvs/pymobiledevice3/bin/python
 # 1. model: Unsloth UD-IQ1_S, pinned revision (21.3 GB)
 R=252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c; D=~/models/qwen4-35b-a3b-gguf/UD-IQ1_S
 for p in 1 2; do f=Qwen4-35B-A3B-UD-IQ1_S-0000$p-of-00002.gguf
-  curl -fL -C - --create-dirs -o $D/$f https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/$R/UD-IQ1_S/$f; done
+  curl -fL -C - --create-dirs -o $D/$f \
+    https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/$R/UD-IQ1_S/$f
+done
 
 # 2. copy the model and the engine to the iPad over USB (~10 min)
 $P tools/ipad_bench.py push --main $D/*00001-of-00002.gguf --engram $D/*00002-of-00002.gguf
