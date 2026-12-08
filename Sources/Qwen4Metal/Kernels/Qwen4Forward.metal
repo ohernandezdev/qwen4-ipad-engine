@@ -196,6 +196,28 @@ kernel void norm_gated(device const float *o [[buffer(0)]],
     y[size_t(r) * a.S + i] = v * rsqrt(tot / float(a.S) + a.eps) * w[i] / (1.0f + exp(-zz));
 }
 
+// Qwen3.5 GDN output gate: silu(z) instead of Qwen4's sigmoid(z) (llama.cpp qwen4exp.cpp build_norm_gated)
+kernel void norm_gated_silu(device const float *o [[buffer(0)]],
+                       device const float *w [[buffer(1)]],
+                       device const float *z [[buffer(2)]],
+                       device float *y       [[buffer(3)]],
+                       constant NormGatedArgs &a [[buffer(4)]],
+                       uint r    [[threadgroup_position_in_grid]],
+                       uint i    [[thread_position_in_threadgroup]],
+                       uint lane [[thread_index_in_simdgroup]],
+                       uint sg   [[simdgroup_index_in_threadgroup]]) {
+    threadgroup float part[8];
+    const uint t = r / a.nv, h = r % a.nv;
+    const float v = o[size_t(r) * a.S + i];
+    float s = simd_sum(v * v);
+    if (lane == 0) part[sg] = s;
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    float tot = 0.0f;
+    for (uint k = 0; k < (a.S + 31) / 32; ++k) tot += part[k];
+    const float zz = z[size_t(t) * a.z_stride + a.z_off + h * a.S + i];
+    y[size_t(r) * a.S + i] = v * rsqrt(tot / float(a.S) + a.eps) * w[i] * zz / (1.0f + exp(-zz));
+}
+
 // RMS-norm each head then NEOX-rotate its first n_rot dims (IMRoPE with equal
 // t/h/w positions). Row r = token t * heads + head; input stride per head
 // `in_stride`, per token `tok_in`; writes y[t][head][hd] at y + out_base_tok*... .

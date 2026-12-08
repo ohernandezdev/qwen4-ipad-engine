@@ -450,7 +450,8 @@ impl Engine {
                &[(5, as_bytes(&a))], [c.ssm_nv, 1, 1], [c.ssm_dk, 1, 1]);
         let wn = self.wf(&format!("{p}ssm_norm.weight"));
         let a = NormGatedArgs { s: c.ssm_dv as u32, nv: c.ssm_nv as u32, z_stride: zs as u32, z_off: ch as u32, eps: c.eps };
-        self.k(enc, "norm_gated", &[Some((&gdn, 0)), Some((&wn, 0)), Some((&qkvz, 0)), Some((&y, 0))], &[(4, as_bytes(&a))],
+        let ng = if c.arch == Arch::Qwen35 { "norm_gated_silu" } else { "norm_gated" };
+        self.k(enc, ng, &[Some((&gdn, 0)), Some((&wn, 0)), Some((&qkvz, 0)), Some((&y, 0))], &[(4, as_bytes(&a))],
                [tn * c.ssm_nv, 1, 1], [c.ssm_dv, 1, 1]);
         self.mv(enc, &format!("{p}ssm_out.weight"), &y, 0, &blk, 0, tn);
     }
