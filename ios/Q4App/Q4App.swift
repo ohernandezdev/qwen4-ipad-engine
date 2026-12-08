@@ -286,7 +286,10 @@ struct RootView: View {
             c.add([Seg(text: " bench: 69-token prompt, 64 new tokens (greedy)", color: Ink.green)])
             benchLog = { s in onMain { c.add([Seg(text: " " + s, color: Ink.gray)]) } }
             Thread.detachNewThread {
-                let js = benchPrompt.withUnsafeBufferPointer { ids in
+                // `--ids a,b,c` overrides the prompt (token ids of the model's own vocabulary)
+                let prompt: [UInt32] = args.firstIndex(of: "--ids").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
+                    .map { $0.split(separator: ",").compactMap { UInt32($0) } } ?? benchPrompt
+                let js = prompt.withUnsafeBufferPointer { ids in
                     rustString(q4_bench(mainPath, engramPath, ids.baseAddress, ids.count, 64, benchCacheMB, 700, benchCB))
                 }
                 print("[bench-json] \(js)")
