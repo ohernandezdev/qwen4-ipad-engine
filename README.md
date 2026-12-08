@@ -49,16 +49,16 @@ token for token against llama.cpp.
 
 <img src="docs/turbina-qwen4-tasks.gif" alt="Qwen4-35B-A3B on the same iPad answering the same five tasks" width="820">
 
-<sub>Qwen4-35B-A3B on the same iPad with the same five prompts, real time. The 23-second pause
-before the first answer is the 223-token prompt going through the MoE while the experts are
-read from flash. Video: <a href="demo/turbina-qwen4-tasks.mp4"><code>demo/turbina-qwen4-tasks.mp4</code></a></sub>
+<sub>Qwen4-35B-A3B on the same iPad with the same five prompts, real time. The 188-token system
+prompt is prefilled while the model loads (20 s, the `prompt` row on screen), so the first
+answer starts after ~6 s. Markdown in the answers is rendered. Video: <a href="demo/turbina-qwen4-tasks.mp4"><code>demo/turbina-qwen4-tasks.mp4</code></a></sub>
 
 | | Nemotron 3.5 Bolt E4B | Qwen4-35B-A3B |
 |---|---|---|
-| decode, average over the 5 tasks | 18.0 tok/s | 15.0 tok/s |
-| time to the first answer | ~5 s | ~23 s |
+| decode, average over the 5 tasks | 18.0 tok/s | 15.2 tok/s |
+| time to the first answer | ~5 s (system prompt included) | ~6 s (system prompt prefilled at load: 20 s) |
 | later answers start after | ~1 s | 2 to 4 s |
-| answers | short and correct; the budget adds up to 100 % | longer and richer, in Markdown; the budget adds up to 90 % |
+| answers | short and correct; the budget adds up to 100 % | longer and richer, with Markdown; the budget adds up to 90 % |
 
 ## How it works
 
@@ -161,8 +161,9 @@ runs the same chat on the Mac's GPU. The Nemotron SHA-256 is
 - [x] Native Rust + Metal engine and iPad app: Qwen4-35B at 15.5 tok/s
 - [x] More models: Qwen3.5 (validated on the Mac) and the Gemma 4 architecture with NVIDIA Nemotron 3.5 Bolt E4B (iPad, 18.5 tok/s)
 - [x] Interactive chat in the app with a model picker
-- [ ] Render Markdown in the chat
-- [ ] Faster prefill (the first answer of Qwen4-35B waits ~23 s)
+- [x] Markdown rendered in the chat
+- [x] System prompt prefilled at load: Qwen4-35B's first answer starts after ~6 s instead of ~23 s
+- [ ] Faster prefill (the system prompt still takes 20 s at load for Qwen4-35B)
 - [ ] Qwen3.5 measured on the iPad, Gemma 4 E2B / E4B tested
 - [ ] Measured runs on 16 GB iPads and other Apple chips: [help wanted](CONTRIBUTING.md)
 
