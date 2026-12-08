@@ -284,6 +284,20 @@ Three things stop the server, all outside the engine:
   `max_completion_tokens: 1`. `models.json` therefore declares 8192. The server still
   enforces the engine's real 2048-token context and returns an error past it.
 
+### On-device terminal demo
+
+`engine/demo_tui.py` runs a scripted chat directly in a-Shell, on the iPad's own screen. The
+boot log, speeds and cache hits on screen are measured live; only the questions are fixed.
+It needs no PC once the engine and the model are on the iPad, so it also runs in airplane
+mode. In a-Shell:
+
+```sh
+cd ~/Documents/qbench && python3 engine/demo_tui.py
+```
+
+From the PC: `$P tools/ipad_bench.py run --job-id demo --script engine/demo_tui.py --until-log "'done'"`.
+To record it, use iPadOS screen recording (Control Center), or film the iPad in landscape.
+
 ### Pi as the harness
 
 `demo/pi-agent/models.json` is a separate Pi agent directory, so your own Pi configuration
