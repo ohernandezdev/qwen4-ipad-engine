@@ -9,7 +9,7 @@ iPad. It is the one that has actually been run.
 
 | route | needs | measures | status |
 |---|---|---|---|
-| **A. a-Shell + USB from Linux** | a-Shell (App Store, installed), USB cable, Developer Mode on | flash bandwidth and IOPS, expert-stream replay tok/s, app memory budget, CPU memory bandwidth, **Metal kernels compiled and checked on the M4 GPU** (through ctypes) | working; results in `bench-results/` |
+| **A. a-Shell + USB from Linux** | a-Shell (App Store, installed), USB cable, Developer Mode on | flash bandwidth and IOPS, expert-stream replay tok/s, app memory budget, CPU memory bandwidth, **Metal kernels compiled and checked on the M4 GPU** (through ctypes) | **run on 2026-12-08**; results in `bench-results/`, summary in README |
 | B. Swift Playgrounds on iPad | — | — | **ruled out**: the App Store lists Swift Playgrounds as Mac-only for Omar's account (checked 2026-12-08) |
 | C. Xcode on a Mac (fallback) | Mac with Xcode 16+, Apple ID | everything in A plus `qbench selftest` from Swift | documented below, not run |
 
@@ -126,8 +126,8 @@ margin: UD-IQ2_XS is 12.95 + 11.52 GB, so with UD-IQ1_S still on the iPad run
 
 ## Route C: Xcode on a Mac (fallback, not run)
 
-1. `brew install xcodegen`, then generate an app wrapper. The package itself builds as-is:
-   `swift build` for macOS, and Xcode opens `Package.swift` directly.
+1. The package builds as-is: `swift build` for macOS, and Xcode opens `Package.swift`
+   directly. An iOS app wrapper is needed to run on the iPad:
 2. In Xcode: File > New > Project > iOS App "QBench" (SwiftUI). Add the local package
    (`File > Add Package Dependencies > Add Local…`, this repo) and link `Qwen4Core` and
    `Qwen4Metal`.
