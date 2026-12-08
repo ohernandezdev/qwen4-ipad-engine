@@ -1,0 +1,8 @@
+[package]
+name = "q4core"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "Qwen4-35B-A3B model core: GGUF mmap, config, tokenizer, sampling (no Metal, tested on Linux)"
+
+[dependencies]
