@@ -159,7 +159,7 @@ runs the same chat on the Mac's GPU. The Nemotron SHA-256 is
 - [x] End-to-end decode on the iPad, validated against llama.cpp and an f32 reference (phase 2)
 - [x] 8.81 → 13.45 tok/s in Python, exact MTP speculative decoding, chat server (phase 3)
 - [x] Native Rust + Metal engine and iPad app: Qwen4-35B at 15.5 tok/s
-- [x] More models: Qwen3.5 (Mac) and NVIDIA Nemotron 3.5 Bolt / Gemma 4 (iPad, 18.5 tok/s)
+- [x] More models: Qwen3.5 (validated on the Mac) and the Gemma 4 architecture with NVIDIA Nemotron 3.5 Bolt E4B (iPad, 18.5 tok/s)
 - [x] Interactive chat in the app with a model picker
 - [ ] Render Markdown in the chat
 - [ ] Faster prefill (the first answer of Qwen4-35B waits ~23 s)
