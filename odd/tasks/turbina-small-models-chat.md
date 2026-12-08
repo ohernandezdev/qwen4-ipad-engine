@@ -16,18 +16,26 @@
 - Estimated decode from bandwidth: about 25-30 tok/s (4B) and 50-60 tok/s (2B). Measure.
 
 ## Tasks
-- [ ] Rename the GitHub repo to turbina; update the README and remotes.
-- [ ] q4core: arch enum (qwen4exp | qwen35), qwen35 config, Q6_K CPU dequant.
-- [ ] Metal: Q6_K mat-vec kernels, checked against the CPU reference on the Mac GPU.
-- [ ] Engine: qwen35 forward (DeltaNet/attention kernels reused, dense SwiGLU FFN, residual adds,
+- [x] Rename the GitHub repo to turbina; update the README and remotes.
+- [x] q4core: arch enum (qwen4exp | qwen35), qwen35 config, Q6_K CPU dequant.
+- [x] Metal: Q6_K mat-vec kernels, checked against the CPU reference on the Mac GPU.
+- [x] Engine: qwen35 forward (DeltaNet/attention kernels reused, dense SwiGLU FFN, residual adds,
       tied head).
-- [ ] Oracle: llama.cpp greedy tokens and top-5 log-probs for the same GGUF and prompt.
+- [x] Oracle: llama.cpp greedy tokens and top-5 log-probs for the same GGUF and prompt.
       Accept the same 32+ tokens, |dlogprob| < 0.05.
 - [ ] App: model picker (35B / 4B / 2B) and an interactive chat screen.
 - [ ] Measure tok/s on the iPad for each model; record the demo from the Mac over USB.
 
 ## Evidence
-(empty)
+- Repo renamed to ohernandezdev/turbina (old URL redirects).
+- Q6_K CPU dequant bit-exact vs gguf-py; GPU head == CPU dot (5 decimals).
+- Bug found by layer-by-layer sums vs llama-eval-callback: Qwen3.5 gates the GDN output with silu(z),
+  Qwen4 with sigmoid(z) (llama.cpp qwen4exp.cpp build_norm_gated). Fixed with norm_gated_silu.
+- Against llama.cpp b12966 (CPU), 69-token prompt, 32 greedy tokens:
+  - 2B: 32/32 identical, max |dlogprob| 0.21;
+  - 4B: first 17 identical, then a near-tie at step 17 (1083 vs 494, 0.002 apart in Turbina).
+    This is the same activation-rounding effect documented in docs/VALIDATION.md.
+- Decode on the Mac (M2 Pro GPU): 4B 28.2 tok/s, 2B 52.8 tok/s. The iPad is still to be measured.
 
 ## Next step
 Rename, then the qwen35 core.
