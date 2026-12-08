@@ -71,6 +71,34 @@ impl Session {
         Ok(Session { eng, tok, stop, ubatch: 64, messages: Vec::new(), info })
     }
 
+    fn render_ids(&self, messages: &[(String, String)]) -> Vec<u32> {
+        let msgs: Vec<Msg> = messages.iter().map(|(r, c)| Msg { role: r, content: c }).collect();
+        let prompt = if self.tok.gemma { render_chat_gemma(&msgs) } else { render_chat(&msgs, "off") };
+        self.tok.encode(&prompt, true)
+    }
+
+    /// Prefill the part of the prompt that every turn shares (the system prompt) before the user
+    /// asks anything, so the first answer only processes the question. The shared part is the
+    /// common prefix of the prompts for two different questions, minus 2 tokens of margin at the
+    /// tokenizer boundary. Returns (tokens, seconds).
+    pub fn prime(&mut self) -> (usize, f64) {
+        objc2::rc::autoreleasepool(|_| {
+            let with = |q: &str| {
+                let mut m = self.messages.clone();
+                m.push(("user".into(), q.into()));
+                self.render_ids(&m)
+            };
+            let (a, b) = (with("A"), with("B"));
+            let n = a.iter().zip(&b).take_while(|(x, y)| x == y).count().saturating_sub(2);
+            let t = Instant::now();
+            self.eng.reset();
+            for chunk in a[..n].chunks(self.ubatch) {
+                self.eng.forward(chunk);
+            }
+            (n, t.elapsed().as_secs_f64())
+        })
+    }
+
     /// Generate the assistant reply to the current messages; `on_text` receives decoded pieces.
     pub fn generate(&mut self, max_tokens: usize, on_text: &mut dyn FnMut(&str)) -> (String, TurnStats) {
         objc2::rc::autoreleasepool(|_| self.generate_inner(max_tokens, on_text))
@@ -80,9 +108,7 @@ impl Session {
         let ctx = self.eng.max_ctx;
         let max_tokens = max_tokens.min(ctx / 2);
         let ids = loop {
-            let msgs: Vec<Msg> = self.messages.iter().map(|(r, c)| Msg { role: r, content: c }).collect();
-            let prompt = if self.tok.gemma { render_chat_gemma(&msgs) } else { render_chat(&msgs, "off") };
-            let ids = self.tok.encode(&prompt, true);
+            let ids = self.render_ids(&self.messages);
             // context full: forget the oldest exchange (the system prompt and the last question stay)
             let first = self.messages.iter().position(|(r, _)| r != "system" && r != "developer");
             match first {
