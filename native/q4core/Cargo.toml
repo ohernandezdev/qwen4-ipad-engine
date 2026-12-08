@@ -6,3 +6,7 @@ license.workspace = true
 description = "Qwen4-35B-A3B model core: GGUF mmap, config, tokenizer, sampling (no Metal, tested on Linux)"
 
 [dependencies]
+fancy-regex = "0.21.0"
+
+[dev-dependencies]
+serde_json = "1.0.157"

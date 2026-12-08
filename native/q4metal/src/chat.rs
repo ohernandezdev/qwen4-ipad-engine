@@ -1,0 +1,124 @@
+//! Chat session over the Rust engine: Qwen4 chat template, prefix reuse across turns, greedy
+//! generation with streamed text. Port of engine/chat_server.py Engine.generate.
+use crate::engine::Engine;
+use q4core::model::Model;
+use q4core::tokenizer::{render_chat, Msg, Tokenizer};
+use std::collections::HashSet;
+use std::time::Instant;
+
+pub struct Session {
+    pub eng: Engine,
+    pub tok: Tokenizer,
+    stop: HashSet<u32>,
+    ubatch: usize,
+    pub messages: Vec<(String, String)>,
+    pub info: String,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct TurnStats {
+    pub prompt_tokens: usize,
+    pub prefill_tokens: usize,
+    pub prefill_s: f64,
+    pub completion_tokens: usize,
+    pub decode_s: f64,
+    pub cache_hit_rate: f64,
+}
+
+impl TurnStats {
+    pub fn json(&self) -> String {
+        let dec = if self.completion_tokens > 0 { self.completion_tokens as f64 / self.decode_s } else { 0.0 };
+        format!("{{\"prompt_tokens\":{},\"prefill_tokens\":{},\"prefill_s\":{:.4},\"completion_tokens\":{},\"decode_s\":{:.4},\"decode_tok_s\":{:.3},\"ms_per_token\":{:.2},\"cache_hit_rate\":{:.4}}}",
+                self.prompt_tokens, self.prefill_tokens, self.prefill_s, self.completion_tokens, self.decode_s, dec,
+                if self.completion_tokens > 0 { 1e3 * self.decode_s / self.completion_tokens as f64 } else { 0.0 }, self.cache_hit_rate)
+    }
+}
+
+impl Session {
+    /// Load the model, compile the kernels, preload dense weights and size the expert cache.
+    /// `log(step, seconds, detail)` is called after each step.
+    pub fn open(main: &str, engram: &str, cache_mb: i64, headroom_mb: u64, log: &dyn Fn(&str, f64, &str)) -> Result<Session, String> {
+        let t = Instant::now();
+        let m = Model::open(main.as_ref(), engram.as_ref()).map_err(|e| e.to_string())?;
+        let gb = |p: &str| std::fs::metadata(p).map(|md| md.len() as f64 / 1e9).unwrap_or(0.0);
+        log("weights", t.elapsed().as_secs_f64(), &format!("main.gguf {:.2} GB + engram.gguf {:.2} GB, read from flash", gb(main), gb(engram)));
+        let t = Instant::now();
+        let tok = Tokenizer::from_gguf(&m.main)?;
+        log("tokenizer", t.elapsed().as_secs_f64(), &format!("{} tokens (Rust BPE)", tok.tokens.len()));
+        let t = Instant::now();
+        let mut eng = Engine::new(m, 64, 2048)?;
+        let lines = crate::engine::gpu_source().lines().count();
+        log("metal", t.elapsed().as_secs_f64(), &format!("{} · {} lines of Metal compiled on the device in {:.2} s", eng.gpu.name, lines, eng.gpu.compile_s));
+        let t = Instant::now();
+        let resident = eng.preload();
+        log("resident", t.elapsed().as_secs_f64(), &format!("{:.2} GB of dense weights on the GPU", resident as f64 / 1e9));
+        let t = Instant::now();
+        let avail = crate::available_memory();
+        let cache = if cache_mb < 0 { avail.saturating_sub(headroom_mb << 20) } else { (cache_mb as u64) << 20 };
+        eng.set_cache(cache);
+        log("memory", t.elapsed().as_secs_f64(), &format!("{:.1} GB available · expert cache {:.1} GB", avail as f64 / 1e9, eng.stats.cache_bytes as f64 / 1e9));
+        let v = &tok.vocab;
+        let stop: HashSet<u32> = ["<|im_end|>", "<|endoftext|>"].iter().filter_map(|s| v.get(*s).copied()).chain(tok.eos).collect();
+        let info = format!("{{\"gpu\":{:?},\"resident_bytes\":{resident},\"cache_bytes\":{},\"avail\":{avail}}}", eng.gpu.name, eng.stats.cache_bytes);
+        Ok(Session { eng, tok, stop, ubatch: 64, messages: Vec::new(), info })
+    }
+
+    /// Generate the assistant reply to the current messages; `on_text` receives decoded pieces.
+    pub fn generate(&mut self, max_tokens: usize, on_text: &mut dyn FnMut(&str)) -> (String, TurnStats) {
+        objc2::rc::autoreleasepool(|_| self.generate_inner(max_tokens, on_text))
+    }
+
+    fn generate_inner(&mut self, max_tokens: usize, on_text: &mut dyn FnMut(&str)) -> (String, TurnStats) {
+        let msgs: Vec<Msg> = self.messages.iter().map(|(r, c)| Msg { role: r, content: c }).collect();
+        let ids = self.tok.encode(&render_chat(&msgs, "off"), true);
+        let hist = self.eng.history.clone();
+        let todo: Vec<u32> = if hist.len() < ids.len() && ids[..hist.len()] == hist[..] {
+            ids[hist.len()..].to_vec()
+        } else {
+            self.eng.reset();
+            ids.clone()
+        };
+        let (h0, m0) = (self.eng.stats.cache_hits, self.eng.stats.cache_misses);
+        let t0 = Instant::now();
+        let mut logits = Vec::new();
+        for chunk in todo.chunks(self.ubatch) {
+            logits = self.eng.forward(chunk);
+        }
+        let t1 = Instant::now();
+        let mut out_ids: Vec<u32> = Vec::new();
+        let mut pending: Vec<u8> = Vec::new();
+        let mut text = String::new();
+        while out_ids.len() < max_tokens {
+            let nxt = logits.iter().enumerate().fold((0usize, f32::NEG_INFINITY), |b, (i, &v)| if v > b.1 { (i, v) } else { b }).0 as u32;
+            if self.stop.contains(&nxt) {
+                break;
+            }
+            out_ids.push(nxt);
+            pending.extend(self.tok.token_bytes(nxt));
+            // emit the longest valid UTF-8 prefix; keep an incomplete trailing sequence for the next token
+            let valid = match std::str::from_utf8(&pending) {
+                Ok(_) => pending.len(),
+                Err(e) if e.error_len().is_none() => e.valid_up_to(),
+                Err(_) => pending.len(),
+            };
+            if valid > 0 {
+                let piece = String::from_utf8_lossy(&pending[..valid]).into_owned();
+                pending.drain(..valid);
+                text.push_str(&piece);
+                on_text(&piece);
+            }
+            logits = self.eng.forward(&[nxt]);
+        }
+        let t2 = Instant::now();
+        let (h, mm) = (self.eng.stats.cache_hits - h0, self.eng.stats.cache_misses - m0);
+        let st = TurnStats {
+            prompt_tokens: ids.len(),
+            prefill_tokens: todo.len(),
+            prefill_s: (t1 - t0).as_secs_f64(),
+            completion_tokens: out_ids.len(),
+            decode_s: (t2 - t1).as_secs_f64(),
+            cache_hit_rate: if h + mm > 0 { h as f64 / (h + mm) as f64 } else { 0.0 },
+        };
+        (text, st)
+    }
+}

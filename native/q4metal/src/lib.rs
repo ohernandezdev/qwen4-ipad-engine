@@ -1,6 +1,8 @@
 //! Metal host for the Qwen4 engine (port of engine/forward_gpu.py). Builds on Apple targets only;
 //! `cargo check --target aarch64-apple-ios` validates it on Linux.
 #[cfg(target_vendor = "apple")]
+pub mod chat;
+#[cfg(target_vendor = "apple")]
 pub mod engine;
 #[cfg(target_vendor = "apple")]
 pub mod rt;

@@ -80,3 +80,25 @@ mod serde_like {
         }
     }
 }
+
+#[test]
+fn tokenizer_matches_python() {
+    let Some(m) = model() else { return };
+    let Ok(path) = std::env::var("Q4_TOK_REF") else { return };
+    let r: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let tok = q4core::tokenizer::Tokenizer::from_gguf(&m.main).unwrap();
+    assert_eq!(tok.eos.map(|v| v as u64), r["eos"].as_u64());
+    for c in r["cases"].as_array().unwrap() {
+        let text = c["text"].as_str().unwrap();
+        let want: Vec<u32> = c["ids"].as_array().unwrap().iter().map(|v| v.as_u64().unwrap() as u32).collect();
+        let got = tok.encode(text, true);
+        assert_eq!(got, want, "text {text:?}");
+        assert_eq!(tok.decode(&got), text);
+    }
+    let chat = q4core::tokenizer::render_chat(&[
+        q4core::tokenizer::Msg { role: "system", content: "You are concise." },
+        q4core::tokenizer::Msg { role: "user", content: "Who are you, and where are you running right now?" },
+    ], "off");
+    assert!(r["cases"].as_array().unwrap().iter().any(|c| c["text"].as_str() == Some(chat.as_str())),
+            "render_chat differs from engine/tokenizer.py render_chat");
+}

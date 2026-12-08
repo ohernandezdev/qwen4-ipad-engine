@@ -1,12 +1,12 @@
+import AVFoundation
 import SwiftUI
-import UniformTypeIdentifiers
 
-/// Native shell for the Rust engine. Phase 1: run the greedy decode bench against the model files
-/// that already sit in a-Shell's Documents/qbench folder (read in place through a security-scoped
-/// bookmark, no copy). Launch argument `--bench` starts the bench automatically.
+/// Native shell for the Rust engine. The model files live in the app's Documents folder.
+/// Launch arguments: `--bench` runs the greedy decode bench (JSON to stdout); `--demo` runs the
+/// scripted on-device chat; `--record` also records the screen to Documents/demo.mp4.
 @main
 struct Q4App: App {
-    var body: some Scene { WindowGroup { ConsoleView() } }
+    var body: some Scene { WindowGroup { RootView() } }
 }
 
 func rustString(_ p: UnsafeMutablePointer<CChar>?) -> String {
@@ -15,105 +15,294 @@ func rustString(_ p: UnsafeMutablePointer<CChar>?) -> String {
     return String(cString: p)
 }
 
+let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+let mainPath = documents.appendingPathComponent("main.gguf").path
+let engramPath = documents.appendingPathComponent("engram.gguf").path
+let args = ProcessInfo.processInfo.arguments
+
+// MARK: - spec (colors, texts)
+
+enum Ink {
+    static let green = Color(red: 0x5C / 255, green: 1.0, blue: 0x00 / 255)   // #5CFF00 banner, ok marks
+    static let cyan = Color(red: 0, green: 1, blue: 1)                         // #00FFFF prompts
+    static let white = Color(red: 0xEE / 255, green: 0xEE / 255, blue: 0xEE / 255) // #EEEEEE answers
+    static let yellow = Color(red: 1, green: 0xD7 / 255, blue: 0)              // #FFD700 speed line
+    static let gray = Color(red: 0x8A / 255, green: 0x8A / 255, blue: 0x8A / 255)  // #8A8A8A details
+}
+
+let banner = [
+    "   ___   __        __ _____  _   _  _  _",
+    "  / _ \\  \\ \\      / /| ____|| \\ | || || |",
+    " | | | |  \\ \\ /\\ / / |  _|  |  \\| || || |_",
+    " | |_| |   \\ V  V /  | |___ | |\\  ||__   _|",
+    "  \\__\\_\\    \\_/\\_/   |_____||_| \\_|   |_|",
+]
+let tagline = " 35B-parameter MoE · native Rust engine · iPad GPU (Metal) · no cloud · no Mac"
+let questions = [
+    "Who are you, and where are you running right now?",
+    "How does a 35B model fit in 8 GB of RAM? One sentence.",
+    "Write a one-line Python function that reverses a string.",
+    "Write a haiku about running offline on an iPad.",
+]
+func systemPrompt(cacheGB: Double) -> String {
+    "You are Qwen4-35B-A3B, a 35B mixture-of-experts model, running locally on an iPad Pro with an M4 chip and 8 GB of RAM, " +
+    "on its GPU through a native engine written in Rust that drives Metal, inside a native iPad app. No internet, no cloud. " +
+    "Facts about how you run: your weights are quantized to about 2 bits per weight (9.75 GB); each token uses only 8 of your " +
+    "256 experts per layer (3B active parameters); the dense weights and the most used experts stay in RAM " +
+    String(format: "(a %.1f GB expert cache)", cacheGB) +
+    " and the other experts are read from the iPad's flash storage when needed. Answer in one or two short sentences."
+}
+
+// MARK: - console model
+
+struct Seg { var text: String; var color: Color; var bold = false }
+struct Line: Identifiable { let id: Int; var segs: [Seg] }
+
+@MainActor
+final class Console: ObservableObject {
+    @Published var lines: [Line] = []
+    private var nextId = 0
+
+    @discardableResult func add(_ segs: [Seg]) -> Int {
+        lines.append(Line(id: nextId, segs: segs)); nextId += 1; return nextId - 1
+    }
+    func append(_ seg: Seg, to id: Int) {
+        guard let i = lines.lastIndex(where: { $0.id == id }) else { return }
+        if var last = lines[i].segs.last, last.color == seg.color, last.bold == seg.bold {
+            last.text += seg.text; lines[i].segs[lines[i].segs.count - 1] = last
+        } else { lines[i].segs.append(seg) }
+    }
+    func replaceLast(of id: Int, with seg: Seg) {
+        guard let i = lines.lastIndex(where: { $0.id == id }) else { return }
+        lines[i].segs[lines[i].segs.count - 1] = seg
+    }
+}
+
+// MARK: - C callbacks into the console
+
+nonisolated(unsafe) var bootSink: ((String, Double, String) -> Void)?
+nonisolated(unsafe) var textSink: ((String) -> Void)?
+let bootCB: @convention(c) (UnsafePointer<CChar>?, Double, UnsafePointer<CChar>?) -> Void = { s, secs, d in
+    let step = s.map { String(cString: $0) } ?? "", detail = d.map { String(cString: $0) } ?? ""
+    print("[boot] \(step) \(String(format: "%.2f", secs))s \(detail)")
+    bootSink?(step, secs, detail)
+}
+let textCB: @convention(c) (UnsafePointer<CChar>?) -> Void = { p in
+    guard let p else { return }
+    textSink?(String(cString: p))
+}
+nonisolated(unsafe) var benchLog: ((String) -> Void)?
+let benchCB: @convention(c) (UnsafePointer<CChar>?) -> Void = { p in
+    guard let p else { return }
+    let s = String(cString: p); print("[engine] \(s)"); benchLog?(s)
+}
+
+// MARK: - demo script (runs on a background thread)
+
+func onMain(_ f: @escaping @MainActor () -> Void) { DispatchQueue.main.async { MainActor.assumeIsolated(f) } }
+func onMainSync(_ f: @escaping @MainActor () -> Void) { DispatchQueue.main.sync { MainActor.assumeIsolated(f) } }
+
+func runDemo(console c: Console, recorder: Recorder?) {
+    let sep = Seg(text: " " + String(repeating: "─", count: 78), color: Ink.gray)
+    onMainSync {
+        banner.forEach { c.add([Seg(text: $0, color: Ink.green, bold: true)]) }
+        c.add([Seg(text: tagline, color: Ink.white)])
+        c.add([sep])
+    }
+    func row(_ tag: String, _ secs: Double?, _ detail: String) {
+        let t = secs.map { String(format: "%6.2fs", $0) } ?? "       "
+        let tagCol = tag.padding(toLength: 9, withPad: " ", startingAt: 0)
+        onMain { c.add([Seg(text: " [ ok ] ", color: Ink.green), Seg(text: t + "  ", color: Ink.gray),
+                        Seg(text: tagCol + " ", color: Ink.white), Seg(text: detail, color: Ink.gray)]) }
+    }
+    var ram = 0.0
+    onMainSync { ram = Double(ProcessInfo.processInfo.physicalMemory) / 1e9 }
+    var sysinfo = utsname(); uname(&sysinfo)
+    let machine = withUnsafeBytes(of: &sysinfo.machine) { String(decoding: $0.prefix(while: { $0 != 0 }), as: UTF8.self) }
+    row("device", nil, String(format: "%@ · %.0f GB RAM · iPadOS %@", machine, ram.rounded(), UIDevice.current.systemVersion))
+    var cacheGB = 0.0
+    bootSink = { step, secs, detail in
+        if step == "memory", let r = detail.range(of: "expert cache ") {
+            cacheGB = Double(detail[r.upperBound...].split(separator: " ").first ?? "0") ?? 0
+        }
+        row(step, secs, detail)
+    }
+    guard let chat = q4_chat_open(mainPath, engramPath, 2900, 700, bootCB) else {
+        onMain { c.add([Seg(text: " engine failed to load (see console)", color: Ink.yellow)]) }; return
+    }
+    onMainSync { c.add([sep]) }
+    q4_chat_add(chat, "system", systemPrompt(cacheGB: cacheGB))
+    var totalN = 0, totalS = 0.0
+    for q in questions {
+        var lineId = 0
+        onMainSync { c.add([Seg(text: "", color: Ink.white)]); lineId = c.add([Seg(text: " you ▸ ", color: Ink.cyan, bold: true)]) }
+        for ch in q { onMain { c.append(Seg(text: String(ch), color: Ink.white), to: lineId) }; Thread.sleep(forTimeInterval: 0.03) }
+        q4_chat_add(chat, "user", q)
+        var ansId = 0
+        onMainSync { ansId = c.add([Seg(text: " qwen4 ▸ ", color: Ink.green, bold: true), Seg(text: "thinking on the GPU…", color: Ink.gray)]) }
+        var first = true
+        textSink = { piece in
+            let isFirst = first; first = false
+            onMain {
+                if isFirst { c.replaceLast(of: ansId, with: Seg(text: "", color: Ink.white)) }
+                let parts = piece.components(separatedBy: "\n")
+                for (i, part) in parts.enumerated() {
+                    if i > 0 { ansId = c.add([Seg(text: "         ", color: Ink.white)]) }
+                    if !part.isEmpty { c.append(Seg(text: part, color: Ink.white), to: ansId) }
+                }
+            }
+        }
+        let js = rustString(q4_chat_generate(chat, 80, textCB))
+        print("[turn] \(q) -> \(js)")
+        let st = (try? JSONSerialization.jsonObject(with: Data(js.utf8))) as? [String: Any] ?? [:]
+        let n = st["completion_tokens"] as? Int ?? 0, ds = st["decode_s"] as? Double ?? 0
+        totalN += n; totalS += ds
+        let speed = String(format: " ⚡ %.1f tok/s", st["decode_tok_s"] as? Double ?? 0)
+        let rest = String(format: " · %d tokens · %.0f ms/token · prefill %d tok · cache hits %.0f%% · thermal %@", n,
+                          st["ms_per_token"] as? Double ?? 0, st["prefill_tokens"] as? Int ?? 0,
+                          100 * (st["cache_hit_rate"] as? Double ?? 0), thermalName())
+        onMain { c.add([Seg(text: speed, color: Ink.yellow, bold: true), Seg(text: rest, color: Ink.yellow)]) }
+    }
+    let avg = totalS > 0 ? Double(totalN) / totalS : 0
+    onMain {
+        c.add([Seg(text: "", color: Ink.white)]); c.add([sep])
+        c.add([Seg(text: " all of it ran on this iPad: ", color: Ink.green, bold: true),
+               Seg(text: String(format: "%d tokens at %.1f tok/s average · native Rust + Metal · no network", totalN, avg), color: Ink.white)])
+        c.add([Seg(text: " github.com/ohernandezdev/qwen4-ipad-engine", color: Ink.gray)])
+    }
+    print(String(format: "[demo] done: %d tokens at %.2f tok/s", totalN, avg))
+    if let recorder { Thread.sleep(forTimeInterval: 4); onMainSync { recorder.stop() } }
+}
+
+func thermalName() -> String {
+    switch ProcessInfo.processInfo.thermalState {
+    case .nominal: return "nominal"
+    case .fair: return "fair"
+    case .serious: return "serious"
+    case .critical: return "critical"
+    @unknown default: return "unknown"
+    }
+}
+
+// MARK: - screen recorder (renders our own window, no permission prompt)
+
+@MainActor
+final class Recorder {
+    private var writer: AVAssetWriter?
+    private var input: AVAssetWriterInput?
+    private var adaptor: AVAssetWriterInputPixelBufferAdaptor?
+    private var link: CADisplayLink?
+    private var t0: CFTimeInterval = 0
+    private var frames = 0
+    let url = documents.appendingPathComponent("demo.mp4")
+
+    func start() {
+        guard let win = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else { return }
+        let scale = win.screen.scale
+        let w = Int(win.bounds.width * scale) & ~1, h = Int(win.bounds.height * scale) & ~1
+        try? FileManager.default.removeItem(at: url)
+        guard let wr = try? AVAssetWriter(outputURL: url, fileType: .mp4) else { return }
+        let inp = AVAssetWriterInput(mediaType: .video, outputSettings: [
+            AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: w, AVVideoHeightKey: h,
+            AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: 16_000_000, AVVideoExpectedSourceFrameRateKey: 30]])
+        inp.expectsMediaDataInRealTime = true
+        let ad = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: inp, sourcePixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey as String: w,
+            kCVPixelBufferHeightKey as String: h])
+        wr.add(inp); wr.startWriting(); wr.startSession(atSourceTime: .zero)
+        writer = wr; input = inp; adaptor = ad; t0 = CACurrentMediaTime()
+        let l = CADisplayLink(target: self, selector: #selector(tick))
+        l.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 30, preferred: 30)
+        l.add(to: .main, forMode: .common); link = l
+        print("[rec] recording \(w)x\(h) to demo.mp4")
+    }
+
+    @objc private func tick() {
+        guard let win = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first,
+              let ad = adaptor, let inp = input, inp.isReadyForMoreMediaData, let pool = ad.pixelBufferPool else { return }
+        var pb: CVPixelBuffer?
+        CVPixelBufferPoolCreatePixelBuffer(nil, pool, &pb)
+        guard let pb else { return }
+        CVPixelBufferLockBaseAddress(pb, [])
+        let w = CVPixelBufferGetWidth(pb), h = CVPixelBufferGetHeight(pb)
+        if let ctx = CGContext(data: CVPixelBufferGetBaseAddress(pb), width: w, height: h, bitsPerComponent: 8,
+                               bytesPerRow: CVPixelBufferGetBytesPerRow(pb), space: CGColorSpaceCreateDeviceRGB(),
+                               bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) {
+            ctx.translateBy(x: 0, y: CGFloat(h)); ctx.scaleBy(x: CGFloat(w) / win.bounds.width, y: -CGFloat(h) / win.bounds.height)
+            UIGraphicsPushContext(ctx)
+            win.drawHierarchy(in: win.bounds, afterScreenUpdates: false)
+            UIGraphicsPopContext()
+        }
+        CVPixelBufferUnlockBaseAddress(pb, [])
+        ad.append(pb, withPresentationTime: CMTime(seconds: CACurrentMediaTime() - t0, preferredTimescale: 600))
+        frames += 1
+    }
+
+    func stop() {
+        link?.invalidate(); link = nil
+        input?.markAsFinished()
+        let n = frames
+        writer?.finishWriting { print("[rec] saved demo.mp4 (\(n) frames)") }
+    }
+}
+
+// MARK: - views
+
+struct RootView: View {
+    @StateObject private var c = Console()
+    @State private var recorder: Recorder?
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 3) {
+                    ForEach(c.lines) { line in
+                        line.segs.reduce(Text("")) { acc, s in
+                            acc + Text(s.text).foregroundColor(s.color).fontWeight(s.bold ? .bold : .regular)
+                        }
+                        .id(line.id)
+                    }
+                }
+                .font(.system(size: 17, design: .monospaced))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 28).padding(.vertical, 24)
+            }
+            .onChange(of: c.lines.count) { _, _ in if let last = c.lines.last { proxy.scrollTo(last.id, anchor: .bottom) } }
+        }
+        .background(Color.black.ignoresSafeArea())
+        .statusBarHidden(true)
+        .persistentSystemOverlays(.hidden)
+        .onAppear(perform: start)
+    }
+
+    private func start() {
+        UIApplication.shared.isIdleTimerDisabled = true
+        print("[probe] engine \(rustString(q4_version())) gpu \(rustString(q4_gpu_name())) available \(q4_available_memory())")
+        if args.contains("--bench") {
+            c.add([Seg(text: " bench: 69-token prompt, 64 new tokens (greedy)", color: Ink.green)])
+            benchLog = { s in onMain { c.add([Seg(text: " " + s, color: Ink.gray)]) } }
+            Thread.detachNewThread {
+                let js = benchPrompt.withUnsafeBufferPointer { ids in
+                    rustString(q4_bench(mainPath, engramPath, ids.baseAddress, ids.count, 64, 2900, 700, benchCB))
+                }
+                print("[bench-json] \(js)")
+                onMain { c.add([Seg(text: " done (JSON on the console)", color: Ink.green)]) }
+            }
+        } else if args.contains("--demo") {
+            let rec: Recorder? = args.contains("--record") ? Recorder() : nil
+            recorder = rec
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                rec?.start()
+                Thread.detachNewThread { runDemo(console: c, recorder: rec) }
+            }
+        } else {
+            c.add([Seg(text: " qwen4 · native Rust engine · launch with --demo or --bench", color: Ink.green)])
+        }
+    }
+}
+
 /// The 69-token prompt of the phase-2/3 benches (tools/bench_decode.sh).
 let benchPrompt: [UInt32] = [760, 21580, 1253, 369, 264, 1500, 314, 20071, 17943, 5995, 539, 7905, 13, 561, 220, 17, 15, 17, 19,
     1558, 5533, 279, 380, 19, 15911, 11, 864, 682, 264, 220, 16, 15, 22728, 21966, 321, 220, 16, 17, 15, 18295, 2600, 314, 41275,
     4779, 32288, 13, 27119, 264, 220, 18, 20, 6873, 5555, 20340, 8404, 17830, 15089, 1558, 383, 424, 7225, 16350, 279, 11312, 494,
     7960, 5638, 11, 1521]
-
-nonisolated(unsafe) var logSink: ((String) -> Void)?
-
-let rustLog: @convention(c) (UnsafePointer<CChar>?) -> Void = { p in
-    guard let p else { return }
-    let s = String(cString: p)
-    print("[engine] \(s)")
-    logSink?(s)
-}
-
-@MainActor
-final class Console: ObservableObject {
-    @Published var lines: [String] = []
-    @Published var running = false
-    private let bookmarkKey = "modelFolderBookmark"
-
-    func add(_ s: String) { lines.append(s) }
-
-    var folder: URL? {
-        guard let data = UserDefaults.standard.data(forKey: bookmarkKey) else { return nil }
-        var stale = false
-        return try? URL(resolvingBookmarkData: data, options: [], relativeTo: nil, bookmarkDataIsStale: &stale)
-    }
-
-    func save(folder url: URL) {
-        let ok = url.startAccessingSecurityScopedResource()
-        defer { if ok { url.stopAccessingSecurityScopedResource() } }
-        if let data = try? url.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil) {
-            UserDefaults.standard.set(data, forKey: bookmarkKey)
-            add("[app] model folder saved: \(url.lastPathComponent)")
-        } else {
-            add("[app] could not save a bookmark for \(url.path)")
-        }
-    }
-
-    func runBench(nPredict: UInt32 = 64, cacheMB: Int64 = 2900) {
-        guard !running, let dir = folder else { add("[app] pick the a-Shell qbench folder first"); return }
-        running = true
-        let mainPath = dir.appendingPathComponent("main.gguf").path
-        let engramPath = dir.appendingPathComponent("engram.gguf").path
-        add("[app] bench: \(benchPrompt.count) prompt tokens, \(nPredict) new, cache \(cacheMB) MB")
-        logSink = { s in Task { @MainActor in self.add(s) } }
-        Thread.detachNewThread {
-            let ok = dir.startAccessingSecurityScopedResource()
-            let json = benchPrompt.withUnsafeBufferPointer { ids in
-                rustString(q4_bench(mainPath, engramPath, ids.baseAddress, ids.count, nPredict, cacheMB, 700, rustLog))
-            }
-            if ok { dir.stopAccessingSecurityScopedResource() }
-            print("[bench-json] \(json)")
-            Task { @MainActor in
-                self.add(json.count > 400 ? String(json.prefix(400)) + "…" : json)
-                self.running = false
-            }
-        }
-    }
-}
-
-struct ConsoleView: View {
-    @StateObject private var c = Console()
-    @State private var picking = false
-    private let green = Color(red: 0.36, green: 1.0, blue: 0.0)
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 16) {
-                Button("Model folder") { picking = true }
-                Button("Run bench") { c.runBench() }.disabled(c.running)
-            }
-            .buttonStyle(.bordered).tint(green)
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 4) {
-                        ForEach(Array(c.lines.enumerated()), id: \.offset) { i, line in Text(line).id(i) }
-                    }
-                    .font(.system(.body, design: .monospaced))
-                    .foregroundStyle(green)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .onChange(of: c.lines.count) { _, n in proxy.scrollTo(n - 1, anchor: .bottom) }
-            }
-        }
-        .padding(24)
-        .background(Color.black)
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
-            if case .success(let url) = result { c.save(folder: url); c.runBench() }
-        }
-        .onAppear {
-            c.add("[probe] engine     \(rustString(q4_version()))")
-            c.add("[probe] gpu        \(rustString(q4_gpu_name()))")
-            c.add(String(format: "[probe] available  %.2f GB", Double(q4_available_memory()) / 1e9))
-            c.lines.forEach { print($0) }
-            if ProcessInfo.processInfo.arguments.contains("--bench") {
-                if c.folder == nil { picking = true } else { c.runBench() }
-            }
-        }
-    }
-}
