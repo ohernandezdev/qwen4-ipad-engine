@@ -1,10 +1,8 @@
 // Qwen4 Metal kernels, phase 1 (decode path, batch 1).
 //
 // Compiled at runtime with MTLDevice.makeLibrary(source:) so the same file
-// serves the Swift engine (Qwen4Metal) and the a-Shell ctypes probe
-// (ashell/metal_probe.py). Status of every kernel is tracked in README.md:
-// "verified on M4" only after metal_probe.py matched the CPU reference on the
-// device; otherwise "compile-ready".
+// serves the Rust engine (native/q4metal) and the Swift package (Qwen4Metal).
+// Every kernel was checked on the M4 against the CPU reference (docs/VALIDATION.md).
 //
 // RESIDENCY legend used below:
 //   RESIDENT  weight buffer lives in RAM for the whole session (MTLResidencySet)

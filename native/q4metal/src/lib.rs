@@ -1,4 +1,4 @@
-//! Metal host for the Qwen4 engine (port of engine/forward_gpu.py). Builds on Apple targets only;
+//! Metal host for the Qwen4 engine (first ported from the earlier Python engine, forward_gpu.py). Builds on Apple targets only;
 //! `cargo check --target aarch64-apple-ios` validates it on Linux.
 #[cfg(target_vendor = "apple")]
 pub mod chat;
@@ -27,7 +27,7 @@ pub fn available_memory() -> u64 {
     0
 }
 
-/// Greedy decode bench, same protocol as engine/run.py: prefill `prompt` in ubatches of 64, then
+/// Greedy decode bench, same protocol as the earlier Python bench: prefill `prompt` in ubatches of 64, then
 /// generate `n_predict` tokens. `cache_mb` < 0 sizes the expert cache from available memory minus
 /// `headroom_mb`. Returns a JSON report (generated ids, top-5 log-probs per step, timings).
 #[cfg(target_vendor = "apple")]

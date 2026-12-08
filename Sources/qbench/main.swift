@@ -63,7 +63,7 @@ do {
         let report = try MetalSelfTest.run()
         print(report)
         #else
-        die("selftest needs Metal (Apple hardware). On the iPad without a Mac use ashell/metal_probe.py.")
+        die("selftest needs Metal (Apple hardware).")
         #endif
     default:
         die("unknown command \(cmd)")

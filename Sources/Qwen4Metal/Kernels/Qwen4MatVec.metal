@@ -8,7 +8,7 @@
 // Grid: (rows, ceil(n / 8)) threadgroups of 32 threads (one simdgroup per row);
 // each lane decodes 32-value chunks c = lane, lane + 32, ... once and dots
 // them with up to 8 token vectors (prefill reuse).
-// Decoding follows gguf-py's dequantize_blocks (see engine/ggufq/quants.py),
+// Decoding follows gguf-py's dequantize_blocks (gguf/quants.py),
 // which the on-device check compares against row by row.
 
 struct MVArgs { uint rows; uint cols; uint row_bytes; uint n; };

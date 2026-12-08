@@ -6,8 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks! Before posting, run `python3 tools/scrub.py <your output folder>`. It must report no findings.
-        Never paste UDID, serial number, device name, Apple ID, e-mail, IP addresses or home paths.
+        Thanks! Paste only the `[bench-json]` line of the console, not the rest of the devicectl output.
+        Never paste UDID, serial number, device name, Apple ID, team ID, e-mail, IP addresses or home paths.
   - type: input
     id: device
     attributes:
@@ -25,14 +25,14 @@ body:
   - type: input
     id: quant
     attributes:
-      label: Quant and stream mode
-      placeholder: "UD-IQ1_S, expert-stream"
+      label: Model and GGUF file
+      placeholder: "NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf"
     validations:
       required: true
   - type: textarea
     id: command
     attributes:
-      label: Exact command line
+      label: Exact launch arguments
       render: shell
     validations:
       required: true
@@ -40,7 +40,7 @@ body:
     id: speed
     attributes:
       label: Decode tok/s, prefill tok/s, number of new tokens
-      placeholder: "12.65 decode, 17.9 prefill, 256 tokens"
+      placeholder: "18.5 decode, 13.7 prefill, 64 tokens"
     validations:
       required: true
   - type: input
@@ -50,8 +50,8 @@ body:
   - type: textarea
     id: result
     attributes:
-      label: result.json (scrubbed)
-      description: Paste it, or attach the scrubbed bench-results folder as a zip.
+      label: Bench JSON
+      description: The `[bench-json]` line from the console.
       render: json
   - type: textarea
     id: media
@@ -65,7 +65,7 @@ body:
     attributes:
       label: Checks
       options:
-        - label: I ran tools/scrub.py and it reports no findings
+        - label: I pasted only the bench JSON, with no device identifiers
           required: true
         - label: The recording shows no notifications, personal data or other apps
           required: true

@@ -94,22 +94,14 @@ Dense models keep every weight resident on the GPU. Qwen4-35B keeps its dense we
 most used experts in RAM and reads the rest from flash for every token. Details:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-### Before the native engine: Python in a-Shell
+### Before the native engine
 
-Phases 1 to 3 ran Qwen4-35B-A3B from Python inside a-Shell, with Metal reached through
-`ctypes`. No Mac was involved. That engine reached 12.65 tok/s (13.45 over 64 tokens) and is
-still in [`engine/`](engine). Moving the host to Rust took the same model to 15.5 tok/s with
-identical tokens.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/decode-steps-dark.svg">
-  <img src="docs/decode-steps-light.svg" alt="Decode speed of the Python engine by optimization step: 8.81, 9.43, 10.82, 12.93 and 13.45 tok/s" width="820">
-</picture>
-
-The original goal was 30 tok/s for Qwen4-35B on 8 GB. It is not reached: the rest of the
-time per token goes to GPU work, flash reads on cache misses and CPU-GPU synchronization.
-The analysis, the cache simulation and the speculative decoding results (exact with the
-model's MTP head, but not faster here) are in [docs/RESULTS.md](docs/RESULTS.md).
+Phases 1 to 3 ran Qwen4-35B-A3B from Python inside the a-Shell app, with Metal reached
+through `ctypes` and no Mac involved: 12.65 tok/s after phase 3 (13.45 over 64 tokens).
+Moving the host to Rust took the same model to 15.5 tok/s with identical tokens. That
+engine is gone from the tree (git history up to `b80f6c1`). Its analysis, the cache
+simulation and the speculative decoding results (exact with the model's MTP head, but not
+faster here) are in [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Quickstart
 
@@ -132,8 +124,8 @@ xcrun devicectl device copy to --device <device> --domain-type appDataContainer 
   --destination Documents/nemotron-e4b.gguf
 ```
 
-Qwen4-35B goes in as `Documents/main.gguf` and `Documents/engram.gguf` (the two UD-IQ1_S
-files below). Open the app to chat. Launch arguments, through
+Qwen4-35B goes in as `Documents/main.gguf` and `Documents/engram.gguf`; the download
+commands and hashes for both models are in [BUILD_AND_RUN.md](BUILD_AND_RUN.md). Open the app to chat. Launch arguments, through
 `xcrun devicectl device process launch --device <device> <bundle id> <args>`:
 
 | arguments | what it does |
@@ -148,41 +140,6 @@ slowing the engine down. On a Mac, `native/target/release/q4cli chat <model.gguf
 runs the same chat on the Mac's GPU. The Nemotron SHA-256 is
 `84ff34f5834b929043f5ae74799e8d562d4056998f6a5923ceb44831e8ad84d6`.
 
-### Python engine in a-Shell (no Mac)
-
-You need an iPad with a-Shell, Developer Mode on, Auto-Lock off, and a Linux PC with
-`usbmuxd`. Step-by-step setup, every option and the troubleshooting notes are in
-[BUILD_AND_RUN.md](BUILD_AND_RUN.md).
-
-```sh
-pipx install pymobiledevice3==11.71.0
-P=~/.local/share/pipx/venvs/pymobiledevice3/bin/python
-
-# 1. model: Unsloth UD-IQ1_S, pinned revision (21.3 GB)
-R=252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c; D=~/models/qwen4-35b-a3b-gguf/UD-IQ1_S
-for p in 1 2; do f=Qwen4-35B-A3B-UD-IQ1_S-0000$p-of-00002.gguf
-  curl -fL -C - --create-dirs -o $D/$f \
-    https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/$R/UD-IQ1_S/$f
-done
-
-# 2. copy the model and the engine to the iPad over USB (~10 min)
-$P tools/ipad_bench.py push --main $D/*00001-of-00002.gguf --engram $D/*00002-of-00002.gguf
-$P tools/ipad_bench.py push-engine
-
-# 3. benchmark: 64 new tokens, results in bench-results/my-run/
-tools/bench_decode.sh my-run
-
-# 4. or chat: OpenAI-compatible server on the iPad, reachable from the PC
-$P tools/ipad_bench.py run --job-id chat --script engine/chat_server.py \
-   --args "--main main.gguf --engram engram.gguf --port 8080" --until-log listening
-pymobiledevice3 usbmux forward 18080 8080 &
-curl -s http://127.0.0.1:18080/v1/chat/completions -H 'Content-Type: application/json' \
-   -d '{"messages":[{"role":"user","content":"Hello from the iPad!"}],"max_tokens":60}'
-```
-
-On Linux alone you can run the tests (`swift test`, `python3 -m unittest discover -s tests`)
-and a slow CPU reference of the whole model (`engine/run.py --backend cpu`).
-
 ## Repository layout
 
 | path | what is there |
@@ -190,19 +147,17 @@ and a slow CPU reference of the whole model (`engine/run.py --backend cpu`).
 | [`native/`](native) | the Rust engine: `q4core` (GGUF, configs, tokenizers), `q4metal` (Metal forward passes, chat), `q4ffi` (C ABI), `q4cli` (Mac bench and chat) |
 | [`ios/`](ios) | the Turbina app: SwiftUI console, model picker, demo and bench modes, XcodeGen project |
 | [`Sources/Qwen4Metal/Kernels/`](Sources/Qwen4Metal/Kernels) | Metal kernels: quantized mat-vecs, Gated DeltaNet, attention (full and sliding window), MoE, Gemma 4 ops |
-| [`engine/`](engine) | the earlier Python engine for a-Shell: loader, GPU forward pass, tokenizer, chat server |
 | [`Sources/Qwen4Core/`](Sources/Qwen4Core) | Swift: GGUF parser, architecture detection, memory planner (tested on Linux) |
-| [`ashell/`](ashell) | what runs inside a-Shell: trigger, on-device probes, Metal through ctypes |
-| [`tools/`](tools) | USB driver, decode bench, cache simulator, tokenizer check, scrubber, chart generator, Mac screen recorder |
+| [`tools/`](tools) | Mac screen recorder, Metal quant-table generator, Python oracles for the Swift tests |
 | [`bench-results/`](bench-results) | every measurement behind the numbers in this README |
-| [`demo/`](demo) | the demo videos and the earlier Pi demo |
+| [`demo/`](demo) | the demo videos |
 | [`docs/`](docs) | [results](docs/RESULTS.md), [architecture](docs/ARCHITECTURE.md), [validation](docs/VALIDATION.md), [planner](docs/PLANNER.md) |
 
 ## Roadmap
 
 - [x] GGUF parser, memory planner, Metal kernels checked on the M4 (phase 1)
 - [x] End-to-end decode on the iPad, validated against llama.cpp and an f32 reference (phase 2)
-- [x] 8.81 → 13.45 tok/s in Python, exact MTP speculative decoding, chat server, Pi demo (phase 3)
+- [x] 8.81 → 13.45 tok/s in Python, exact MTP speculative decoding, chat server (phase 3)
 - [x] Native Rust + Metal engine and iPad app: Qwen4-35B at 15.5 tok/s
 - [x] More models: Qwen3.5 (Mac) and NVIDIA Nemotron 3.5 Bolt / Gemma 4 (iPad, 18.5 tok/s)
 - [x] Interactive chat in the app with a model picker
@@ -214,9 +169,9 @@ and a slow CPU reference of the whole model (`engine/run.py --backend cpu`).
 ## Contributing
 
 The most valuable contribution is a **measured run on a device we have not covered**, above
-all a 16 GB iPad. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the bench, strip
-personal data with `tools/scrub.py`, and share the result with a short GIF through the
-*Device result* issue template.
+all a 16 GB iPad. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the bench, what to
+leave out, and how to share the result with a short GIF through the *Device result* issue
+template.
 
 ## Credits
 
@@ -229,8 +184,8 @@ personal data with `tools/scrub.py`, and share the result with a short GIF throu
   `ggml-cpu/ops.cpp`; the Gemma 4 graph and tokenizer from `src/models/gemma4.cpp` and
   `src/llama-vocab.cpp`. gguf-py is the parsing and dequant oracle. llama.cpp is a numerics
   oracle only, never the engine.
-- [a-Shell](https://github.com/holzschu/a-shell), which makes the Mac-free on-device path
-  possible.
+- [a-Shell](https://github.com/holzschu/a-shell), where the first, Mac-free version of the
+  engine ran.
 - Qwen team, for Qwen4-35B-A3B and Qwen3.5 (Apache-2.0); NVIDIA, for Nemotron 3.5 Bolt
   (OpenMDW 1.1); Unsloth, for their GGUFs.
 

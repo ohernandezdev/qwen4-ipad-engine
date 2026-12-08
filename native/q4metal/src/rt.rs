@@ -1,5 +1,5 @@
 //! Minimal Metal runtime: device, shared buffers, pipelines compiled from MSL source, dispatch.
-//! Port of engine/metal_rt.py.
+//! Port of the earlier Python engine's metal_rt.py (in git history).
 use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
 use objc2_foundation::NSString;

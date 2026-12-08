@@ -1,4 +1,4 @@
-//! Qwen4 byte-level BPE tokenizer read from the GGUF header. Port of engine/tokenizer.py, which
+//! Qwen4 byte-level BPE tokenizer read from the GGUF header. Port of the earlier Python tokenizer, which
 //! matches llama-tokenize (pre-tokenizer "qwen4": QWEN35 regex + ignore_merges, special tokens of
 //! type control/user-defined parsed in the text) and the llama-server chat template.
 //!

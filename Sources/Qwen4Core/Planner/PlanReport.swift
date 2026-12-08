@@ -31,8 +31,8 @@ public enum PlanReport {
     }
 }
 
-/// Measurements produced on the iPad by ashell/qbench.py (result.json) and
-/// ashell/metal_probe.py, folded into a DeviceProfile. Only fields that were
+/// Measurements produced on the iPad by the earlier a-Shell probes (qbench.py result.json and
+/// metal_probe.py, in git history), folded into a DeviceProfile. Only fields that were
 /// actually measured replace the defaults; `measuredFields` lists them.
 public struct DeviceMeasurements: Sendable {
     public var profile: DeviceProfile

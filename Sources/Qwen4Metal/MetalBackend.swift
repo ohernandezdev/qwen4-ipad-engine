@@ -52,8 +52,8 @@ public enum DeviceCapability {
     }
 }
 
-/// Device, queue and pipelines. Kernels are compiled from source at runtime,
-/// the same way ashell/metal_probe.py does on the iPad.
+/// Device, queue and pipelines. Kernels are compiled from source at runtime on
+/// the device.
 public final class MetalBackend {
     public let device: MTLDevice
     public let queue: MTLCommandQueue

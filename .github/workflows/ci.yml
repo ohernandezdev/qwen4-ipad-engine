@@ -15,6 +15,12 @@ jobs:
       - name: type-check Qwen4Metal against the Metal API stub (not the SDK)
         run: ./tools/typecheck_metal.sh
 
+  rust:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd native && cargo test -p q4core
+
   python:
     runs-on: ubuntu-24.04
     steps:
@@ -23,8 +29,10 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install numpy==2.3.5 gguf==0.19.0
-      - name: oracle and on-device bench tests
-        run: python -m unittest discover -s tests -v
+      - name: Metal quant tables match gguf-py
+        run: |
+          python tools/gen_quant_tables.py /tmp/qt.metal
+          cmp /tmp/qt.metal Sources/Qwen4Metal/Kernels/Qwen4QuantTables.metal
       - name: planner reference reproduces the committed expectations
         run: |
           python tools/plan_ref.py Tests/Fixtures --write
