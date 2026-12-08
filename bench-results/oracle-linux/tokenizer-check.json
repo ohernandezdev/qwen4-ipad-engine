@@ -1,0 +1,56 @@
+{
+ "unicode_classes": true,
+ "cases": [
+  {
+   "text": "The capital of France is",
+   "match": true,
+   "n": 5
+  },
+  {
+   "text": "Hola, \u00bfqu\u00e9 tal? \u00c9l comi\u00f3 paella en Val\u00e9ncia y bebi\u00f3 horchata",
+   "match": true,
+   "n": 22
+  },
+  {
+   "text": "def add(a, b):\n    return a + b  # sum\n\n\tprint(add(2, 3))",
+   "match": true,
+   "n": 24
+  },
+  {
+   "text": "Numbers: 3.14159, 1,000,000 and 2026-12-08T10:42:00Z; 42nd s",
+   "match": true,
+   "n": 49
+  },
+  {
+   "text": "Emoji \ud83d\ude80\ud83d\udd25 and CJK \u4f60\u597d\u4e16\u754c, \u3053\u3093\u306b\u3061\u306f, \uc548\ub155\ud558\uc138\uc694",
+   "match": true,
+   "n": 17
+  },
+  {
+   "text": "  leading spaces, trailing   \n\n\nnewlines\r\nCRLF",
+   "match": true,
+   "n": 12
+  },
+  {
+   "text": "I'm sure they'll say we've done it, didn't we? It's OK.",
+   "match": true,
+   "n": 19
+  },
+  {
+   "text": "URLs like https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF?",
+   "match": true,
+   "n": 40
+  },
+  {
+   "text": "<|im_start|>system\nReasoning effort is set to off.<|im_end|>",
+   "match": true,
+   "n": 48
+  },
+  {
+   "text": "<|im_start|>system\nReasoning effort is set to off.<|im_end|>",
+   "match": true,
+   "n": 47
+  }
+ ],
+ "all_match": true
+}

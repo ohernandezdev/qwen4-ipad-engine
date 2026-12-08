@@ -1,0 +1,22 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "ipad": {
+      "name": "iPad Pro M4 (Metal, a-Shell)",
+      "baseUrl": "http://127.0.0.1:18080/v1",
+      "api": "openai-completions",
+      "apiKey": "local",
+      "models": [
+        {
+          "id": "qwen4-35b-a3b-ipad",
+          "name": "Qwen4-35B-A3B UD-IQ1_S on iPad",
+          "contextWindow": 2048,
+          "maxTokens": 200,
+          "reasoning": false,
+          "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0},
+          "samplingParams": {"temperature": 0}
+        }
+      ]
+    }
+  }
+}

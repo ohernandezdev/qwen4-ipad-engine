@@ -177,6 +177,7 @@ async def guarded(coro, timeout=45):
 ENGINE_FILES = ["engine/__init__.py", "engine/model.py", "engine/forward.py", "engine/backend_cpu.py",
                 "engine/backend_metal.py", "engine/metal_rt.py", "engine/run.py", "engine/check_kernels.py",
                 "engine/check_consistency.py", "engine/forward_gpu.py", "engine/bench_kernels.py",
+                "engine/port_probe.py", "engine/tokenizer.py", "engine/chat_server.py",
                 "engine/ggufq/__init__.py", "engine/ggufq/constants.py", "engine/ggufq/lazy.py",
                 "engine/ggufq/quants.py", "engine/ggufq/LICENSE"]
 KERNEL_FILES = ["Qwen4QuantTables.metal", "Qwen4MatVec.metal", "Qwen4Kernels.metal", "Qwen4Forward.metal"]
@@ -198,7 +199,7 @@ async def push_engine(dev):
     print("engine pushed")
 
 
-async def run(dev, job_id, probes, timeout, stall, retries=3, script=None, args=()):
+async def run(dev, job_id, probes, timeout, stall, retries=3, script=None, args=(), until_log=None):
     job = {"job_id": job_id, "probes": probes, "seconds": 20, "tokens": 256,
            "replay_tokens": 32, "queue_depth": 16}
     if script:
@@ -227,6 +228,11 @@ async def run(dev, job_id, probes, timeout, stall, retries=3, script=None, args=
                     print(f"  {r.get('event')} {r.get('probe', '')} {r.get('tokens', '')}", flush=True)
                     if r.get("event") == "done":
                         return r.get("status", "ok") == "ok"
+                if until_log and d:
+                    log = await guarded(d.read(f"{REMOTE}/out/{job_id}/log.txt"))
+                    if log and until_log.encode() in log:
+                        print(f"  '{until_log}' seen in the log: leaving the job running", flush=True)
+                        return True
                 if time.time() - last_change > stall:
                     print(f"  no progress for {stall:.0f} s (suspended app, locked screen or crash); relaunching", flush=True)
                     break
@@ -313,7 +319,7 @@ async def amain(a):
         await push_engine(dev)
     elif a.cmd == "run":
         ok = await run(dev, a.job_id, a.probes.split(","), a.timeout, a.stall,
-                       script=a.script, args=a.args.split() if a.args else ())
+                       script=a.script, args=a.args.split() if a.args else (), until_log=a.until_log)
         print("finished" if ok else "did not finish; see pull + last_run.log")
         sys.exit(0 if ok else 1)
     elif a.cmd == "pull":
@@ -335,6 +341,7 @@ def main():
     s.add_argument("--timeout", type=float, default=1800); s.add_argument("--stall", type=float, default=90)
     s.add_argument("--script", help="run a script from Documents/qbench instead of the probes")
     s.add_argument("--args", default="", help="space-separated script arguments")
+    s.add_argument("--until-log", help="return as soon as the job's log contains this text (servers)")
     s = sub.add_parser("pull"); s.add_argument("--job-id", required=True); s.add_argument("--out", required=True)
     s = sub.add_parser("clean"); s.add_argument("--models", action="store_true")
     asyncio.run(amain(p.parse_args()))
