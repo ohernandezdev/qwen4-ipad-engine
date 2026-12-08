@@ -22,15 +22,23 @@ Primary device: A2836, 256 GB storage = 8 GB RAM, so the 8 GB expert-streaming p
 - Swift 6.4.3 toolchain installed at ~/.local/swift (user space).
 
 ## Tasks
-1. [ ] tools/gguf_ref.py + tools/make_fixtures.py; slim fixtures for 4 quants + engram header; gguf-py cross-check
-2. [ ] Qwen4Core: GGUF parser, architecture detection, roles, Engram index, IQ4_NL, DeltaNet CPU ref, router top-k, planner
-3. [ ] Tests (swift test on Linux) + Python oracle expected values
-4. [ ] Qwen4Metal skeleton + kernels (compile-ready), qbench CLI + iOS app wrapper
-5. [ ] README, BUILD_AND_RUN.md
-6. [ ] CI workflow, PR, review + red-team
+1. [x] tools/gguf_ref.py + tools/make_fixtures.py; slim fixtures for 4 quants + engram header; gguf-py cross-check
+2. [x] Qwen4Core: GGUF parser, architecture detection, roles, Engram index, IQ4_NL, DeltaNet CPU ref, router top-k, planner
+3. [x] Tests (swift test on Linux) + Python oracle expected values
+4. [x] Qwen4Metal skeleton + kernels (compile-ready), qbench CLI + iOS app wrapper
+5. [x] README, BUILD_AND_RUN.md
+6. [x] CI workflow, PR, review + red-team
 
 ## Evidence
-(filled as tasks complete)
+- swift test (Linux, Swift 6.4.3): 27/27; mutation checks fail as expected. python tests: 4/4.
+- CI (GitHub Actions) green on PR #1: swift-linux (build, test, Metal stub type-check) + python.
+- On-device (A2836, iPadOS 27.2.1, zero taps via a-Shell + USB): bench-results/.
+  flash 1.70 GB/s seq, 1.66 GB/s expert reads, replay 7.44 tok/s, Engram 31.5k reads/s,
+  a-Shell budget 5.28 GB, GPU 107 GB/s, 7/7 Metal kernels match numpy on the M4.
+- a-Shell has no swift/swiftc/metal/xcrun; Swift Playgrounds is Mac-only on Omar's account.
+- UD-IQ1_S (21.3 GB) left on the iPad in a-Shell/Documents/qbench for phase 2;
+  remove with `tools/ipad_bench.py clean --models`.
 
 ## Next step
-Task 1.
+Phase 2: IQ1_M / IQ2_XXS mat-vec kernels, attention + hyper-connections, full forward pass,
+LRU expert cache; routing traces to measure the real cache hit rate.
