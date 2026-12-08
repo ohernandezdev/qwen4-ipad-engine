@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""qbench.py: on-device storage/memory benchmark for qwen4-ipad-engine.
+"""qbench.py: on-device storage/memory benchmark for Turbina.
 
 Runs inside a-Shell on the iPad (CPython, stdlib; numpy optional) and also on
 Linux/macOS for testing. It measures the planner inputs that are assumptions
