@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = ["q4core", "q4metal", "q4ffi", "q4cli"]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "unwind"

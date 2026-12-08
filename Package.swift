@@ -4,7 +4,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "qwen4-ipad-engine",
+    name: "turbina",
     platforms: [.iOS(.v18), .macOS(.v15)],
     products: [
         .library(name: "Qwen4Core", targets: ["Qwen4Core"]),

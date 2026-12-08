@@ -64,6 +64,20 @@ inline void dq_q5_K(device const uchar *w, uint s, thread float *v) {
     const uint sh = (j & 1) * 4;
     for (uint l = 0; l < 32; ++l) v[l] = d * float(((q[l] >> sh) & 15) | (((qh[l] >> j) & 1) << 4)) - dm;
 }
+inline void dq_q6_K(device const uchar *w, uint s, thread float *v) {
+    // 256 values / 210 bytes: ql[128] low nibbles, qh[64] high 2 bits, scales[16] int8, d (f16) at 208
+    device const uchar *b = w + (s / 8) * 210;
+    const uint j = s % 8, n = j / 4, qq = j % 4;
+    device const uchar *ql = b + 64 * n + 32 * (qq & 1);
+    device const uchar *qh = b + 128 + 32 * n;
+    device const uchar *sc = b + 192 + 8 * n + 2 * qq;
+    const float d = h16(b + 208);
+    const uint sl = (qq >> 1) * 4, shh = 2 * qq;
+    for (uint l = 0; l < 32; ++l) {
+        const int q = int(((ql[l] >> sl) & 15) | (((qh[l] >> shh) & 3) << 4)) - 32;
+        v[l] = d * float(as_type<char>(sc[l / 16])) * float(q);
+    }
+}
 inline void dq_iq2_xxs(device const uchar *w, uint s, thread float *v) {
     device const uchar *b = w + (s / 8) * 66;
     device const uchar *q = b + 2 + 8 * (s % 8);
@@ -234,6 +248,7 @@ QWEN4_MVG_KERNEL(mvg_q8_0, dq_q8_0)
 QWEN4_MVG_KERNEL(mvg_iq4_nl, dq_iq4_nl)
 QWEN4_MVG_KERNEL(mvg_q4_K, dq_q4_K)
 QWEN4_MVG_KERNEL(mvg_q5_K, dq_q5_K)
+QWEN4_MVG_KERNEL(mvg_q6_K, dq_q6_K)
 QWEN4_MVG_KERNEL(mvg_iq2_xxs, dq_iq2_xxs)
 QWEN4_MVG_KERNEL(mvg_iq2_xs, dq_iq2_xs)
 QWEN4_MVG_KERNEL(mvg_iq2_s, dq_iq2_s)
@@ -294,6 +309,7 @@ QWEN4_MVGN_KERNEL(mvg1_q8_0, dq_q8_0, 1)
 QWEN4_MVGN_KERNEL(mvg1_iq4_nl, dq_iq4_nl, 1)
 QWEN4_MVGN_KERNEL(mvg1_q4_K, dq_q4_K, 1)
 QWEN4_MVGN_KERNEL(mvg1_q5_K, dq_q5_K, 1)
+QWEN4_MVGN_KERNEL(mvg1_q6_K, dq_q6_K, 1)
 QWEN4_MVGN_KERNEL(mvg1_iq2_xxs, dq_iq2_xxs, 1)
 QWEN4_MVGN_KERNEL(mvg1_iq2_xs, dq_iq2_xs, 1)
 QWEN4_MVGN_KERNEL(mvg1_iq2_s, dq_iq2_s, 1)
@@ -306,6 +322,7 @@ QWEN4_MVGN_KERNEL(mvg2_q8_0, dq_q8_0, 2)
 QWEN4_MVGN_KERNEL(mvg2_iq4_nl, dq_iq4_nl, 2)
 QWEN4_MVGN_KERNEL(mvg2_q4_K, dq_q4_K, 2)
 QWEN4_MVGN_KERNEL(mvg2_q5_K, dq_q5_K, 2)
+QWEN4_MVGN_KERNEL(mvg2_q6_K, dq_q6_K, 2)
 QWEN4_MVGN_KERNEL(mvg2_iq2_xxs, dq_iq2_xxs, 2)
 QWEN4_MVGN_KERNEL(mvg2_iq2_xs, dq_iq2_xs, 2)
 QWEN4_MVGN_KERNEL(mvg2_iq2_s, dq_iq2_s, 2)
@@ -318,6 +335,7 @@ QWEN4_MVGN_KERNEL(mvg4_q8_0, dq_q8_0, 4)
 QWEN4_MVGN_KERNEL(mvg4_iq4_nl, dq_iq4_nl, 4)
 QWEN4_MVGN_KERNEL(mvg4_q4_K, dq_q4_K, 4)
 QWEN4_MVGN_KERNEL(mvg4_q5_K, dq_q5_K, 4)
+QWEN4_MVGN_KERNEL(mvg4_q6_K, dq_q6_K, 4)
 QWEN4_MVGN_KERNEL(mvg4_iq2_xxs, dq_iq2_xxs, 4)
 QWEN4_MVGN_KERNEL(mvg4_iq2_xs, dq_iq2_xs, 4)
 QWEN4_MVGN_KERNEL(mvg4_iq2_s, dq_iq2_s, 4)
@@ -330,6 +348,7 @@ QWEN4_MVGN_KERNEL(mvg8_q8_0, dq_q8_0, 8)
 QWEN4_MVGN_KERNEL(mvg8_iq4_nl, dq_iq4_nl, 8)
 QWEN4_MVGN_KERNEL(mvg8_q4_K, dq_q4_K, 8)
 QWEN4_MVGN_KERNEL(mvg8_q5_K, dq_q5_K, 8)
+QWEN4_MVGN_KERNEL(mvg8_q6_K, dq_q6_K, 8)
 QWEN4_MVGN_KERNEL(mvg8_iq2_xxs, dq_iq2_xxs, 8)
 QWEN4_MVGN_KERNEL(mvg8_iq2_xs, dq_iq2_xs, 8)
 QWEN4_MVGN_KERNEL(mvg8_iq2_s, dq_iq2_s, 8)

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="72%"><stop offset="0" stop-color="#0B140B"/><stop offset="1" stop-color="#000000"/></radialGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g font-family="DejaVu Sans Mono, Menlo, monospace" font-size="30" font-weight="700" fill="#5CFF00">
+    <g filter="url(#glow)" opacity="0.85"><text x="98.0" y="130.4" xml:space="preserve">                 ============                 </text>
+<text x="98.0" y="160.4" xml:space="preserve">            ===:::::%**++=:::::===            </text>
+<text x="98.0" y="190.4" xml:space="preserve">          ==::    ###%%*++=.    ::==          </text>
+<text x="98.0" y="220.4" xml:space="preserve">        =::         ##%%**+=.     #::=        </text>
+<text x="98.0" y="250.4" xml:space="preserve">      =::...          ##%**+=      #%::=      </text>
+<text x="98.0" y="280.4" xml:space="preserve">    ==:+++++++==.      @@#%**.     #%%*:==    </text>
+<text x="98.0" y="310.4" xml:space="preserve">   ==:*******%%***+.    @##%*+     #%**+:==   </text>
+<text x="98.0" y="340.4" xml:space="preserve">  ==:%%%%%%%####%%**+    @#%*+    ##%*++=:==  </text>
+<text x="98.0" y="370.4" xml:space="preserve">  =:####      @@@##%*+   @#%*+    @#%*+=. :=  </text>
+<text x="98.0" y="400.4" xml:space="preserve"> =:               @##%+  @#%*.   @@#%++.   := </text>
+<text x="98.0" y="430.4" xml:space="preserve"> =:                 @#*. @#*+   @@#%*+=    := </text>
+<text x="98.0" y="460.4" xml:space="preserve">=::     .++*******+.O#@@#O*+   @##%**.     ::=</text>
+<text x="98.0" y="490.4" xml:space="preserve">=:   .=+**%%######O#@@@@@@#O @##%**+.      #:=</text>
+<text x="98.0" y="520.4" xml:space="preserve">=: .=++*%##@@@    O#@@@@@@#O%%**+.        ##:=</text>
+<text x="98.0" y="550.4" xml:space="preserve">=:.=+**%#@@     +*O#@@@@@@#O.           ##%%:=</text>
+<text x="98.0" y="580.4" xml:space="preserve">=::+**%#@     +*%#@ O#@@#O@@        @@#%%%*::=</text>
+<text x="98.0" y="610.4" xml:space="preserve"> =:*%%##     +*%#@  +%#  +*%#########%%***+:= </text>
+<text x="98.0" y="640.4" xml:space="preserve"> =:*%##     +*%#@   +%#@  .+**%%%%%%%*++++=:= </text>
+<text x="98.0" y="670.4" xml:space="preserve">  =:##     .**%#@   +*%#@    .++++*+===.. :=  </text>
+<text x="98.0" y="700.4" xml:space="preserve">  ==:      =*%##@   .*%##@               :==  </text>
+<text x="98.0" y="730.4" xml:space="preserve">   ==:    .=+%##@    +*%%#@@            :==   </text>
+<text x="98.0" y="760.4" xml:space="preserve">    ==:   .=+*%%@     +**%##@@#        :==    </text>
+<text x="98.0" y="790.4" xml:space="preserve">      =::  =+**%##     .++***%%%#####::=      </text>
+<text x="98.0" y="820.4" xml:space="preserve">        =::.++*%%#      .=+++***%%%::=        </text>
+<text x="98.0" y="850.4" xml:space="preserve">          ==::**%##       ..=+++::==          </text>
+<text x="98.0" y="880.4" xml:space="preserve">            ===:::::      :::::===            </text>
+<text x="98.0" y="910.4" xml:space="preserve">                 ============                 </text></g>
+    <g><text x="98.0" y="130.4" xml:space="preserve">                 ============                 </text>
+<text x="98.0" y="160.4" xml:space="preserve">            ===:::::%**++=:::::===            </text>
+<text x="98.0" y="190.4" xml:space="preserve">          ==::    ###%%*++=.    ::==          </text>
+<text x="98.0" y="220.4" xml:space="preserve">        =::         ##%%**+=.     #::=        </text>
+<text x="98.0" y="250.4" xml:space="preserve">      =::...          ##%**+=      #%::=      </text>
+<text x="98.0" y="280.4" xml:space="preserve">    ==:+++++++==.      @@#%**.     #%%*:==    </text>
+<text x="98.0" y="310.4" xml:space="preserve">   ==:*******%%***+.    @##%*+     #%**+:==   </text>
+<text x="98.0" y="340.4" xml:space="preserve">  ==:%%%%%%%####%%**+    @#%*+    ##%*++=:==  </text>
+<text x="98.0" y="370.4" xml:space="preserve">  =:####      @@@##%*+   @#%*+    @#%*+=. :=  </text>
+<text x="98.0" y="400.4" xml:space="preserve"> =:               @##%+  @#%*.   @@#%++.   := </text>
+<text x="98.0" y="430.4" xml:space="preserve"> =:                 @#*. @#*+   @@#%*+=    := </text>
+<text x="98.0" y="460.4" xml:space="preserve">=::     .++*******+.O#@@#O*+   @##%**.     ::=</text>
+<text x="98.0" y="490.4" xml:space="preserve">=:   .=+**%%######O#@@@@@@#O @##%**+.      #:=</text>
+<text x="98.0" y="520.4" xml:space="preserve">=: .=++*%##@@@    O#@@@@@@#O%%**+.        ##:=</text>
+<text x="98.0" y="550.4" xml:space="preserve">=:.=+**%#@@     +*O#@@@@@@#O.           ##%%:=</text>
+<text x="98.0" y="580.4" xml:space="preserve">=::+**%#@     +*%#@ O#@@#O@@        @@#%%%*::=</text>
+<text x="98.0" y="610.4" xml:space="preserve"> =:*%%##     +*%#@  +%#  +*%#########%%***+:= </text>
+<text x="98.0" y="640.4" xml:space="preserve"> =:*%##     +*%#@   +%#@  .+**%%%%%%%*++++=:= </text>
+<text x="98.0" y="670.4" xml:space="preserve">  =:##     .**%#@   +*%#@    .++++*+===.. :=  </text>
+<text x="98.0" y="700.4" xml:space="preserve">  ==:      =*%##@   .*%##@               :==  </text>
+<text x="98.0" y="730.4" xml:space="preserve">   ==:    .=+%##@    +*%%#@@            :==   </text>
+<text x="98.0" y="760.4" xml:space="preserve">    ==:   .=+*%%@     +**%##@@#        :==    </text>
+<text x="98.0" y="790.4" xml:space="preserve">      =::  =+**%##     .++***%%%#####::=      </text>
+<text x="98.0" y="820.4" xml:space="preserve">        =::.++*%%#      .=+++***%%%::=        </text>
+<text x="98.0" y="850.4" xml:space="preserve">          ==::**%##       ..=+++::==          </text>
+<text x="98.0" y="880.4" xml:space="preserve">            ===:::::      :::::===            </text>
+<text x="98.0" y="910.4" xml:space="preserve">                 ============                 </text></g>
+  </g>
+</svg>

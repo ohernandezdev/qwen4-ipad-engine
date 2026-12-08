@@ -204,7 +204,7 @@ def main():
     out(D + " " + "─" * 66 + R)
     out(f" {G}{B}all of it ran on this iPad:{R} {W}{total_n} tokens at {total_n / total_s:.1f} tok/s average,"
         f" no network{R}")
-    out(f" {D}github.com/ohernandezdev/qwen4-ipad-engine{R}")
+    out(f" {D}github.com/ohernandezdev/turbina{R}")
     OUT.write("\033[J\033[0m\033[?25h\n")  # paint the rest black, then restore the terminal
     OUT.flush()
     log(event="done", tokens=total_n, tok_s=total_n / total_s)

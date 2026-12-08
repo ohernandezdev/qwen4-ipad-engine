@@ -340,7 +340,7 @@ The PC desktop is Wayland, so `ffmpeg x11grab` cannot capture it. The terminal s
 recorded instead and rendered to video. `--idle-time-limit 60` keeps the prefill pauses real;
 agg's default cuts every pause to 5 s, which speeds the video up. In the committed JSONL
 files, the PC's working directory (part of the `<cwd>` block Pi adds) was replaced with
-`/path/to/qwen4-ipad-engine` after recording, so `prompt_tokens` there counts the original,
+`/path/to/turbina` after recording, so `prompt_tokens` there counts the original,
 slightly longer text.
 
 ## Route C: Xcode on a Mac (fallback, not run)
