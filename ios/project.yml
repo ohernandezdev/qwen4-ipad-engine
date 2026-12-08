@@ -16,7 +16,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.ohernandez.qwen4
-        PRODUCT_NAME: Qwen4
+        PRODUCT_NAME: Fragua
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "2"
         INFOPLIST_FILE: Q4App/Info.plist
         CODE_SIGN_ENTITLEMENTS: Q4App/Q4App.entitlements

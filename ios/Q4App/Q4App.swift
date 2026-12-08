@@ -1,7 +1,7 @@
 import AVFoundation
 import SwiftUI
 
-/// Native shell for the Rust engine. The model files live in the app's Documents folder.
+/// Fragua: native shell for the Rust engine. The model files live in the app's Documents folder.
 /// Launch arguments: `--bench` runs the greedy decode bench (JSON to stdout); `--demo` runs the
 /// scripted on-device chat; `--record` also records the screen to Documents/demo.mp4.
 @main
@@ -31,13 +31,13 @@ enum Ink {
 }
 
 let banner = [
-    "   ___   __        __ _____  _   _  _  _",
-    "  / _ \\  \\ \\      / /| ____|| \\ | || || |",
-    " | | | |  \\ \\ /\\ / / |  _|  |  \\| || || |_",
-    " | |_| |   \\ V  V /  | |___ | |\\  ||__   _|",
-    "  \\__\\_\\    \\_/\\_/   |_____||_| \\_|   |_|",
+    "  _____ ____      _    ____ _   _    _",
+    " |  ___|  _ \\    / \\  / ___| | | |  / \\",
+    " | |_  | |_) |  / _ \\| |  _| | | | / _ \\",
+    " |  _| |  _ <  / ___ \\ |_| | |_| |/ ___ \\",
+    " |_|   |_| \\_\\/_/   \\_\\____|\\___//_/   \\_\\",
 ]
-let tagline = " 35B-parameter MoE · native Rust engine · iPad GPU (Metal) · no cloud · no Mac"
+let tagline = " Qwen4-35B-A3B (35B MoE) · native Rust engine on the iPad GPU (Metal) · no cloud · no Mac"
 let questions = [
     "Who are you, and where are you running right now?",
     "How does a 35B model fit in 8 GB of RAM? One sentence.",
@@ -296,7 +296,7 @@ struct RootView: View {
                 Thread.detachNewThread { runDemo(console: c, recorder: rec) }
             }
         } else {
-            c.add([Seg(text: " qwen4 · native Rust engine · launch with --demo or --bench", color: Ink.green)])
+            c.add([Seg(text: " Fragua · native Rust engine · launch with --demo or --bench", color: Ink.green)])
         }
     }
 }
