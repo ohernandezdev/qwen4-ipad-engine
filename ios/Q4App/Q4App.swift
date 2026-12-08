@@ -16,9 +16,12 @@ func rustString(_ p: UnsafeMutablePointer<CChar>?) -> String {
 }
 
 let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-let mainPath = documents.appendingPathComponent("main.gguf").path
-let engramPath = documents.appendingPathComponent("engram.gguf").path
 let args = ProcessInfo.processInfo.arguments
+/// `--model <file.gguf>` picks a single-file dense model in Documents (e.g. Qwen3.5); default is Qwen4-35B (main + engram).
+let modelArg: String? = args.firstIndex(of: "--model").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
+let mainPath = documents.appendingPathComponent(modelArg ?? "main.gguf").path
+let engramPath = modelArg.map { documents.appendingPathComponent($0).path } ?? documents.appendingPathComponent("engram.gguf").path
+let benchCacheMB: Int64 = modelArg == nil ? 2900 : 0  // dense models keep every weight resident: no expert cache
 
 // MARK: - spec (colors, texts)
 
@@ -284,7 +287,7 @@ struct RootView: View {
             benchLog = { s in onMain { c.add([Seg(text: " " + s, color: Ink.gray)]) } }
             Thread.detachNewThread {
                 let js = benchPrompt.withUnsafeBufferPointer { ids in
-                    rustString(q4_bench(mainPath, engramPath, ids.baseAddress, ids.count, 64, 2900, 700, benchCB))
+                    rustString(q4_bench(mainPath, engramPath, ids.baseAddress, ids.count, 64, benchCacheMB, 700, benchCB))
                 }
                 print("[bench-json] \(js)")
                 onMain { c.add([Seg(text: " done (JSON on the console)", color: Ink.green)]) }
