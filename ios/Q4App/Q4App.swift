@@ -40,7 +40,7 @@ struct Profile {
 }
 
 let qwen4Profile = Profile(name: "Qwen4-35B-A3B (35B MoE)", label: "qwen4", main: "main.gguf", engram: "engram.gguf",
-                           dense: false, questions: questions, system: { gb, _ in systemPrompt(cacheGB: gb) })
+                           dense: false, questions: questions, system: { gb, demo in systemPrompt(cacheGB: gb, demo: demo) })
 let nemotronQuestions = [
     "Who are you, and where are you running right now?",
     "Why is running an LLM on an 8 GB iPad hard? One sentence.",
@@ -58,8 +58,19 @@ func denseProfile(_ file: String) -> Profile {
         (demo ? " Answer in one or two short sentences." : "")
     })
 }
-/// `--model` forces one model; otherwise every model found in Documents, Nemotron first.
-let profiles: [Profile] = modelArg.map { [denseProfile($0)] } ?? [denseProfile("nemotron-e4b.gguf"), qwen4Profile].filter(\.present)
+/// `--model` forces one model (`qwen4` = main.gguf + engram.gguf); otherwise every model found in
+/// Documents, Nemotron first.
+let profiles: [Profile] = modelArg.map { [$0 == "qwen4" ? qwen4Profile : denseProfile($0)] }
+    ?? [denseProfile("nemotron-e4b.gguf"), qwen4Profile].filter(\.present)
+/// `--tasks`: the demo asks everyday tasks (longer answers) instead of the short showcase questions.
+let dailyTasks = [
+    "Write a short, polite email to my landlord: the heating has been broken for three days and I need it fixed this week.",
+    "Plan a cheap 3-day trip to Lisbon. One line per day.",
+    "My script fails with 'Permission denied' when I run ./deploy.sh. Give the likely cause and the exact fix.",
+    "I earn 2,400 euros a month. Suggest a simple monthly budget with percentages.",
+    "Dame una receta rápida para cenar con huevos, espinacas y queso, en 4 pasos cortos.",
+]
+let tasksMode = args.contains("--tasks")
 
 // MARK: - spec (colors, texts)
 
@@ -85,13 +96,14 @@ let questions = [
     "Write a one-line Python function that reverses a string.",
     "Write a haiku about running offline on an iPad.",
 ]
-func systemPrompt(cacheGB: Double) -> String {
+func systemPrompt(cacheGB: Double, demo: Bool = true) -> String {
     "You are Qwen4-35B-A3B, a 35B mixture-of-experts model, running locally on an iPad Pro with an M4 chip and 8 GB of RAM, " +
     "on its GPU through a native engine written in Rust that drives Metal, inside a native iPad app. No internet, no cloud. " +
     "Facts about how you run: your weights are quantized to about 2 bits per weight (9.75 GB); each token uses only 8 of your " +
     "256 experts per layer (3B active parameters); the dense weights and the most used experts stay in RAM " +
     String(format: "(a %.1f GB expert cache)", cacheGB) +
-    " and the other experts are read from the iPad's flash storage when needed. Answer in one or two short sentences."
+    " and the other experts are read from the iPad's flash storage when needed. " +
+    (demo ? "Answer in one or two short sentences." : "Answer concisely.")
 }
 
 // MARK: - console model
@@ -215,12 +227,12 @@ func turn(_ chat: OpaquePointer, _ p: Profile, _ q: String, console c: Console, 
 }
 
 func runDemo(_ p: Profile, console c: Console, recorder: Recorder?) {
-    guard let chat = boot(p, console: c, demo: true) else { return }
+    guard let chat = boot(p, console: c, demo: !tasksMode) else { return }
     // `--pause <s>`: wait after loading (lets a USB screen recording start once the weights are resident)
     if let i = args.firstIndex(of: "--pause"), i + 1 < args.count, let secs = Double(args[i + 1]) { Thread.sleep(forTimeInterval: secs) }
     var totalN = 0, totalS = 0.0
-    for q in p.questions {
-        let (n, s) = turn(chat, p, q, console: c, typed: true, maxTokens: p.dense ? 100 : 80)
+    for q in tasksMode ? dailyTasks : p.questions {
+        let (n, s) = turn(chat, p, q, console: c, typed: true, maxTokens: tasksMode ? 320 : (p.dense ? 100 : 80))
         totalN += n; totalS += s
     }
     let avg = totalS > 0 ? Double(totalN) / totalS : 0

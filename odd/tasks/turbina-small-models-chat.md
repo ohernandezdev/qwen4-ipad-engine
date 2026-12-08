@@ -68,6 +68,15 @@
   two short sentences." in the demo).
 - Context: 4096 tokens for dense models (2048 for the MoE); when full, the oldest exchange is dropped.
 
+## Spec: everyday-tasks demo (`--demo --tasks`, both models)
+Same five prompts for Nemotron and Qwen4, up to 320 tokens each, system prompt ends "Answer concisely.":
+1. "Write a short, polite email to my landlord: the heating has been broken for three days and I need it fixed this week."
+2. "Plan a cheap 3-day trip to Lisbon. One line per day."
+3. "My script fails with 'Permission denied' when I run ./deploy.sh. Give the likely cause and the exact fix."
+4. "I earn 2,400 euros a month. Suggest a simple monthly budget with percentages."
+5. "Dame una receta rápida para cenar con huevos, espinacas y queso, en 4 pasos cortos."
+`--model qwen4` picks Qwen4-35B (main + engram) when both models are in Documents.
+
 ## Next step
 Bench Nemotron E4B on the iPad (`--bench --model nemotron-e4b.gguf --ids <gemma ids>`), then the
 Gemma tokenizer + chat template so the chat and the demo can use it.
