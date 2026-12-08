@@ -10,7 +10,7 @@
         {
           "id": "qwen4-35b-a3b-ipad",
           "name": "Qwen4-35B-A3B UD-IQ1_S on iPad",
-          "contextWindow": 2048,
+          "contextWindow": 8192,
           "maxTokens": 200,
           "reasoning": false,
           "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0},

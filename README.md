@@ -127,6 +127,31 @@ The one that unlocks the most is the **native Swift/Metal host** with fused per-
 kernels and multi-token mat-vecs. Building it needs a Mac, or zsign plus a free Apple
 certificate; with neither, it cannot be built or run here.
 
+### Chat on the iPad, driven by Pi from the PC
+
+`engine/chat_server.py` runs inside a-Shell and serves an OpenAI-compatible API
+(`/v1/chat/completions` with SSE streaming, `/v1/models`, `/stats`). The PC reaches it through
+a usbmux port forward. [Pi](https://pi.dev) on the PC uses it as a custom provider
+(`demo/pi-agent/models.json`). Setup and recording steps are in
+[BUILD_AND_RUN.md](BUILD_AND_RUN.md#chat-with-the-model-on-the-ipad-openai-compatible).
+
+The mini demo (`demo/qwen4-ipad-demo.mp4`, 45 s) is a real-time recording of the PC terminal.
+Pi asks three questions; the iPad answers. Measured in that recording (greedy, warm expert
+cache):
+
+| question | prompt tokens | prefill tok/s | answer tokens | decode tok/s |
+|---|---|---|---|---|
+| what are you running on | 157 | 13.7 | 37 | 12.3 |
+| why a 35B MoE fits in 8 GB | 171 | 17.2 | 59 | 13.3 |
+| haiku about flash | 155 | 17.9 | 20 | 12.6 |
+
+Each question waits 9 to 11 s for prefill, because every Pi call is a new conversation.
+The model only knows where it runs because the demo's system prompt says so. Recorded
+evidence: `demo/qwen4-ipad-demo.cast` (asciinema),
+`demo/pi-session.jsonl` (Pi's events for the recorded run) and `demo/transcript.jsonl`.
+The transcript is the engine's log of all 22 requests that day, including the failures
+described in BUILD_AND_RUN.
+
 ## Measured end to end on the iPad (phase 2)
 
 Omar's iPad Pro 11" M4 (A2836, 8 GB RAM, 256 GB), iPadOS 27.2.1, UD-IQ1_S and UD-IQ1_M with

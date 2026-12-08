@@ -35,5 +35,10 @@ speculative output must equal plain greedy output.
 - Best: 13.45 tok/s (64 tok), 12.65 tok/s (256 tok). 30 not reached; ceiling analysis in README.
 - Chat: OpenAI-compatible server on the iPad, tokenizer == llama-tokenize (10/10), template == llama-server.
 
+- Demo: Pi on the PC -> usbmux forward -> chat server on the iPad. 45 s recording, decode 12.3/13.3/12.6 tok/s
+  (demo/qwen4-ipad-demo.mp4, .cast, pi-session.jsonl, transcript.jsonl). Fixes found on the way: engine work moved
+  to the main thread (worker-thread forward froze a-Shell), Pi contextWindow 8192 (Pi's 4096-token margin capped
+  output at 1 token). Local-network permission persists after one tap.
+
 ## Next step
-Pi demo recording (needs the one-time "Allow local network" tap on the iPad), then PR #3 ready.
+PR #3 ready for review. Optional: MTP parity over 256 tokens.

@@ -4,3 +4,7 @@
 xcuserdata/
 DerivedData/
 __pycache__/
+
+# Pi writes these into its agent dir at runtime
+demo/pi-agent/auth.json
+demo/pi-agent/models-store.json

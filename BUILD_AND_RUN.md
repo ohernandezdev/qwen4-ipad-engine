@@ -240,9 +240,29 @@ curl -s -X POST http://127.0.0.1:18080/shutdown       # stop the server
 ```
 
 The first time a-Shell serves HTTP, iPadOS asks **"Allow a-Shell to find devices on local
-networks?"**. a-Shell freezes until someone taps **Allow**, once. The engine's transcript of
-every request (messages, answer, timings) is at `a-Shell/Documents/qbench/out/chat/transcript.jsonl`;
-pull it with `tools/ipad_bench.py pull --job-id chat`.
+networks?"**. a-Shell freezes until someone taps **Allow**. iPadOS saves the answer: the three
+server launches after that tap (2026-12-08) started and served without the dialog. The
+engine's transcript of every request (messages, answer, timings) is at
+`a-Shell/Documents/qbench/out/chat/transcript.jsonl`; pull it with
+`tools/ipad_bench.py pull --job-id chat`.
+
+All engine work (Metal through ctypes) runs on the script's main thread. The HTTP handler
+threads queue jobs to it (`Engine.call`). A first version generated directly in the handler
+thread. Its first `forward` froze the whole a-Shell process, heartbeat thread included. The
+same request on the main thread worked (`--selftest` generates once before serving).
+
+Three things stop the server, all outside the engine:
+
+- **a-Shell leaves the foreground.** Opening another app, or the app switcher, suspends
+  a-Shell. The request then waits until a-Shell is back in front. Closing apps from the
+  switcher killed the server once.
+- **usbmuxd stalls.** Twice, the PC's usbmuxd stopped passing traffic for minutes with
+  nothing in its journal. The iPad had already finished the answer (it is in the transcript).
+  `sudo systemctl restart usbmuxd` brings it back; then restart the forward.
+- **Pi's output cap.** Pi keeps a fixed 4096-token safety margin under `contextWindow`
+  (`CONTEXT_SAFETY_TOKENS` in pi-coding-agent 1.7.0). With `contextWindow: 2048` it sends
+  `max_completion_tokens: 1`. `models.json` therefore declares 8192. The server still
+  enforces the engine's real 2048-token context and returns an error past it.
 
 ### Pi as the harness
 
@@ -251,7 +271,7 @@ is untouched. It defines a custom provider with these values:
 
 ```json
 {"providers": {"ipad": {"baseUrl": "http://127.0.0.1:18080/v1", "api": "openai-completions", "apiKey": "local",
-  "models": [{"id": "qwen4-35b-a3b-ipad", "contextWindow": 2048, "maxTokens": 200,
+  "models": [{"id": "qwen4-35b-a3b-ipad", "contextWindow": 8192, "maxTokens": 200,
               "samplingParams": {"temperature": 0}}]}}}
 ```
 
@@ -261,25 +281,31 @@ pi --agent-dir demo/pi-agent --model ipad/qwen4-35b-a3b-ipad --no-tools --no-con
    -p "Why can a 35B MoE run on an 8 GB tablet?"
 ```
 
-Pi's default system prompt is a long coding-agent prompt. On the iPad, prefill runs at about
-14 tok/s, so the demo passes a one-line `--system-prompt` and disables tools and context
-files.
+Pi's default system prompt is a long coding-agent prompt. On the iPad, prefill runs at 14 to
+18 tok/s, so the demo passes a short `--system-prompt` and disables tools and context files.
+Pi still appends a `<cwd>` block to the system prompt. Each Pi call is a new conversation, so
+the engine cannot reuse the previous prefix and prefills about 160 tokens per question
+(9 to 11 s).
 
 ### Record the mini demo
 
-`demo/run_demo.sh` runs three scripted prompts through Pi in JSON mode. `demo/pi_view.py`
-renders the streamed answers plus the iPad's measured speed from `/stats`. To record:
+`demo/run_demo.sh` runs three scripted prompts through Pi in JSON mode. It tees Pi's events to
+`demo/pi-session.jsonl`. `demo/pi_view.py` renders the streamed answers plus the iPad's
+measured speed from `/stats`. Keep a-Shell in front and do not touch the iPad while
+recording. To record:
 
 ```sh
-asciinema rec --overwrite -c demo/run_demo.sh demo/qwen4-ipad-demo.cast
-agg --font-size 18 demo/qwen4-ipad-demo.cast demo/qwen4-ipad-demo.gif
-ffmpeg -y -i demo/qwen4-ipad-demo.gif -movflags faststart -pix_fmt yuv420p \
-       -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" demo/qwen4-ipad-demo.mp4
+asciinema rec --overwrite --cols 120 --rows 30 -c "sh demo/run_demo.sh" demo/qwen4-ipad-demo.cast
+agg --font-size 18 --last-frame-duration 5 demo/qwen4-ipad-demo.cast demo.gif
+ffmpeg -y -i demo.gif -movflags +faststart -pix_fmt yuv420p -c:v libx264 -crf 18 \
+       -vf "fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2" demo/qwen4-ipad-demo.mp4
 mkdir -p ~/Videos/qwen4-ipad-demo && cp demo/qwen4-ipad-demo.mp4 ~/Videos/qwen4-ipad-demo/
+$P tools/ipad_bench.py pull --job-id chat --out /tmp/chat && cp /tmp/chat/transcript.jsonl demo/
 ```
 
 The PC desktop is Wayland, so `ffmpeg x11grab` cannot capture it. The terminal session is
-recorded instead and rendered to video.
+recorded instead and rendered to video. In the committed JSONL files, the PC's working
+directory is replaced with `/path/to/qwen4-ipad-engine`.
 
 ## Route C: Xcode on a Mac (fallback, not run)
 

@@ -21,6 +21,7 @@ import codecs
 import http.server
 import json
 import os
+import queue
 import sys
 import threading
 import time
@@ -50,6 +51,7 @@ class Engine:
         self.stop = {i for i in (v.get("<|im_end|>"), v.get("<|endoftext|>"), self.tok.eos) if i is not None}
         self.ubatch = a.ubatch
         self.lock = threading.Lock()
+        self.jobs = queue.Queue()
         self.last = {}
         self.live = {"tokens": 0, "start": None}
         self.totals = {"requests": 0, "completion_tokens": 0, "decode_s": 0.0}
@@ -57,9 +59,40 @@ class Engine:
         self.transcript = a.transcript
         os.makedirs(os.path.dirname(self.transcript), exist_ok=True)
 
+    def call(self, fn, *args, **kw):
+        """Run fn on the main thread and wait for it. Driving the engine (Metal via
+        ctypes) from an HTTP worker thread froze the whole a-Shell process on the
+        iPad, while the same call on the main thread works, so all engine work is
+        funnelled through this queue."""
+        box, done = {}, threading.Event()
+
+        def job():
+            try:
+                box["ok"] = fn(*args, **kw)
+            except BaseException as e:  # noqa: BLE001 - re-raised in the caller's thread
+                box["err"] = e
+            finally:
+                done.set()
+        self.jobs.put(job)
+        done.wait()
+        if "err" in box:
+            raise box["err"]
+        return box["ok"]
+
+    def serve_jobs(self):
+        while True:
+            job = self.jobs.get()
+            if job is None:
+                return
+            job()
+
+    def _ev(self, event, **kw):
+        print(json.dumps({"event": event, "t": round(time.time(), 3), "avail_mb": (available_memory() or 0) >> 20, **kw}), flush=True)
+
     def generate(self, messages, max_tokens, temperature=0.0, top_p=0.8, on_text=None):
         tok, eng = self.tok, self.eng
         ids = tok.encode(render_chat(messages))
+        self._ev("tokenized", n=len(ids))
         hist = eng.history
         if len(ids) + max_tokens > eng.max_ctx:
             raise ValueError(f"prompt {len(ids)} + max_tokens {max_tokens} exceeds the {eng.max_ctx}-token context")
@@ -71,6 +104,7 @@ class Engine:
         t0 = time.perf_counter()
         for i in range(0, len(todo), self.ubatch):
             logits = eng.forward(todo[i:i + self.ubatch])
+            self._ev("prefill_chunk", done=min(len(todo), i + self.ubatch), of=len(todo))
         t1 = time.perf_counter()
         dec = codecs.getincrementaldecoder("utf-8")(errors="replace")
         out_ids, text = [], []
@@ -100,6 +134,8 @@ class Engine:
                 if on_text:
                     on_text(piece)
             logits = eng.forward([nxt])
+            if len(out_ids) in (1, 8) or len(out_ids) % 32 == 0:
+                self._ev("decode", n=len(out_ids))
         t2 = time.perf_counter()
         n = len(out_ids)
         self.live = {"tokens": 0, "start": None}
@@ -163,6 +199,7 @@ def make_handler(E):
             if path == "/shutdown":
                 self._json(200, {"ok": True})
                 threading.Thread(target=self.server.shutdown, daemon=True).start()
+                E.jobs.put(None)
                 return
             if path not in ("/v1/chat/completions", "/chat/completions"):
                 return self._json(404, {"error": {"message": "not found"}})
@@ -175,7 +212,7 @@ def make_handler(E):
             with E.lock:
                 if not req.get("stream"):
                     try:
-                        text, st = E.generate(msgs, max_tokens, temperature, top_p)
+                        text, st = E.call(E.generate, msgs, max_tokens, temperature, top_p)
                     except ValueError as e:
                         return self._json(400, {"error": {"message": str(e)}})
                     return self._json(200, {
@@ -200,7 +237,8 @@ def make_handler(E):
 
                 chunk({"role": "assistant", "content": ""})
                 try:
-                    text, st = E.generate(msgs, max_tokens, temperature, top_p, on_text=lambda s: chunk({"content": s}))
+                    text, st = E.call(E.generate, msgs, max_tokens, temperature, top_p,
+                                      on_text=lambda s: chunk({"content": s}))
                 except ValueError as e:
                     chunk({"content": f"[error: {e}]"}, "stop")
                     self.wfile.write(b"data: [DONE]\n\n")
@@ -225,13 +263,19 @@ def main():
     ap.add_argument("--ubatch", type=int, default=64)
     ap.add_argument("--cache-mb", type=int, default=-1)
     ap.add_argument("--headroom-mb", type=int, default=700)
+    ap.add_argument("--selftest", action="store_true", help="generate once in the main thread before serving")
     ap.add_argument("--transcript", default=os.path.join(HERE, "..", "out", "chat", "transcript.jsonl"))
     a = ap.parse_args()
     E = Engine(a)
+    E._ev("loaded", load_s=round(E.load_s, 2))
+    if a.selftest:
+        text, st = E.generate([{"role": "user", "content": "What is the capital of France? Answer in one sentence."}], 24)
+        print(json.dumps({"event": "selftest", "text": text, "decode_tok_s": st["decode_tok_s"]}), flush=True)
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(E))
     print(json.dumps({"event": "listening", "port": a.port, "load_s": E.load_s,
                       "cache_mb": E.eng.stats.get("cache_bytes", 0) >> 20}), flush=True)
-    srv.serve_forever()
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    E.serve_jobs()  # engine work stays on the main thread
     print("stopped", flush=True)
 
 
