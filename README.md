@@ -28,8 +28,8 @@ writes an email, plans a trip, fixes a shell error, makes a budget and a recipe 
 |---|---|
 | **Engine** | ~2,800 lines of Rust drive ~2,000 lines of Metal kernels compiled on the device; Swift is only the UI |
 | **Nemotron 3.5 Bolt E4B** | **18.5 tok/s** decode, loads in 2.3 s, 3.0 GB resident; the first 32 tokens are identical to llama.cpp's |
-| **Qwen4-35B-A3B** | **15.5 tok/s** decode with 21 GB of weights on an 8 GB device: experts streamed from flash through a 3 GB cache (85 to 93 % hits while answering) |
-| **Correctness** | every kernel matches gguf-py; every model decodes the same greedy tokens as a reference ([validation](docs/VALIDATION.md)) |
+| **Qwen4-35B-A3B** | **15.5 tok/s** decode on an 8 GB device: 9.75 GB of weights (experts streamed from flash through a 3 GB cache, 85 to 93 % hits) plus an 11.5 GB n-gram table read a few rows per token |
+| **Correctness** | every kernel matches gguf-py; Nemotron matches llama.cpp's first 32 greedy tokens; Qwen4-35B matches the first Python engine 64/64, which follows llama.cpp until a near-tie caused by llama.cpp's 8-bit activation rounding ([validation](docs/VALIDATION.md)) |
 | **App** | interactive chat with a model picker, a scripted demo and a JSON bench, all from the same Rust library |
 
 ## Supported models
@@ -163,7 +163,9 @@ runs the same chat on the Mac's GPU. The Nemotron SHA-256 is
 - [x] Interactive chat in the app with a model picker
 - [x] Markdown rendered in the chat
 - [x] System prompt prefilled at load: Qwen4-35B's first answer starts after ~6 s instead of ~23 s
-- [ ] Faster prefill (the system prompt still takes 20 s at load for Qwen4-35B)
+- [ ] Faster prefill with tiled multi-token kernels (12 to 14 tok/s today; Qwen4-35B spends 20 s at load on its system prompt)
+- [ ] Contexts above 2048 tokens, sampling (decoding is greedy today)
+- [ ] Side-by-side runs against llama.cpp and MLX on the same iPad
 - [ ] Qwen3.5 measured on the iPad, Gemma 4 E2B / E4B tested
 - [ ] Measured runs on 16 GB iPads and other Apple chips: [help wanted](CONTRIBUTING.md)
 
