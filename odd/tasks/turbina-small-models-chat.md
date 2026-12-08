@@ -40,6 +40,8 @@
 - Nemotron 3.5 Bolt E4B (gemma4 arch, UD-Q4_K_XL, 5.06 GB) on the Mac GPU vs llama.cpp b12966,
   28-token prompt, 32 greedy tokens: 32/32 identical, max |dlogprob| 0.80; decode 21.9 tok/s,
   prefill 16.9 tok/s (M2 Pro). Copied to the iPad app container (143 s over USB).
+- **iPad Pro M4 (8 GB), same prompt: 32/32 identical to llama.cpp, decode 18.5 tok/s, prefill
+  13.7 tok/s, load 2.3 s, 3.00 GB resident (the 1.6 GB PLE table stays mmapped, read by rows).**
 
 ## Next step
 Bench Nemotron E4B on the iPad (`--bench --model nemotron-e4b.gguf --ids <gemma ids>`), then the
