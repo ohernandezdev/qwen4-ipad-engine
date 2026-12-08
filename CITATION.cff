@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "Turbina: Qwen4-35B-A3B on an 8 GB iPad Pro M4"
+title: "Turbina: a native LLM engine for the iPad"
 authors:
   - family-names: Hernandez
     given-names: Omar

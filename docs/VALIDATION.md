@@ -105,9 +105,29 @@ llama.cpp's exact numbers.
 The engine on the iPad (Metal, f32 activations) reproduces the Linux numpy reference
 exactly, so the Metal kernels add no error of their own.
 
+## 5. The native Rust engine
+
+Greedy decode, 32 new tokens, compared with llama.cpp b12966 (`llama-server`, temperature 0)
+on the same GGUF and the same prompt ids. Results in `bench-results/`.
+
+| model | where | tokens identical | max \|Δ log-prob\| over the top 5 |
+|---|---|---|---|
+| Nemotron 3.5 Bolt E4B, UD-Q4_K_XL | Mac M2 Pro GPU | 32/32 | 0.80 |
+| Nemotron 3.5 Bolt E4B, UD-Q4_K_XL | iPad Pro M4 GPU (`nemotron-ipad-1`) | 32/32 | 0.80 |
+| Qwen3.5 2B, IQ4_NL | Mac M2 Pro GPU | 32/32 | 0.21 |
+| Qwen3.5 4B, IQ4_NL | Mac M2 Pro GPU | first 17, then a near-tie (0.002 apart) | |
+| Qwen4-35B-A3B, UD-IQ1_S | iPad Pro M4 GPU (`rust-ipad-1`) | 64/64 against the Python engine | |
+
+The log-prob gaps come from llama.cpp rounding activations to 8 bits inside its quantized
+mat-vecs, as in section 4; Turbina keeps them in f32. The Gemma 4 tokenizer matches
+llama.cpp's `/tokenize` and `/detokenize` on 8 cases (accents, emoji, CJK, code, runs of
+spaces and newlines): `native/q4core/tests/gemma4_tokenize.json`.
+
 ## What is not validated
 
 - The QSA indexer path for contexts above 2048 tokens. It is not implemented, and the engine
   raises instead.
 - Long-context decode quality.
 - Perplexity on a dataset. The checks above are distributional, at the logit level.
+- Gemma 4 E2B / E4B checkpoints (only Nemotron 3.5 Bolt E4B, same architecture, was run).
+- Qwen3.5 on the iPad, and its chat template (the app uses the Qwen4 one).
