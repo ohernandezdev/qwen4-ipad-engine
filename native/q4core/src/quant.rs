@@ -1,0 +1,84 @@
+//! CPU dequantization for the few tensors the engine reads on the CPU: token embeddings and
+//! Engram rows (IQ4_NL), and small F32/F16/BF16 vectors (norms, convolution weights).
+
+pub fn f16_to_f32(h: u16) -> f32 {
+    let s = ((h >> 15) & 1) as u32;
+    let e = ((h >> 10) & 0x1f) as u32;
+    let m = (h & 0x3ff) as u32;
+    let bits = if e == 0 {
+        if m == 0 {
+            s << 31
+        } else {
+            // subnormal: normalise
+            let mut e2 = 127 - 15 + 1;
+            let mut m2 = m;
+            while m2 & 0x400 == 0 {
+                m2 <<= 1;
+                e2 -= 1;
+            }
+            (s << 31) | ((e2 as u32) << 23) | ((m2 & 0x3ff) << 13)
+        }
+    } else if e == 31 {
+        (s << 31) | (0xff << 23) | (m << 13)
+    } else {
+        (s << 31) | ((e + 127 - 15) << 23) | (m << 13)
+    };
+    f32::from_bits(bits)
+}
+
+pub fn bf16_to_f32(h: u16) -> f32 {
+    f32::from_bits((h as u32) << 16)
+}
+
+const KVALUES_IQ4NL: [i8; 16] = [-127, -104, -83, -65, -49, -35, -22, -10, 1, 13, 25, 38, 53, 69, 89, 113];
+
+fn iq4_nl(raw: &[u8], out: &mut Vec<f32>) {
+    for blk in raw.chunks_exact(18) {
+        let d = f16_to_f32(u16::from_le_bytes([blk[0], blk[1]]));
+        let qs = &blk[2..18];
+        let base = out.len();
+        out.resize(base + 32, 0.0);
+        for j in 0..16 {
+            out[base + j] = d * KVALUES_IQ4NL[(qs[j] & 15) as usize] as f32;
+            out[base + j + 16] = d * KVALUES_IQ4NL[(qs[j] >> 4) as usize] as f32;
+        }
+    }
+}
+
+/// Dequantize whole rows of a supported CPU-side type into f32.
+pub fn dequant(raw: &[u8], type_id: u32) -> Result<Vec<f32>, String> {
+    let mut out = Vec::new();
+    match type_id {
+        0 => out.extend(raw.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))),
+        1 => out.extend(raw.chunks_exact(2).map(|c| f16_to_f32(u16::from_le_bytes([c[0], c[1]])))),
+        30 => out.extend(raw.chunks_exact(2).map(|c| bf16_to_f32(u16::from_le_bytes([c[0], c[1]])))),
+        20 => iq4_nl(raw, &mut out),
+        t => return Err(format!("CPU dequant of ggml type {t} is not implemented")),
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn f16_values() {
+        assert_eq!(f16_to_f32(0x3c00), 1.0);
+        assert_eq!(f16_to_f32(0xc000), -2.0);
+        assert_eq!(f16_to_f32(0x0000), 0.0);
+        assert!((f16_to_f32(0x0001) - 5.960_464_5e-8).abs() < 1e-12); // smallest subnormal
+        assert_eq!(f16_to_f32(0x7bff), 65504.0);
+    }
+
+    #[test]
+    fn iq4_nl_block() {
+        let mut blk = vec![0u8; 18];
+        blk[0..2].copy_from_slice(&0x3c00u16.to_le_bytes()); // d = 1
+        blk[2] = 0xF0; // low nibble 0 -> -127, high nibble 15 -> 113
+        let v = dequant(&blk, 20).unwrap();
+        assert_eq!(v.len(), 32);
+        assert_eq!(v[0], -127.0);
+        assert_eq!(v[16], 113.0);
+    }
+}

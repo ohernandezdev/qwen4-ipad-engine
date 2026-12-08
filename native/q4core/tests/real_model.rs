@@ -1,0 +1,82 @@
+//! Checks against the real checkpoint and the Python engine's values. Runs only when
+//! Q4_MAIN and Q4_ENGRAM point at the UD-IQ1_S splits (skipped otherwise).
+use q4core::model::Model;
+use std::path::PathBuf;
+
+fn model() -> Option<Model> {
+    let m = std::env::var_os("Q4_MAIN")?;
+    let e = std::env::var_os("Q4_ENGRAM")?;
+    Some(Model::open(&PathBuf::from(m), &PathBuf::from(e)).expect("open model"))
+}
+
+#[test]
+fn config_matches_python() {
+    let Some(m) = model() else { return };
+    let c = &m.cfg;
+    assert_eq!((c.n_layer, c.n_embd, c.hc, c.hc_rank), (40, 2048, 4, 256));
+    assert_eq!((c.n_head, c.n_head_kv, c.head_dim, c.n_rot), (16, 2, 256, 64));
+    assert_eq!((c.n_expert, c.n_expert_used, c.n_ff_exp), (256, 8, 512));
+    assert_eq!((c.conv_kernel, c.ssm_dk, c.ssm_nk, c.ssm_nv, c.ssm_inner), (4, 128, 16, 32, 4096));
+    assert_eq!((c.ple_layer, c.ple_ngram, c.ple_per, c.ple_eos, c.ple_conv_kernel, c.ple_dim), (1, 3, 8, 248044, 4, 128));
+    assert_eq!(c.vocab, 248320);
+    assert_eq!(c.rope_base, 10000000.0);
+    assert_eq!(c.recurrent.iter().filter(|r| **r).count(), 30);
+    let t = &m.tensor("blk.0.hc_attn_down_inject.weight").info;
+    assert_eq!((t.type_id, t.dims.clone()), (8, vec![8192, 260]));
+}
+
+#[test]
+fn ple_rows_and_dequant_match_python() {
+    let Some(m) = model() else { return };
+    let path = std::env::var("Q4_PY_REF").expect("Q4_PY_REF");
+    let r: serde_like::Ref = serde_like::parse(&std::fs::read_to_string(path).unwrap());
+    let hist: Vec<u32> = r.hist.clone();
+    let ctx = m.ple_context(&hist, r.tok);
+    assert_eq!(ctx, r.ctx);
+    assert_eq!(m.ple_rows_for(&ctx), r.rows);
+    let emb = m.rows_f32("token_embd.weight", &[r.tok as u64]).unwrap();
+    for (a, b) in emb.iter().zip(&r.emb_head) {
+        assert_eq!(a, b);
+    }
+    let eng = m.rows_f32("per_layer_token_embd.weight", &r.rows).unwrap();
+    for (a, b) in eng.iter().zip(&r.engram_head) {
+        assert_eq!(a, b);
+    }
+    let conv = m.load_f32("blk.1.ple_conv1d.weight").unwrap();
+    for (a, b) in conv.iter().zip(&r.conv_head) {
+        assert_eq!(a, b);
+    }
+}
+
+/// Tiny JSON reader for the reference file (no serde dependency in the core crate).
+mod serde_like {
+    pub struct Ref {
+        pub hist: Vec<u32>,
+        pub tok: u32,
+        pub ctx: Vec<i64>,
+        pub rows: Vec<u64>,
+        pub emb_head: Vec<f32>,
+        pub engram_head: Vec<f32>,
+        pub conv_head: Vec<f32>,
+    }
+    fn arr<'a>(s: &'a str, key: &str) -> Vec<&'a str> {
+        let i = s.find(&format!("\"{key}\"")).unwrap();
+        let a = i + s[i..].find('[').unwrap() + 1;
+        let b = a + s[a..].find(']').unwrap();
+        s[a..b].split(',').map(|x| x.trim()).filter(|x| !x.is_empty()).collect()
+    }
+    pub fn parse(s: &str) -> Ref {
+        let tok_i = s.find("\"tok\"").unwrap();
+        let rest = &s[tok_i + 6..];
+        let tok = rest.trim_start_matches([':', ' ']).split([',', '}']).next().unwrap().trim().parse().unwrap();
+        Ref {
+            hist: arr(s, "hist").iter().map(|x| x.parse().unwrap()).collect(),
+            tok,
+            ctx: arr(s, "ctx").iter().map(|x| x.parse().unwrap()).collect(),
+            rows: arr(s, "rows").iter().map(|x| x.parse().unwrap()).collect(),
+            emb_head: arr(s, "emb_head").iter().map(|x| x.parse().unwrap()).collect(),
+            engram_head: arr(s, "engram_head").iter().map(|x| x.parse().unwrap()).collect(),
+            conv_head: arr(s, "conv_head").iter().map(|x| x.parse().unwrap()).collect(),
+        }
+    }
+}

@@ -1,2 +1,5 @@
-//! Platform-independent core of the native engine. Tested on Linux against the Python engine.
-//! Planned: GGUF mmap parser, Qwen4 config, tokenizer, sampling (see odd/tasks/native-rust-engine.md).
+//! Platform-independent core of the native engine: GGUF reader, Qwen4 config, PLE hash, CPU dequant.
+//! Tested on Linux against the Python engine (engine/model.py).
+pub mod gguf;
+pub mod model;
+pub mod quant;
